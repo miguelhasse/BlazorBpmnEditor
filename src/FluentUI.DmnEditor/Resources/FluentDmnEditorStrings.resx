@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ImportedValuesReadOnly" xml:space="preserve"><value>Imported values are preserved read-only and cannot be edited as expression text.</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Label" xml:space="preserve"><value>Label</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Expression" xml:space="preserve"><value>Expression</value></data>
+  <data name="ExpressionLanguage" xml:space="preserve"><value>Expression language</value></data>
+  <data name="TypeReference" xml:space="preserve"><value>Type reference</value></data>
+  <data name="AllowedValues" xml:space="preserve"><value>Allowed values</value></data>
+  <data name="AllowedValuesType" xml:space="preserve"><value>Allowed values type</value></data>
+  <data name="AllowedValuesLanguage" xml:space="preserve"><value>Allowed values language</value></data>
+  <data name="DefaultOutput" xml:space="preserve"><value>Default output</value></data>
+  <data name="DefaultOutputType" xml:space="preserve"><value>Default output type</value></data>
+  <data name="DefaultOutputLanguage" xml:space="preserve"><value>Default output language</value></data>
+  <data name="FieldOf" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="RemoveField" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="StaleDraft" xml:space="preserve"><value>This draft is stale. Press Escape to restore the current value.</value></data>
+  <data name="DecisionTable" xml:space="preserve"><value>Decision table</value></data>
+  <data name="OrientationNotice" xml:space="preserve"><value>Rules are shown as rows for editing. The stored orientation is preserved unless explicitly changed.</value></data>
+  <data name="PolicyHint" xml:space="preserve"><value>Hit policies: UNIQUE, FIRST, PRIORITY, ANY, COLLECT, RULE ORDER, OUTPUT ORDER. COLLECT aggregation: SUM, COUNT, MIN, MAX.</value></data>
+  <data name="PolicyHelpUnique" xml:space="preserve"><value>At most one rule may match. More than one match is a violation.</value></data>
+  <data name="PolicyHelpFirst" xml:space="preserve"><value>Use the output of the first matching rule. Rule order matters.</value></data>
+  <data name="PolicyHelpPriority" xml:space="preserve"><value>Use the matching output with the highest output priority.</value></data>
+  <data name="PolicyHelpAny" xml:space="preserve"><value>Matching rules must produce the same output value.</value></data>
+  <data name="PolicyHelpCollect" xml:space="preserve"><value>Collect outputs from all matching rules.</value></data>
+  <data name="PolicyHelpRuleOrder" xml:space="preserve"><value>Return outputs from all matching rules in rule order.</value></data>
+  <data name="PolicyHelpOutputOrder" xml:space="preserve"><value>Return matching outputs sorted by output priority.</value></data>
+  <data name="PolicyHelpUnsupported" xml:space="preserve"><value>This imported hit policy is not recognized. Its value is preserved.</value></data>
+  <data name="AggregationHelpNone" xml:space="preserve"><value>No aggregation is applied; matching outputs are collected.</value></data>
+  <data name="AggregationHelpSum" xml:space="preserve"><value>Sum the numeric outputs of matching rules.</value></data>
+  <data name="AggregationHelpCount" xml:space="preserve"><value>Count the matching rules.</value></data>
+  <data name="AggregationHelpMin" xml:space="preserve"><value>Return the smallest matching output.</value></data>
+  <data name="AggregationHelpMax" xml:space="preserve"><value>Return the largest matching output.</value></data>
+  <data name="AggregationHelpUnsupported" xml:space="preserve"><value>This imported aggregation is not recognized. Its value is preserved.</value></data>
+  <data name="HitPolicy" xml:space="preserve"><value>Hit policy</value></data>
+  <data name="Aggregation" xml:space="preserve"><value>Collect aggregation</value></data>
+  <data name="PreferredOrientation" xml:space="preserve"><value>Preferred orientation (Rule-as-Row, Rule-as-Column or CrossTable)</value></data>
+  <data name="OutputLabel" xml:space="preserve"><value>Output label</value></data>
+  <data name="Columns" xml:space="preserve"><value>Columns</value></data>
+  <data name="AddInput" xml:space="preserve"><value>Add input</value></data>
+  <data name="AddOutput" xml:space="preserve"><value>Add output</value></data>
+  <data name="AddAnnotation" xml:space="preserve"><value>Add annotation</value></data>
+  <data name="InputNumber" xml:space="preserve"><value>Input {0}</value></data>
+  <data name="OutputNumber" xml:space="preserve"><value>Output {0}</value></data>
+  <data name="AnnotationNumber" xml:space="preserve"><value>Annotation {0}</value></data>
+  <data name="AnnotationName" xml:space="preserve"><value>Annotation {0} name</value></data>
+  <data name="MoveEarlier" xml:space="preserve"><value>Move earlier</value></data>
+  <data name="MoveLater" xml:space="preserve"><value>Move later</value></data>
+  <data name="MoveInputEarlier" xml:space="preserve"><value>Move input {0} earlier</value></data>
+  <data name="MoveInputLater" xml:space="preserve"><value>Move input {0} later</value></data>
+  <data name="RemoveInput" xml:space="preserve"><value>Remove input {0}</value></data>
+  <data name="MoveOutputEarlier" xml:space="preserve"><value>Move output {0} earlier</value></data>
+  <data name="MoveOutputLater" xml:space="preserve"><value>Move output {0} later</value></data>
+  <data name="RemoveOutput" xml:space="preserve"><value>Remove output {0}</value></data>
+  <data name="MoveAnnotationEarlier" xml:space="preserve"><value>Move annotation {0} earlier</value></data>
+  <data name="MoveAnnotationLater" xml:space="preserve"><value>Move annotation {0} later</value></data>
+  <data name="RemoveAnnotation" xml:space="preserve"><value>Remove annotation {0}</value></data>
+  <data name="Rules" xml:space="preserve"><value>Rules</value></data>
+  <data name="Rule" xml:space="preserve"><value>Rule</value></data>
+  <data name="RuleNumber" xml:space="preserve"><value>Rule {0}</value></data>
+  <data name="AddRule" xml:space="preserve"><value>Add rule</value></data>
+  <data name="RuleActions" xml:space="preserve"><value>Rule {0} actions</value></data>
+  <data name="InsertRuleBefore" xml:space="preserve"><value>Insert rule before rule {0}</value></data>
+  <data name="InsertRuleAfter" xml:space="preserve"><value>Insert rule after rule {0}</value></data>
+  <data name="InsertBefore" xml:space="preserve"><value>Insert before</value></data>
+  <data name="InsertAfter" xml:space="preserve"><value>Insert after</value></data>
+  <data name="DuplicateRule" xml:space="preserve"><value>Duplicate rule {0}</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="MoveRuleEarlier" xml:space="preserve"><value>Move rule {0} earlier</value></data>
+  <data name="MoveRuleLater" xml:space="preserve"><value>Move rule {0} later</value></data>
+  <data name="RemoveRule" xml:space="preserve"><value>Remove rule {0}</value></data>
+  <data name="InputCell" xml:space="preserve"><value>Rule {0}, input {1}</value></data>
+  <data name="OutputCell" xml:space="preserve"><value>Rule {0}, output {1}</value></data>
+  <data name="AnnotationCell" xml:space="preserve"><value>Rule {0}, annotation {1}</value></data>
+  <data name="MissingCell" xml:space="preserve"><value>Missing cell</value></data>
+  <data name="MalformedTable" xml:space="preserve"><value>Rule dimensions do not match the columns. Existing cells are shown without inventing missing values; structural edits may be refused.</value></data>
+</root>

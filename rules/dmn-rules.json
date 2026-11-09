@@ -1,0 +1,247 @@
+{
+  "$comment": "Shared DMN relationship-rule catalog. C# metadata is generated from this file; TypeScript and C# interpret live predicates from this same file.",
+  "schemaVersion": "1.0.0",
+  "rules": [
+    {
+      "id": "DMN-DRD-CONTAINER-AMBIGUOUS",
+      "scope": "liveContainer",
+      "relationshipKind": "",
+      "severity": "error",
+      "code": "DMN_DRD_CONTAINER_AMBIGUOUS",
+      "message": "The drop overlaps more than one decision service.",
+      "predicate": { "op": "eq", "field": "container.ambiguous", "value": true }
+    },
+    {
+      "id": "DMN-DRD-CONTAINER-INPUT",
+      "scope": "liveContainer",
+      "relationshipKind": "",
+      "severity": "error",
+      "code": "DMN_DRD_CONTAINER_INPUT",
+      "message": "Input data must remain outside decision services.",
+      "predicate": { "op": "eq", "field": "container.inputInside", "value": true }
+    },
+    {
+      "id": "DMN-DRD-CONTAINER-COLLAPSED",
+      "scope": "liveContainer",
+      "relationshipKind": "",
+      "severity": "error",
+      "code": "DMN_DRD_CONTAINER_COLLAPSED",
+      "message": "A collapsed decision service does not accept compartment drops.",
+      "predicate": { "op": "eq", "field": "container.collapsed", "value": true }
+    },
+    {
+      "id": "DMN-DRD-CONTAINER-BOUNDS",
+      "scope": "liveContainer",
+      "relationshipKind": "",
+      "severity": "error",
+      "code": "DMN_DRD_CONTAINER_BOUNDS",
+      "message": "The decision must fit entirely inside one service compartment, below its title.",
+      "predicate": { "op": "eq", "field": "container.invalidBounds", "value": true }
+    },
+    {
+      "id": "DMN-DRD-UNKNOWN-RELATIONSHIP",
+      "scope": "live",
+      "relationshipKind": "unknown",
+      "severity": "error",
+      "code": "DMN-DRD-ENDPOINT",
+      "message": "The relationship kind is not supported.",
+      "predicate": {
+        "op": "eq",
+        "field": "relationship.kind",
+        "value": "unknown"
+      }
+    },
+    {
+      "id": "DMN-DRD-INFORMATION-ENDPOINT",
+      "scope": "live",
+      "relationshipKind": "informationRequirement",
+      "severity": "error",
+      "code": "DMN-DRD-ENDPOINT",
+      "message": "An information requirement must connect input data or a decision to a decision.",
+      "predicate": {
+        "op": "and",
+        "args": [
+          {
+            "op": "eq",
+            "field": "relationship.kind",
+            "value": "informationRequirement"
+          },
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "notIn",
+                "field": "source.kind",
+                "values": [
+                  "decision",
+                  "inputData"
+                ]
+              },
+              {
+                "op": "notIn",
+                "field": "target.kind",
+                "values": [
+                  "decision"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "DMN-DRD-KNOWLEDGE-ENDPOINT",
+      "scope": "live",
+      "relationshipKind": "knowledgeRequirement",
+      "severity": "error",
+      "code": "DMN-DRD-ENDPOINT",
+      "message": "A knowledge requirement must connect a business knowledge model or decision service to a decision or business knowledge model.",
+      "predicate": {
+        "op": "and",
+        "args": [
+          {
+            "op": "eq",
+            "field": "relationship.kind",
+            "value": "knowledgeRequirement"
+          },
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "notIn",
+                "field": "source.kind",
+                "values": [
+                  "businessKnowledgeModel",
+                  "decisionService"
+                ]
+              },
+              {
+                "op": "notIn",
+                "field": "target.kind",
+                "values": [
+                  "decision",
+                  "businessKnowledgeModel"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "DMN-DRD-AUTHORITY-ENDPOINT",
+      "scope": "live",
+      "relationshipKind": "authorityRequirement",
+      "severity": "error",
+      "code": "DMN-DRD-ENDPOINT",
+      "message": "An authority requirement must connect a decision, input data, business knowledge model, or knowledge source to a knowledge source, decision, or business knowledge model as permitted by DMN.",
+      "predicate": {
+        "op": "and",
+        "args": [
+          {
+            "op": "eq",
+            "field": "relationship.kind",
+            "value": "authorityRequirement"
+          },
+          {
+            "op": "not",
+            "arg": {
+              "op": "or",
+              "args": [
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "field": "source.kind",
+                      "value": "knowledgeSource"
+                    },
+                    {
+                      "op": "in",
+                      "field": "target.kind",
+                      "values": [
+                        "decision",
+                        "businessKnowledgeModel",
+                        "knowledgeSource"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "in",
+                      "field": "source.kind",
+                      "values": [
+                        "decision",
+                        "inputData"
+                      ]
+                    },
+                    {
+                      "op": "eq",
+                      "field": "target.kind",
+                      "value": "knowledgeSource"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DMN-DRD-ASSOCIATION-ENDPOINT",
+      "scope": "live",
+      "relationshipKind": "association",
+      "severity": "error",
+      "code": "DMN-DRD-ENDPOINT",
+      "message": "An association must connect a text annotation to another known DMN element.",
+      "predicate": {
+        "op": "and",
+        "args": [
+          {
+            "op": "eq",
+            "field": "relationship.kind",
+            "value": "association"
+          },
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "eq",
+                "field": "source.kind",
+                "value": "unknown"
+              },
+              {
+                "op": "eq",
+                "field": "target.kind",
+                "value": "unknown"
+              },
+              {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "notIn",
+                    "field": "source.kind",
+                    "values": [
+                      "textAnnotation"
+                    ]
+                  },
+                  {
+                    "op": "notIn",
+                    "field": "target.kind",
+                    "values": [
+                      "textAnnotation"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

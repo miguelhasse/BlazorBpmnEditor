@@ -1,0 +1,20 @@
+@page "/"
+@using Microsoft.AspNetCore.Components.Web
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <base href="/" />
+  <link rel="stylesheet" href="_content/Hasseware.AspNetCore.Components.Dmn/css/DmnTheme.css" />
+  <link rel="stylesheet" href="_content/Hasseware.AspNetCore.Components.Dmn/css/DmnCanvas.css" />
+  <link rel="stylesheet" href="_content/Hasseware.AspNetCore.Components.Dmn/css/DmnShapes.css" />
+  <link rel="stylesheet" href="_content/Hasseware.AspNetCore.Components.Dmn/css/DmnAccessibility.css" />
+  <link rel="stylesheet" href="_content/Hasseware.AspNetCore.Components.Dmn/css/DmnLabelEditor.css" />
+</head>
+<body>
+  <Harness @rendermode="InteractiveServer" />
+  <script src="_framework/blazor.web.js"></script>
+</body>
+</html>

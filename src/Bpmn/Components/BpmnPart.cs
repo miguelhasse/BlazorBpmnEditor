@@ -1,13 +1,12 @@
 using Hasseware.AspNetCore.Components.Bpmn.Configuration;
 using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.Options;
 
 namespace Hasseware.AspNetCore.Components.Bpmn;
 
 /// <summary>Renders the component configured for an editor part, or nothing when there is none.</summary>
 /// <remarks>
 /// Resolution: <see cref="ChildContent"/> (a per-instance override) first, then the host's
-/// <see cref="BpmnOptions.Components"/>, then the enclosing composition's kit defaults, then the app-wide defaults.
+/// effective <see cref="BpmnOptions.Components"/>, then the enclosing composition's kit defaults, then those options' defaults.
 /// The resolved component reads editor state from the cascade. Toolbar visibility is forwarded explicitly.
 /// </remarks>
 public sealed class BpmnPart : ComponentBase
@@ -22,9 +21,6 @@ public sealed class BpmnPart : ComponentBase
 
     [CascadingParameter]
     private BpmnEditorSession? Session { get; set; }
-
-    [Inject]
-    private IOptions<BpmnOptions> Options { get; set; } = default!;
 
     /// <summary>The part to render.</summary>
     [Parameter, EditorRequired]
@@ -47,7 +43,7 @@ public sealed class BpmnPart : ComponentBase
     {
         if (Session is null) throw new InvalidOperationException("BpmnPart must be rendered inside a BpmnEditorScope (or a BpmnEditor).");
         _toolbarParameters[nameof(BpmnToolbarBase.ShowColorPicker)] = ShowColorPicker;
-        var options = Options.Value.Components;
+        var options = Session.EffectiveOptions.Components;
         var key = (Part, Session.KitDefaults, options, options.Revision, Session.KitDefaults?.Components.Revision ?? 0);
         if (_resolution == key) return;
         _resolution = key;

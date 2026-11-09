@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <PackageId>Hasseware.AspNetCore.Components.BpmnEditor.Dmn</PackageId>
+    <AssemblyName>Hasseware.AspNetCore.Components.BpmnEditor.Dmn</AssemblyName>
+    <RootNamespace>Hasseware.AspNetCore.Components.Bpmn.Dmn</RootNamespace>
+    <Description>Optional standard HTML decision picker and navigation for BPMN editors.</Description>
+    <PackageTags>bpmn;dmn;blazor;editor;html</PackageTags>
+    <DebugType>portable</DebugType>
+    <ScopedCssEnabled>false</ScopedCssEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <ProjectReference Include="..\Bpmn.Dmn\Hasseware.AspNetCore.Components.Bpmn.Dmn.csproj" />
+    <ProjectReference Include="..\BpmnEditor\Hasseware.AspNetCore.Components.BpmnEditor.csproj" />
+  </ItemGroup>
+</Project>

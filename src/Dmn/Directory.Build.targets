@@ -1,0 +1,16 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)..\'))" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dmn.Scripts\Hasseware.AspNetCore.Components.Dmn.Scripts.esproj" PrivateAssets="All" />
+  </ItemGroup>
+
+  <Target Name="VerifyDmnScriptsBundle" AfterTargets="Build">
+    <Error Condition="!Exists('..\Dmn.Scripts\dist\Hasseware.AspNetCore.Components.Dmn.lib.module.js')"
+           Text="DMN initializer missing. Run npm ci and npm run build in src\Dmn.Scripts." />
+    <Error Condition="!Exists('..\Dmn.Scripts\dist\bundle-manifest.json')"
+           Text="DMN canvas bundle verification did not complete. Run npm run build in src\Dmn.Scripts." />
+  </Target>
+
+  <Import Project="..\ScriptsStaticAssets.targets" />
+</Project>

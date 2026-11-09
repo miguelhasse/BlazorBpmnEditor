@@ -299,10 +299,15 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(command);
         if (_instance is null || _disposed) return;
 
-        await InvokeSafelyAsync(async () =>
+        try
+        {
             await _instance.InvokeVoidAsync("setViewport", _disposalCts.Token,
                     JsonSerializer.SerializeToElement(command, BpmnInteropJsonContext.Default.ViewportCommand))
-                .ConfigureAwait(false)).ConfigureAwait(true);
+                .ConfigureAwait(true);
+        }
+        catch (Exception exception) when (IsTeardownFailure(exception))
+        {
+        }
     }
 
     /// <summary>Switches the active diagram, keeping the loaded document resident.</summary>
@@ -311,9 +316,17 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(diagramId);
         if (_instance is null || _disposed) return;
 
-        var loaded = await _instance
-            .InvokeAsync<DocumentLoaded?>("setActiveDiagram", _disposalCts.Token, diagramId)
-            .ConfigureAwait(true);
+        DocumentLoaded? loaded;
+        try
+        {
+            loaded = await _instance
+                .InvokeAsync<DocumentLoaded?>("setActiveDiagram", _disposalCts.Token, diagramId)
+                .ConfigureAwait(true);
+        }
+        catch (Exception exception) when (IsTornDown(exception))
+        {
+            return;
+        }
 
         if (loaded is null) return;
 
@@ -336,11 +349,20 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
 
         // The module import and the localized strings are independent: start the import, build the strings while it is in flight,
         // then wait. On Blazor Server the import is a network round trip and the strings are the work that used to follow it.
-        var importing = JS
-            .InvokeAsync<IJSObjectReference>("import", _disposalCts.Token, BpmnInteropContract.ModulePath)
-            .AsTask();
-        _ = LocalizedStrings();
-        var module = await importing.ConfigureAwait(true);
+        IJSObjectReference module;
+        try
+        {
+            var importing = JS
+                .InvokeAsync<IJSObjectReference>("import", _disposalCts.Token, BpmnInteropContract.ModulePath)
+                .AsTask();
+            _ = LocalizedStrings();
+            module = await importing.ConfigureAwait(true);
+        }
+        catch (Exception exception) when (IsTornDown(exception))
+        {
+            return;
+        }
+
         if (_disposed)
         {
             // Disposed while the module was loading: disposal found nothing to release, so it is released here.
@@ -401,16 +423,24 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
         // What is sent is what is recorded as drawn: the parameters may change while the browser works, and the next pass has to see that.
         var sentDocument = Document;
 
-        var instance = await _module
-            .InvokeAsync<IJSObjectReference>(
-                "initialize",
-                _disposalCts.Token,
-                HostElement,
-                _paperElement,
-                CanvasDocumentPayload.For(sentDocument),
-                JsonSerializer.SerializeToElement(localizedConfig, BpmnInteropJsonContext.Default.EditorConfig),
-                _bridgeReference)
-            .ConfigureAwait(true);
+        IJSObjectReference instance;
+        try
+        {
+            instance = await _module
+                .InvokeAsync<IJSObjectReference>(
+                    "initialize",
+                    _disposalCts.Token,
+                    HostElement,
+                    _paperElement,
+                    CanvasDocumentPayload.For(sentDocument),
+                    JsonSerializer.SerializeToElement(localizedConfig, BpmnInteropJsonContext.Default.EditorConfig),
+                    _bridgeReference)
+                .ConfigureAwait(true);
+        }
+        catch (Exception exception) when (IsTornDown(exception))
+        {
+            return;
+        }
 
         CanvasInitResult result;
         try
@@ -600,6 +630,10 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
             _renderedDiagramId = DiagramId;
             return true;
         }
+        catch (Exception exception) when (IsTornDown(exception))
+        {
+            return false;
+        }
         finally
         {
             if (!_disposed) _synchronization.Release();
@@ -651,24 +685,37 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
         var sentDocument = Document;
         var sentDiagramId = DiagramId;
         var revision = _residentRevision + 1;
-        if (_renderedDocument is not null && _residentDocument is { } resident
-            && _renderedDiagramId == sentDiagramId
-            && CanvasDocumentPatch.Create(resident, sentDocument, sentDiagramId, _residentRevision, revision) is { } patch)
+        DocumentLoaded? patched = null;
+        DocumentLoaded? loaded = null;
+        try
         {
-            var patched = await _instance.InvokeAsync<DocumentLoaded?>(
-                "patchDocument", _disposalCts.Token, patch).ConfigureAwait(true);
-            if (patched is not null)
+            if (_renderedDocument is not null && _residentDocument is { } resident
+                && _renderedDiagramId == sentDiagramId
+                && CanvasDocumentPatch.Create(resident, sentDocument, sentDiagramId, _residentRevision, revision) is { } patch)
             {
-                _renderedDocument = sentDocument;
-                _residentDocument = sentDocument;
-                _residentRevision = revision;
-                await OnDocumentLoaded.InvokeAsync(patched).ConfigureAwait(true);
-                return;
+                patched = await _instance.InvokeAsync<DocumentLoaded?>(
+                    "patchDocument", _disposalCts.Token, patch).ConfigureAwait(true);
+            }
+            if (patched is null)
+            {
+                loaded = await _instance
+                    .InvokeAsync<DocumentLoaded?>("loadDocument", _disposalCts.Token, CanvasDocumentPayload.For(sentDocument), sentDiagramId, revision)
+                    .ConfigureAwait(true);
             }
         }
-        var loaded = await _instance
-            .InvokeAsync<DocumentLoaded?>("loadDocument", _disposalCts.Token, CanvasDocumentPayload.For(sentDocument), sentDiagramId, revision)
-            .ConfigureAwait(true);
+        catch (Exception exception) when (IsTornDown(exception))
+        {
+            return;
+        }
+
+        if (patched is not null)
+        {
+            _renderedDocument = sentDocument;
+            _residentDocument = sentDocument;
+            _residentRevision = revision;
+            await OnDocumentLoaded.InvokeAsync(patched).ConfigureAwait(true);
+            return;
+        }
 
         // Recorded as what was sent, not as whatever the parameters are by now: a host that moved on while the browser worked is loaded again by the next pass.
         _renderedDocument = sentDocument;
@@ -792,9 +839,16 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
     {
         if (_instance is null || _disposed) return null;
 
-        return await _instance
-            .InvokeAsync<DropTarget?>("resolveDrop", _disposalCts.Token, clientX, clientY, elementType)
-            .ConfigureAwait(true);
+        try
+        {
+            return await _instance
+                .InvokeAsync<DropTarget?>("resolveDrop", _disposalCts.Token, clientX, clientY, elementType)
+                .ConfigureAwait(true);
+        }
+        catch (Exception exception) when (IsTornDown(exception))
+        {
+            return null;
+        }
     }
 
     /// <summary>
@@ -806,9 +860,16 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
     {
         if (_instance is null || _disposed) return null;
 
-        return await _instance
-            .InvokeAsync<DropTarget?>("resolveCreationPoint", _disposalCts.Token, elementType)
-            .ConfigureAwait(true);
+        try
+        {
+            return await _instance
+                .InvokeAsync<DropTarget?>("resolveCreationPoint", _disposalCts.Token, elementType)
+                .ConfigureAwait(true);
+        }
+        catch (Exception exception) when (IsTornDown(exception))
+        {
+            return null;
+        }
     }
 
     /// <summary>Where an element appended to another one should be created.</summary>
@@ -819,9 +880,16 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
     {
         if (_instance is null || _disposed) return null;
 
-        return await _instance
-            .InvokeAsync<DropTarget?>("resolveAppendPoint", _disposalCts.Token, sourceId, elementType)
-            .ConfigureAwait(true);
+        try
+        {
+            return await _instance
+                .InvokeAsync<DropTarget?>("resolveAppendPoint", _disposalCts.Token, sourceId, elementType)
+                .ConfigureAwait(true);
+        }
+        catch (Exception exception) when (IsTornDown(exception))
+        {
+            return null;
+        }
     }
 
     /// <summary>
@@ -835,9 +903,7 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
     /// <param name="elementId">The element to anchor on, or <see langword="null"/> for the canvas.</param>
     /// <param name="source">One of <c>pointer</c>, <c>keyboard</c> or <c>longPress</c>.</param>
     internal ValueTask RequestContextMenuAsync(string? elementId, string source) =>
-        _instance is null || _disposed
-            ? ValueTask.CompletedTask
-            : _instance.InvokeVoidAsync("requestContextMenu", _disposalCts.Token, elementId, source);
+        SendAsync("requestContextMenu", elementId, source);
 
     /// <summary>Opens the inline label editor for one element.</summary>
     /// <param name="elementId">The element whose label to edit.</param>
@@ -846,9 +912,16 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
     {
         if (_instance is null || _disposed) return false;
 
-        return await _instance
-            .InvokeAsync<bool>("editLabel", _disposalCts.Token, elementId)
-            .ConfigureAwait(true);
+        try
+        {
+            return await _instance
+                .InvokeAsync<bool>("editLabel", _disposalCts.Token, elementId)
+                .ConfigureAwait(true);
+        }
+        catch (Exception exception) when (IsTornDown(exception))
+        {
+            return false;
+        }
     }
 
     /// <summary>Where an element is, in paper and client space.</summary>
@@ -858,9 +931,16 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
     {
         if (_instance is null || _disposed) return null;
 
-        return await _instance
-            .InvokeAsync<Anchor?>("anchorOf", _disposalCts.Token, elementId)
-            .ConfigureAwait(true);
+        try
+        {
+            return await _instance
+                .InvokeAsync<Anchor?>("anchorOf", _disposalCts.Token, elementId)
+                .ConfigureAwait(true);
+        }
+        catch (Exception exception) when (IsTornDown(exception))
+        {
+            return null;
+        }
     }
 
     /// <summary>
@@ -876,21 +956,36 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
     internal ValueTask SetExecutionStateAsync(BpmnExecutionState state) =>
         _instance is null || _disposed
             ? ValueTask.CompletedTask
-            : _instance.InvokeVoidAsync("setExecutionState", _disposalCts.Token,
+            : SendAsync("setExecutionState",
                 JsonSerializer.SerializeToElement(state, BpmnInteropJsonContext.Default.BpmnExecutionState));
 
     /// <summary>Removes every execution overlay.</summary>
-    internal ValueTask ClearExecutionStateAsync() =>
-        _instance is null || _disposed
-            ? ValueTask.CompletedTask
-            : _instance.InvokeVoidAsync("clearExecutionState", _disposalCts.Token);
+    internal ValueTask ClearExecutionStateAsync() => SendAsync("clearExecutionState");
 
     /// <summary>Replaces the canvas selection.</summary>
     /// <param name="elementIds">The elements to select.</param>
-    internal ValueTask SetSelectionAsync(IReadOnlyList<string> elementIds) =>
-        _instance is null || _disposed
-            ? ValueTask.CompletedTask
-            : _instance.InvokeVoidAsync("setSelection", _disposalCts.Token, elementIds);
+    internal ValueTask SetSelectionAsync(IReadOnlyList<string> elementIds) => SendAsync("setSelection", elementIds);
+
+    /// <summary>Sends a one-way call to the live canvas; ignored before initialisation and once the canvas is torn down.</summary>
+    private async ValueTask SendAsync(string identifier, params object?[] args)
+    {
+        if (_instance is not { } instance || _disposed) return;
+
+        try
+        {
+            await instance.InvokeVoidAsync(identifier, _disposalCts.Token, args).ConfigureAwait(true);
+        }
+        catch (Exception exception) when (IsTornDown(exception))
+        {
+        }
+    }
+
+    /// <summary>
+    /// Whether a failed call only means the canvas is gone: the circuit dropped, or this component was disposed while the call was in flight.
+    /// </summary>
+    private bool IsTornDown(Exception exception) =>
+        exception is JSDisconnectedException
+        || _disposed && exception is OperationCanceledException or ObjectDisposedException;
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
@@ -927,8 +1022,13 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
     {
         if (instance is null) return;
 
-        await InvokeSafelyAsync(async () => await instance.InvokeVoidAsync("dispose").ConfigureAwait(false))
-            .ConfigureAwait(false);
+        try
+        {
+            await instance.InvokeVoidAsync("dispose").ConfigureAwait(false);
+        }
+        catch (Exception exception) when (IsTeardownFailure(exception))
+        {
+        }
         await InvokeSafelyAsync(async () => await instance.DisposeAsync().ConfigureAwait(false))
             .ConfigureAwait(false);
     }
@@ -949,14 +1049,11 @@ public sealed partial class BpmnCanvas : ComponentBase, IAsyncDisposable
         {
             await call().ConfigureAwait(false);
         }
-        catch (JSDisconnectedException)
-        {
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (ObjectDisposedException)
+        catch (Exception exception) when (IsTeardownFailure(exception))
         {
         }
     }
+
+    private static bool IsTeardownFailure(Exception exception) =>
+        exception is JSDisconnectedException or OperationCanceledException or ObjectDisposedException;
 }

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <EnableXlfLocalization>true</EnableXlfLocalization>
+    <PackageId>Hasseware.AspNetCore.Components.DmnEditor</PackageId>
+    <AssemblyName>Hasseware.AspNetCore.Components.DmnEditor</AssemblyName>
+    <RootNamespace>Hasseware.AspNetCore.Components.Dmn</RootNamespace>
+    <Description>Standard HTML DMN 1.6 editor composition for Blazor.</Description>
+    <PackageTags>dmn;blazor;decision;diagram;editor;html;ui-kit</PackageTags>
+    <DebugType>portable</DebugType>
+    <ScopedCssEnabled>false</ScopedCssEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <ProjectReference Include="..\Dmn\Hasseware.AspNetCore.Components.Dmn.csproj" />
+  </ItemGroup>
+</Project>

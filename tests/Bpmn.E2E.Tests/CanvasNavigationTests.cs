@@ -153,7 +153,7 @@ public partial class CanvasNavigationTests(DemoAppFixture app) : PageTest, IClas
     [Fact]
     public async Task FluentShortcutHelpRestoresCanvasAndTriggerFocusAfterDismissal()
     {
-        await Page.GotoAsync($"{app.BaseUrl}{KitRoute.Fluent}");
+        await Page.GotoAsync(app.EditorUrl(KitRoute.Fluent));
         await Expect(Page.Locator(".bpmn-canvas .joint-cell").First).ToBeVisibleAsync(new() { Timeout = 30_000 });
         await PressAsync("?", shift: true);
         await Expect(Page.ShortcutDialog()).ToBeVisibleAsync();
@@ -177,7 +177,7 @@ public partial class CanvasNavigationTests(DemoAppFixture app) : PageTest, IClas
     {
         await Page.SetViewportSizeAsync(width, height);
         await Page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
-        await Page.GotoAsync($"{app.BaseUrl}{KitRoute.Fluent}");
+        await Page.GotoAsync(app.EditorUrl(KitRoute.Fluent));
         await Expect(Page.Locator(".demo-status")).ToContainTextAsync("Rendered", new() { Timeout = 30_000 });
         await Page.GetByRole(AriaRole.Button, new() { Name = "Show keyboard shortcuts" }).ClickAsync();
         await Expect(Page.ShortcutDialog()).ToBeVisibleAsync();

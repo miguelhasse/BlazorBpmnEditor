@@ -1,0 +1,15 @@
+<linker>
+  <assembly fullname="Bpmn.Fluent.Demo.Client">
+    <!-- Server-rendered WebAssembly descriptors identify these entry points by type name. -->
+    <type fullname="Bpmn.Fluent.Demo.Client.Pages.Compatibility" preserve="all" />
+    <type fullname="Bpmn.Fluent.Demo.Client.Pages.DmnDemo" preserve="all" />
+    <type fullname="Bpmn.Fluent.Demo.Client.Pages.DmnIntegrationDemo" preserve="all" />
+    <type fullname="Bpmn.Fluent.Demo.Client.Pages.EditorDemo" preserve="all" />
+    <type fullname="Bpmn.Fluent.Demo.Client.Pages.FeelAuthoring" preserve="all" />
+    <type fullname="Bpmn.Fluent.Demo.Client.Pages.Gallery" preserve="all" />
+    <type fullname="Bpmn.Fluent.Demo.Client.Pages.Home" preserve="all" />
+    <type fullname="Bpmn.Fluent.Demo.Client.Pages.Icons" preserve="all" />
+    <type fullname="Bpmn.Fluent.Demo.Client.Pages.Interchange" preserve="all" />
+    <type fullname="Bpmn.Fluent.Demo.Client.Pages.LiveUpdates" preserve="all" />
+  </assembly>
+</linker>

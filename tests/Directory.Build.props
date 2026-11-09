@@ -8,6 +8,8 @@
     <IsTestProject>true</IsTestProject>
     <!-- Test projects do not need XML doc comments. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- Tests drive fake and bUnit JS runtimes, which have no circuit to lose; their interop calls need no try/catch guard. -->
+    <NoWarn>$(NoWarn);BL0016</NoWarn>
   </PropertyGroup>
 
 </Project>

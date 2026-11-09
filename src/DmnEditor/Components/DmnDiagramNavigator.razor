@@ -1,0 +1,53 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+@inherits DmnDiagramNavigatorBase
+
+<div class="@CssClass("dmn-diagrams")" role="group" aria-label="@EffectiveAriaLabel" data-dmn-diagrams @attributes="AdditionalAttributes">
+    <label class="dmn-diagrams__pick">
+        <span class="dmn-diagrams__heading">@Text("DiagramNavigator.Diagram")</span>
+        <select class="dmn-diagrams__select" data-dmn-diagram-choice aria-label="@Text("DiagramNavigator.Diagram")"
+                disabled="@(Diagrams.Count == 0)" @bind:get="ActiveDiagramValue" @bind:set="SelectAsync">
+            @if (Diagrams.Count == 0)
+            {
+                <option value="">@Text("Properties.NoDiagram")</option>
+            }
+            @foreach (var diagram in Diagrams)
+            {
+                <option data-dmn-diagram="@diagram.Handle" value="@diagram.Handle.ToString()">@diagram.Label</option>
+            }
+        </select>
+    </label>
+
+    <button type="button" class="dmn-diagrams__action" data-dmn-action="create-diagram" disabled="@(!CanCreate)"
+            title="@Text("DiagramNavigator.Create")" @onclick="CreateAsync">@Text("DiagramNavigator.Create")</button>
+
+    @if (Fields.Count > 0)
+    {
+        <details class="dmn-diagrams__manage">
+            <summary>@Text("DiagramNavigator.Properties")</summary>
+            <div class="dmn-diagrams__fields">
+                @foreach (var field in Fields)
+                {
+                    <div class="dmn-properties__field" data-dmn-field="@field.Key" @key="field.Key">
+                        <DmnEditorField Session="@Session" Label="@field.Label" Value="@field.Value"
+                                        ReadOnly="@(IsReadOnly || field.IsReadOnly)"
+                                        StaleText="@Text("Editor.StaleDraft")"
+                                        Changed="@(change => ApplyAsync(field, change.Value, change.Guard, change.IsStale))" />
+                    </div>
+                }
+                <button type="button" class="dmn-diagrams__action dmn-diagrams__action--danger" data-dmn-action="delete-diagram"
+                        disabled="@(!CanDelete)" @onclick="RequestDelete">@Text("DiagramNavigator.Delete")</button>
+            </div>
+        </details>
+    }
+
+    @if (IsDeletePending)
+    {
+        <div class="dmn-diagrams__confirm" role="alertdialog" aria-label="@Text("DiagramNavigator.Delete")">
+            <p>@Text("DiagramNavigator.DeleteWarning", PendingDeleteLabel ?? string.Empty)</p>
+            <button type="button" class="dmn-diagrams__action dmn-diagrams__action--danger" data-dmn-action="confirm-delete-diagram"
+                    @onclick="ConfirmDeleteAsync">@Text("DiagramNavigator.DeleteConfirm")</button>
+            <button type="button" class="dmn-diagrams__action" data-dmn-action="cancel-delete-diagram"
+                    @onclick="CancelDelete">@Text("DiagramNavigator.Cancel")</button>
+        </div>
+    }
+</div>

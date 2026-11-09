@@ -117,8 +117,7 @@ public sealed class GalleryTests(DemoAppFixture app) : PageTest, IClassFixture<D
 
     private async Task SelectSheetAsync(string title)
     {
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Notation sheet" }).ClickAsync();
-        await Page.Locator("fluent-option").Filter(new() { HasTextString = title }).ClickAsync();
+        await Page.PickAsync(Page.GetByRole(AriaRole.Combobox, new() { Name = "Notation sheet" }), title);
         var sentinel = title == "Pools and Lanes: both orientations" ? "S_TaskE" : "Event_0_0";
         await Expect(Page.Locator($".joint-element[model-id='{sentinel}']")).ToHaveCountAsync(1);
         await Page.GetByRole(AriaRole.Button, new() { Name = "Fit to content", Exact = true }).ClickAsync();
@@ -126,7 +125,7 @@ public sealed class GalleryTests(DemoAppFixture app) : PageTest, IClassFixture<D
 
     private async Task GoToGalleryAsync()
     {
-        await Page.GotoAsync($"{app.BaseUrl}/gallery");
+        await Page.GotoAsync($"{app.Origin(KitRoute.For(this) == KitRoute.Plain)}/gallery");
         await Expect(Page.Locator(".bpmn-canvas__paper > svg")).ToBeVisibleAsync(new() { Timeout = 30_000 });
         await Expect(Page.Locator("#bpmn-a11y-Event_0_0")).ToHaveCountAsync(1);
         await Expect(Page.Locator(".joint-element[model-id='Event_0_0']")).ToHaveCountAsync(1);

@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20230324/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             xmlns:tns="urn:dmn-fixtures:drd"
+             xmlns:v="urn:dmn-fixtures:vendor"
+             id="definitions_drd"
+             name="Two views of a decision service"
+             namespace="urn:dmn-fixtures:drd">
+  <itemDefinition id="type_policy" name="PolicyFunction">
+    <functionItem outputTypeRef="boolean">
+      <parameters name="request" typeRef="string"/>
+    </functionItem>
+  </itemDefinition>
+  <itemDefinition id="type_service" name="ApprovalServiceFunction">
+    <functionItem outputTypeRef="string">
+      <parameters name="prior" typeRef="boolean"/>
+      <parameters name="request" typeRef="string"/>
+      <parameters name="region" typeRef="string"/>
+    </functionItem>
+  </itemDefinition>
+  <inputData id="input_request" name="Request">
+    <variable name="request" typeRef="string"/>
+  </inputData>
+  <inputData id="input_region" name="Region">
+    <variable name="region" typeRef="string"/>
+  </inputData>
+  <decision id="decision_prior" name="Prior check">
+    <variable name="prior" typeRef="boolean"/>
+    <literalExpression typeRef="boolean"><text>true</text></literalExpression>
+  </decision>
+  <decision id="decision_review" name="Review">
+    <variable name="review" typeRef="string"/>
+    <informationRequirement id="ir_request_review"><requiredInput href="#input_request"/></informationRequirement>
+    <informationRequirement id="ir_prior_review"><requiredDecision href="#decision_prior"/></informationRequirement>
+    <knowledgeRequirement id="kr_policy_review"><requiredKnowledge href="#bkm_policy"/></knowledgeRequirement>
+    <authorityRequirement id="ar_rules_review"><requiredAuthority href="#source_rules"/></authorityRequirement>
+    <literalExpression typeRef="string"><text>if policy(request) and prior then "ready" else "hold"</text></literalExpression>
+  </decision>
+  <decision id="decision_approve" name="Approval">
+    <variable name="approval" typeRef="string"/>
+    <informationRequirement id="ir_review_approval"><requiredDecision href="#decision_review"/></informationRequirement>
+    <informationRequirement id="ir_region_approval"><requiredInput href="#input_region"/></informationRequirement>
+    <literalExpression typeRef="string"><text>if review = "ready" and region = "north" then "approve" else "review"</text></literalExpression>
+  </decision>
+  <decision id="decision_after_service" name="Service result">
+    <variable name="serviceResult" typeRef="string"/>
+    <informationRequirement><requiredDecision href="#decision_prior"/></informationRequirement>
+    <informationRequirement><requiredInput href="#input_request"/></informationRequirement>
+    <informationRequirement><requiredInput href="#input_region"/></informationRequirement>
+    <knowledgeRequirement id="kr_service_result"><requiredKnowledge href="#service_approval"/></knowledgeRequirement>
+    <literalExpression typeRef="string"><text>approvalService(prior, request, region)</text></literalExpression>
+  </decision>
+  <businessKnowledgeModel id="bkm_base" name="Base check">
+    <variable name="baseCheck" typeRef="PolicyFunction"/>
+    <encapsulatedLogic id="function_base" kind="FEEL">
+      <formalParameter name="request" typeRef="string"/>
+      <literalExpression typeRef="boolean"><text>string length(request) &gt; 0</text></literalExpression>
+    </encapsulatedLogic>
+  </businessKnowledgeModel>
+  <businessKnowledgeModel id="bkm_policy" name="Policy">
+    <variable name="policy" typeRef="PolicyFunction"/>
+    <encapsulatedLogic id="function_policy" kind="FEEL">
+      <formalParameter name="request" typeRef="string"/>
+      <literalExpression typeRef="boolean"><text>baseCheck(request)</text></literalExpression>
+    </encapsulatedLogic>
+    <knowledgeRequirement id="kr_base_policy"><requiredKnowledge href="#bkm_base"/></knowledgeRequirement>
+    <authorityRequirement id="ar_rules_policy"><requiredAuthority href="#source_rules"/></authorityRequirement>
+  </businessKnowledgeModel>
+  <knowledgeSource id="source_regulation" name="Regulation"><type>Legislation</type></knowledgeSource>
+  <knowledgeSource id="source_rules" name="Rules">
+    <authorityRequirement id="ar_regulation_rules"><requiredAuthority href="#source_regulation"/></authorityRequirement>
+    <authorityRequirement id="ar_prior_rules"><requiredDecision href="#decision_prior"/></authorityRequirement>
+    <authorityRequirement id="ar_request_rules"><requiredInput href="#input_request"/></authorityRequirement>
+    <type>Analytic policy</type>
+  </knowledgeSource>
+  <decisionService id="service_approval" name="Approval service">
+    <variable name="approvalService" typeRef="ApprovalServiceFunction"/>
+    <outputDecision href="#decision_approve"/>
+    <encapsulatedDecision href="#decision_review"/>
+    <inputDecision href="#decision_prior"/>
+    <inputData href="#input_request"/>
+    <inputData href="#input_region"/>
+  </decisionService>
+  <textAnnotation id="annotation_review"><text>Keep the original route.</text></textAnnotation>
+  <association id="association_review" associationDirection="None">
+    <sourceRef href="#annotation_review"/><targetRef href="#decision_review"/>
+  </association>
+  <association id="association_prior" associationDirection="One">
+    <sourceRef href="#annotation_review"/><targetRef href="#decision_prior"/>
+  </association>
+  <association id="association_policy" associationDirection="Both">
+    <sourceRef href="#annotation_review"/><targetRef href="#bkm_policy"/>
+  </association>
+
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="diagram_overview" name="Overview" resolution="96" useAlternativeInputDataShape="false">
+      <di:extension><v:layer name="original" visible="true"/></di:extension>
+      <dmndi:Size width="1000.125" height="600.875"/>
+      <dmndi:DMNShape id="shape_request" dmnElementRef="tns:input_request" isListedInputData="false" sharedStyle="style_basic">
+        <dc:Bounds x="-12.125" y="210.3456789012345" width="120.50000" height="40.125"/>
+        <dmndi:DMNLabel id="label_request"><dc:Bounds x="-2.5" y="220.25" width="100.125" height="20.5"/><dmndi:Text>Request&#10;data</dmndi:Text></dmndi:DMNLabel>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="shape_region" dmnElementRef="tns:input_region">
+        <dc:Bounds x="-12.125" y="30" width="120.5" height="40.125"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="shape_prior" dmnElementRef="tns:decision_prior"><dc:Bounds x="160" y="100" width="120" height="60"/></dmndi:DMNShape>
+      <dmndi:DMNShape id="shape_review" dmnElementRef="tns:decision_review" sharedStyle="style_basic"><dc:Bounds x="330" y="210" width="150" height="60"/></dmndi:DMNShape>
+      <dmndi:DMNShape id="shape_approve" dmnElementRef="tns:decision_approve"><dc:Bounds x="560" y="100" width="150" height="60"/></dmndi:DMNShape>
+      <dmndi:DMNShape id="shape_bkm_base" dmnElementRef="tns:bkm_base"><dc:Bounds x="160" y="340" width="130" height="60"/></dmndi:DMNShape>
+      <dmndi:DMNShape id="shape_bkm_policy" dmnElementRef="tns:bkm_policy"><dc:Bounds x="330" y="340" width="130" height="60"/></dmndi:DMNShape>
+      <dmndi:DMNShape id="shape_regulation" dmnElementRef="tns:source_regulation"><dc:Bounds x="20" y="430" width="130" height="60"/></dmndi:DMNShape>
+      <dmndi:DMNShape id="shape_rules" dmnElementRef="tns:source_rules"><dc:Bounds x="330" y="430" width="130" height="60"/></dmndi:DMNShape>
+      <dmndi:DMNShape id="shape_service_result" dmnElementRef="tns:decision_after_service"><dc:Bounds x="810" y="120" width="150" height="60"/></dmndi:DMNShape>
+      <dmndi:DMNShape id="shape_service" dmnElementRef="tns:service_approval" isCollapsed="false">
+        <dc:Bounds x="300" y="80" width="460" height="220"/>
+        <dmndi:DMNDecisionServiceDividerLine id="service_divider">
+          <di:waypoint x="300" y="185"/><di:waypoint x="760" y="185"/>
+        </dmndi:DMNDecisionServiceDividerLine>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="shape_annotation" dmnElementRef="tns:annotation_review"><dc:Bounds x="555" y="10" width="160" height="50"/></dmndi:DMNShape>
+
+      <dmndi:DMNEdge id="edge_request_review" dmnElementRef="tns:ir_request_review" sourceElement="tns:shape_request" targetElement="tns:shape_review">
+        <di:waypoint x="108.375" y="230.4081789012345"/>
+        <di:waypoint x="140.000001" y="230.4081789012345"/>
+        <di:waypoint x="140.000001" y="240.75"/>
+        <di:waypoint x="330" y="240.75"/>
+        <dmndi:DMNLabel id="label_request_review"><dc:Bounds x="145.5" y="215.25" width="70.5" height="18.25"/><dmndi:Text>requires</dmndi:Text></dmndi:DMNLabel>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_prior_review" dmnElementRef="tns:ir_prior_review" sourceElement="tns:shape_prior" targetElement="tns:shape_review"><di:waypoint x="280" y="130"/><di:waypoint x="330" y="240"/></dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_review_approval" dmnElementRef="tns:ir_review_approval" sourceElement="tns:shape_review" targetElement="tns:shape_approve"><di:waypoint x="480" y="240"/><di:waypoint x="560" y="130"/></dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_region_approval" dmnElementRef="tns:ir_region_approval" sourceElement="tns:shape_region" targetElement="tns:shape_approve"><di:waypoint x="108.375" y="50"/><di:waypoint x="560" y="130"/></dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_policy_review" dmnElementRef="tns:kr_policy_review" sourceElement="tns:shape_bkm_policy" targetElement="tns:shape_review"><di:waypoint x="395" y="340"/><di:waypoint x="405" y="270"/></dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_service_result" dmnElementRef="tns:kr_service_result" sourceElement="tns:shape_service" targetElement="tns:shape_service_result"><di:waypoint x="760" y="150"/><di:waypoint x="810" y="150"/></dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_base_policy" dmnElementRef="tns:kr_base_policy" sourceElement="tns:shape_bkm_base" targetElement="tns:shape_bkm_policy"><di:waypoint x="290" y="370"/><di:waypoint x="330" y="370"/></dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_rules_review" dmnElementRef="tns:ar_rules_review" sourceElement="tns:shape_rules" targetElement="tns:shape_review"><di:waypoint x="460" y="460"/><di:waypoint x="480" y="240"/></dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_rules_policy" dmnElementRef="tns:ar_rules_policy" sourceElement="tns:shape_rules" targetElement="tns:shape_bkm_policy"><di:waypoint x="395" y="430"/><di:waypoint x="395" y="400"/></dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_regulation_rules" dmnElementRef="tns:ar_regulation_rules" sourceElement="tns:shape_regulation" targetElement="tns:shape_rules"><di:waypoint x="150" y="460"/><di:waypoint x="330" y="460"/></dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_prior_rules" dmnElementRef="tns:ar_prior_rules" sourceElement="tns:shape_prior" targetElement="tns:shape_rules"><di:waypoint x="220" y="160"/><di:waypoint x="330" y="460"/></dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_request_rules" dmnElementRef="tns:ar_request_rules" sourceElement="tns:shape_request" targetElement="tns:shape_rules"><di:waypoint x="48" y="250.4706789012345"/><di:waypoint x="330" y="460"/></dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_association_review" dmnElementRef="tns:association_review" sourceElement="tns:shape_annotation" targetElement="tns:shape_review"><di:waypoint x="635" y="60"/><di:waypoint x="480" y="240"/></dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_association_prior" dmnElementRef="tns:association_prior" sourceElement="tns:shape_annotation" targetElement="tns:shape_prior"><di:waypoint x="555" y="35"/><di:waypoint x="280" y="130"/></dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_association_policy" dmnElementRef="tns:association_policy" sourceElement="tns:shape_annotation" targetElement="tns:shape_bkm_policy"><di:waypoint x="715" y="35"/><di:waypoint x="460" y="370"/></dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+
+    <!-- A semantic element can have distinct depictions in separate diagrams. -->
+    <dmndi:DMNDiagram id="diagram_detail" name="Listed and alternative inputs" useAlternativeInputDataShape="true">
+      <dmndi:Size width="640" height="360"/>
+      <dmndi:DMNShape id="detail_review" dmnElementRef="tns:decision_review"><dc:Bounds x="80.25" y="120.5" width="180.75" height="110.125"/></dmndi:DMNShape>
+      <dmndi:DMNShape id="detail_request_listed" dmnElementRef="tns:input_request" isListedInputData="true"><dc:Bounds x="90.25" y="175.5" width="160.75" height="25.125"/></dmndi:DMNShape>
+      <dmndi:DMNShape id="detail_region" dmnElementRef="tns:input_region" isListedInputData="false"><dc:Bounds x="30.5" y="20.25" width="110.5" height="55.75"/></dmndi:DMNShape>
+      <dmndi:DMNShape id="detail_approval" dmnElementRef="tns:decision_approve"><dc:Bounds x="340.125" y="120.5" width="170.25" height="65.75"/></dmndi:DMNShape>
+      <dmndi:DMNEdge id="detail_edge_review_approval" dmnElementRef="tns:ir_review_approval" sourceElement="tns:detail_review" targetElement="tns:detail_approval">
+        <di:waypoint x="261" y="153.375"/><di:waypoint x="300.0000001" y="153.375"/><di:waypoint x="340.125" y="153.375"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="detail_edge_region_approval" dmnElementRef="tns:ir_region_approval" sourceElement="tns:detail_region" targetElement="tns:detail_approval">
+        <di:waypoint x="141" y="48.125"/><di:waypoint x="340.125" y="153.375"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+    <dmndi:DMNStyle id="style_basic" fontFamily="Example Sans" fontSize="12.5" fontBold="true" labelHorizontalAlignement="center">
+      <dmndi:FillColor red="240" green="248" blue="255"/>
+      <dmndi:StrokeColor red="24" green="48" blue="72"/>
+      <dmndi:FontColor red="12" green="12" blue="12"/>
+    </dmndi:DMNStyle>
+  </dmndi:DMNDI>
+</definitions>

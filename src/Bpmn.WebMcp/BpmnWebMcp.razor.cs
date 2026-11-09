@@ -170,7 +170,16 @@ public sealed partial class BpmnWebMcp : IAsyncDisposable
         _reference = DotNetObjectReference.Create(_bridge);
 
         var descriptors = JsonSerializer.SerializeToElement(tools.Descriptors, BpmnWebMcpJsonContext.Default.IReadOnlyListBpmnWebMcpToolDescriptor);
-        var payload = await module.InvokeAsync<JsonElement>("registerAll", _reference, descriptors).ConfigureAwait(true);
+        JsonElement payload;
+        try
+        {
+            payload = await module.InvokeAsync<JsonElement>("registerAll", _reference, descriptors).ConfigureAwait(true);
+        }
+        catch (JSDisconnectedException) when (_disposed)
+        {
+            // Disposed and disconnected while registering: the browser holds nothing left to withdraw.
+            return;
+        }
         var registration = payload.Deserialize(BpmnWebMcpJsonContext.Default.BpmnWebMcpRegistration)
             ?? throw new JsonException("The WebMCP registration result must not be null.");
         _registrationId = registration.Id;
@@ -224,16 +233,13 @@ public sealed partial class BpmnWebMcp : IAsyncDisposable
         {
             await call().ConfigureAwait(false);
         }
-        catch (JSDisconnectedException)
-        {
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (ObjectDisposedException)
+        catch (Exception exception) when (IsTeardownFailure(exception))
         {
         }
     }
+
+    private static bool IsTeardownFailure(Exception exception) =>
+        exception is JSDisconnectedException or OperationCanceledException or ObjectDisposedException;
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
@@ -250,7 +256,16 @@ public sealed partial class BpmnWebMcp : IAsyncDisposable
 
         if (_module is not null)
         {
-            if (_registrationId is { } id) await InvokeSafelyAsync(async () => await _module.InvokeVoidAsync("unregisterAll", id).ConfigureAwait(false)).ConfigureAwait(false);
+            if (_registrationId is { } id)
+            {
+                try
+                {
+                    await _module.InvokeVoidAsync("unregisterAll", id).ConfigureAwait(false);
+                }
+                catch (Exception exception) when (IsTeardownFailure(exception))
+                {
+                }
+            }
             await InvokeSafelyAsync(() => _module.DisposeAsync().AsTask()).ConfigureAwait(false);
             _module = null;
         }

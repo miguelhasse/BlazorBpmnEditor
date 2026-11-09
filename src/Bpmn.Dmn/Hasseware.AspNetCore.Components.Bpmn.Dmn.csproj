@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>Hasseware.AspNetCore.Components.Bpmn.Dmn</PackageId>
+    <Description>Opt-in BPMN business rule task bindings and host decision catalog contracts.</Description>
+    <PackageTags>bpmn;dmn;blazor;camunda;zeebe</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <ProjectReference Include="..\Bpmn\Hasseware.AspNetCore.Components.Bpmn.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,14 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Hasseware.AspNetCore.Components.Bpmn.WebMcp</AssemblyName>
     <RootNamespace>Hasseware.AspNetCore.Components.Bpmn.WebMcp</RootNamespace>
     <PackageId>Hasseware.AspNetCore.Components.Bpmn.WebMcp</PackageId>
     <Description>Preview: offers an open Hasseware Blazor BPMN editor to browser agents through WebMCP, read-only.</Description>
     <PackageTags>bpmn;blazor;webmcp;mcp;agents</PackageTags>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-    <DebugType>embedded</DebugType>
     <DisableScopedCssBundling>true</DisableScopedCssBundling>
     <ScopedCssEnabled>false</ScopedCssEnabled>
   </PropertyGroup>

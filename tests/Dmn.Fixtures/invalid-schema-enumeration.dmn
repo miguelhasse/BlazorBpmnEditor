@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             name="Invalid policy enumeration"
+             namespace="urn:dmn-fixtures:invalid-enumeration">
+  <decision id="decision_invalid_policy" name="Invalid policy">
+    <decisionTable id="table_invalid_policy" hitPolicy="FALLTHROUGH">
+      <output name="result" typeRef="string"/>
+    </decisionTable>
+  </decision>
+</definitions>

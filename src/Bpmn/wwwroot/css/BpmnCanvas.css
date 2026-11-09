@@ -184,9 +184,11 @@
 /*
  * While a file is being dragged over the canvas. The cue is on the canvas rather than a separate
  * drop zone because the canvas is the drop target: a zone that appeared only on drag would move
- * the target out from under a pointer that was already heading for it.
+ * the target out from under a pointer that was already heading for it. A stencil tool dragged over
+ * the canvas gets the same cue, unless EditingOptions.HighlightDropTarget turns it off.
  */
-.bpmn-canvas--file-over::after {
+.bpmn-canvas--file-over::after,
+.bpmn-canvas--drop-target::after {
   content: '';
   position: absolute;
   inset: 4px;

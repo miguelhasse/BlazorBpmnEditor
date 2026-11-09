@@ -1,0 +1,7 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+@using Hasseware.AspNetCore.Components.Dmn.DiagramEvents
+
+<div @ref="_element" data-dmn-history-scope="@_scopeId"
+     @ondmndiagramhistory="HandleHistoryAsync" @ondmndiagramhistory:stopPropagation="true">
+  @ChildContent
+</div>

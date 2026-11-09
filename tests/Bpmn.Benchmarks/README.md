@@ -1,6 +1,6 @@
 # Bpmn.Benchmarks
 
-BenchmarkDotNet executable for managed editor costs. Targets .NET 10 and references the core
+BenchmarkDotNet executable for managed editor costs. Targets .NET 11 and references the core
 RCL and optional FeelSharp RCL; the latter does not add a dependency to the core package.
 Run from the repository root, in Release:
 
@@ -518,9 +518,10 @@ tiering-disabled runs. See [measurements and caveats](../../docs/performance.md#
 
 ## Browser comparison
 
-Publish `playground\Bpmn.Demo\Bpmn.Demo.csproj` in Release, run the published host in
-Production, and exercise `/feel-authoring-server` and `/feel-authoring` with
-`?plain=true` and `?plain=false`. Separate fresh browser contexts from warm-cache pages.
+Publish `playground\Bpmn.Demo\Bpmn.Demo.csproj` and
+`playground\Bpmn.Fluent.Demo\Bpmn.Fluent.Demo.csproj` in Release, run both published hosts
+in Production on separate ports, and exercise `/feel-authoring-server` and `/feel-authoring`
+on each origin. Separate fresh browser contexts from warm-cache pages.
 Visit Reference once, return to Editor, then submit twenty inputs of
 `'1 + '.repeat(i) + 'am'`, each followed by Left, Right and click. Count
 `DotNet.DotNetObject.prototype.invokeMethodAsync` by method, serialized argument

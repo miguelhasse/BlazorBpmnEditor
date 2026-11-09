@@ -1,0 +1,14 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+@using Microsoft.AspNetCore.Components
+
+<CascadingValue TValue="DmnEditorSession" Value="Session">
+    <CascadingValue TValue="DmnEditorState" Value="Session.State">
+        <CascadingValue TValue="DmnEditorContext" Value="_context">
+            <CascadingValue TValue="DmnCanvasSurface" Value="_surface">
+                <CascadingValue TValue="DmnEditorScope" Value="this">
+                    @ChildContent
+                </CascadingValue>
+            </CascadingValue>
+        </CascadingValue>
+    </CascadingValue>
+</CascadingValue>

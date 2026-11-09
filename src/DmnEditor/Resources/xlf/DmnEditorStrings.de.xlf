@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+  <file datatype="xml" source-language="en" target-language="de" original="../DmnEditorStrings.resx">
+    <body>
+      <trans-unit id="Editor.OperationFailed">
+        <source>Operation failed</source>
+        <target state="translated">Vorgang fehlgeschlagen</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.ReadOnly">
+        <source>Read-only</source>
+        <target state="translated">Schreibgeschützt</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.SessionDisposed">
+        <source>The editing session has been disposed.</source>
+        <target state="new">The editing session has been disposed.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.StaleDraft">
+        <source>This draft is stale. Review the current value before editing again.</source>
+        <target state="translated">Dieser Entwurf ist veraltet. Prüfen Sie den aktuellen Wert, bevor Sie erneut bearbeiten.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.StaleOperation">
+        <source>The document, selection, or access changed. Review it and try again.</source>
+        <target state="translated">Dokument, Auswahl oder Zugriff haben sich geändert. Prüfen Sie den aktuellen Stand und versuchen Sie es erneut.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Logic.AddLiteral">
+        <source>Add literal expression</source>
+        <target state="new">Add literal expression</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Logic.AddTable">
+        <source>Add decision table</source>
+        <target state="new">Add decision table</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Logic.Imported">
+        <source>Imported values are preserved read-only; they are not an editable text expression.</source>
+        <target state="new">Imported values are preserved read-only; they are not an editable text expression.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Logic.Label">
+        <source>Decision logic</source>
+        <target state="new">Decision logic</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Logic.None">
+        <source>No decision logic.</source>
+        <target state="new">No decision logic.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Logic.Opaque">
+        <source>This logic type is not editable. Its original XML is preserved.</source>
+        <target state="new">This logic type is not editable. Its original XML is preserved.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Logic.Replace">
+        <source>Replace decision logic</source>
+        <target state="new">Replace decision logic</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Logic.ReplaceLiteral">
+        <source>Replace with literal expression</source>
+        <target state="new">Replace with literal expression</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Logic.ReplaceTable">
+        <source>Replace with decision table</source>
+        <target state="new">Replace with decision table</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Logic.ReplaceWarning">
+        <source>Replacing logic removes the current supported expression. Undo can restore it. Preserved unsupported content may prevent replacement.</source>
+        <target state="new">Replacing logic removes the current supported expression. Undo can restore it. Preserved unsupported content may prevent replacement.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Logic.Type">
+        <source>Type reference</source>
+        <target state="new">Type reference</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Properties.Description">
+        <source>Description</source>
+        <target state="translated">Beschreibung</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Properties.LabelField">
+        <source>Label</source>
+        <target state="translated">Beschriftung</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Properties.Name">
+        <source>Name</source>
+        <target state="translated">Name</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Properties.PreservedContent">
+        <source>Other preserved content</source>
+        <target state="new">Other preserved content</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.AddAnnotation">
+        <source>Add annotation column</source>
+        <target state="translated">Anmerkungsspalte hinzufügen</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.AddInput">
+        <source>Add input column</source>
+        <target state="translated">Eingabespalte hinzufügen</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.AddOutput">
+        <source>Add output column</source>
+        <target state="translated">Ausgabespalte hinzufügen</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.AddRule">
+        <source>Add rule</source>
+        <target state="translated">Regel hinzufügen</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.Aggregation">
+        <source>Collect aggregation</source>
+        <target state="new">Collect aggregation</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.AggregationHelp.Count">
+        <source>Count the matching rules.</source>
+        <target state="translated">Die Anzahl der passenden Regeln wird gezählt.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.AggregationHelp.Max">
+        <source>Return the largest matching output.</source>
+        <target state="translated">Die größte passende Ausgabe wird zurückgegeben.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.AggregationHelp.Min">
+        <source>Return the smallest matching output.</source>
+        <target state="translated">Die kleinste passende Ausgabe wird zurückgegeben.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.AggregationHelp.None">
+        <source>No aggregation is applied; matching outputs are collected.</source>
+        <target state="translated">Es wird keine Aggregation angewendet; passende Ausgaben werden gesammelt.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.AggregationHelp.Sum">
+        <source>Sum the numeric outputs of matching rules.</source>
+        <target state="translated">Die numerischen Ausgaben passender Regeln werden addiert.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.AggregationHelp.Unsupported">
+        <source>This imported aggregation is not recognized. Its value is preserved.</source>
+        <target state="translated">Diese importierte Aggregation ist unbekannt. Ihr Wert bleibt erhalten.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.AllowedValues">
+        <source>Allowed values</source>
+        <target state="new">Allowed values</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.AllowedValuesLanguage">
+        <source>Allowed values language</source>
+        <target state="new">Allowed values language</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.AllowedValuesType">
+        <source>Allowed values type reference</source>
+        <target state="new">Allowed values type reference</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.Annotation">
+        <source>Annotation {0}</source>
+        <target state="new">Annotation {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.AnnotationCell">
+        <source>Rule {0}, annotation {1}</source>
+        <target state="translated">Regel {0}, Anmerkung {1}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.Annotations">
+        <source>Annotation columns</source>
+        <target state="new">Annotation columns</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.CellLanguage">
+        <source>Expression language, {0}</source>
+        <target state="translated">Ausdruckssprache, {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.CellType">
+        <source>Type reference, {0}</source>
+        <target state="translated">Typreferenz, {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.DefaultOutput">
+        <source>Default output</source>
+        <target state="new">Default output</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.DefaultOutputLanguage">
+        <source>Default output language</source>
+        <target state="new">Default output language</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.DefaultOutputType">
+        <source>Default output type reference</source>
+        <target state="new">Default output type reference</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.DuplicateRule">
+        <source>Duplicate rule {0}</source>
+        <target state="translated">Regel {0} duplizieren</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.ExtraCells">
+        <source>This imported rule has extra cells. They are preserved and table structure changes may be refused.</source>
+        <target state="new">This imported rule has extra cells. They are preserved and table structure changes may be refused.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.Input">
+        <source>Input {0}</source>
+        <target state="translated">Eingabe {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.InputCell">
+        <source>Rule {0}, input {1}</source>
+        <target state="translated">Regel {0}, Eingabe {1}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.InputExpression">
+        <source>Input expression</source>
+        <target state="new">Input expression</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.InputLanguage">
+        <source>Input expression language</source>
+        <target state="new">Input expression language</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.InputType">
+        <source>Input expression type reference</source>
+        <target state="new">Input expression type reference</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.Inputs">
+        <source>Input columns</source>
+        <target state="translated">Eingabespalten</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.InsertRuleAfter">
+        <source>Insert rule after rule {0}</source>
+        <target state="translated">Regel nach Regel {0} einfügen</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.InsertRuleBefore">
+        <source>Insert rule before rule {0}</source>
+        <target state="translated">Regel vor Regel {0} einfügen</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.Label">
+        <source>Decision table</source>
+        <target state="translated">Entscheidungstabelle</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.MissingCell">
+        <source>Missing cell in imported table. The structure is preserved.</source>
+        <target state="new">Missing cell in imported table. The structure is preserved.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.MoveColumnLeft">
+        <source>Move {0} earlier</source>
+        <target state="new">Move {0} earlier</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.MoveColumnRight">
+        <source>Move {0} later</source>
+        <target state="new">Move {0} later</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.MoveRuleDown">
+        <source>Move rule {0} down</source>
+        <target state="new">Move rule {0} down</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.MoveRuleUp">
+        <source>Move rule {0} up</source>
+        <target state="new">Move rule {0} up</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.Orientation">
+        <source>Preferred orientation</source>
+        <target state="new">Preferred orientation</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.OrientationNote">
+        <source>Rules are displayed as rows; the stored table orientation is not changed by this view.</source>
+        <target state="new">Rules are displayed as rows; the stored table orientation is not changed by this view.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.Output">
+        <source>Output {0}</source>
+        <target state="translated">Ausgabe {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.OutputCell">
+        <source>Rule {0}, output {1}</source>
+        <target state="translated">Regel {0}, Ausgabe {1}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.OutputLabel">
+        <source>Output label</source>
+        <target state="new">Output label</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.Outputs">
+        <source>Output columns</source>
+        <target state="translated">Ausgabespalten</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.Policy">
+        <source>Hit policy</source>
+        <target state="new">Hit policy</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.PolicyHelp.Any">
+        <source>Matching rules must produce the same output value.</source>
+        <target state="translated">Alle passenden Regeln müssen denselben Ausgabewert liefern.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.PolicyHelp.Collect">
+        <source>Collect outputs from all matching rules.</source>
+        <target state="translated">Die Ausgaben aller passenden Regeln werden gesammelt.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.PolicyHelp.First">
+        <source>Use the output of the first matching rule. Rule order matters.</source>
+        <target state="translated">Die Ausgabe der ersten passenden Regel wird verwendet. Die Regelreihenfolge ist wichtig.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.PolicyHelp.OutputOrder">
+        <source>Return matching outputs sorted by output priority.</source>
+        <target state="translated">Die passenden Ausgaben werden nach ihrer Priorität sortiert zurückgegeben.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.PolicyHelp.Priority">
+        <source>Use the matching output with the highest output priority.</source>
+        <target state="translated">Die passende Ausgabe mit der höchsten Ausgabepriorität wird verwendet.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.PolicyHelp.RuleOrder">
+        <source>Return outputs from all matching rules in rule order.</source>
+        <target state="translated">Die Ausgaben aller passenden Regeln werden in Regelreihenfolge zurückgegeben.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.PolicyHelp.Unique">
+        <source>At most one rule may match. More than one match is a violation.</source>
+        <target state="translated">Höchstens eine Regel darf zutreffen. Mehrere Treffer sind ein Verstoß.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.PolicyHelp.Unsupported">
+        <source>This imported hit policy is not recognized. Its value is preserved.</source>
+        <target state="translated">Diese importierte Trefferregel ist unbekannt. Ihr Wert bleibt erhalten.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.PolicyHint">
+        <source>Hit policies: UNIQUE, FIRST, PRIORITY, ANY, COLLECT, RULE ORDER, OUTPUT ORDER. COLLECT aggregation: SUM, COUNT, MIN, MAX. Orientations: Rule-as-Row, Rule-as-Column, CrossTable.</source>
+        <target state="new">Hit policies: UNIQUE, FIRST, PRIORITY, ANY, COLLECT, RULE ORDER, OUTPUT ORDER. COLLECT aggregation: SUM, COUNT, MIN, MAX. Orientations: Rule-as-Row, Rule-as-Column, CrossTable.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.RemoveColumn">
+        <source>Remove {0}</source>
+        <target state="new">Remove {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.RemoveRule">
+        <source>Remove rule {0}</source>
+        <target state="new">Remove rule {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.Rule">
+        <source>Rule {0}</source>
+        <target state="translated">Regel {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.RuleActions">
+        <source>Rule {0} actions</source>
+        <target state="translated">Aktionen für Regel {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Table.Rules">
+        <source>Rules</source>
+        <target state="translated">Regeln</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Toolbar.AriaLabel">
+        <source>DMN editor actions</source>
+        <target state="translated">Aktionen des DMN-Editors</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Toolbar.Export">
+        <source>Export XML</source>
+        <target state="translated">XML exportieren</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Toolbar.Import">
+        <source>Open XML</source>
+        <target state="translated">XML öffnen</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Toolbar.Redo">
+        <source>Redo</source>
+        <target state="translated">Wiederholen</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Toolbar.Undo">
+        <source>Undo</source>
+        <target state="translated">Rückgängig</target>
+        <note />
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

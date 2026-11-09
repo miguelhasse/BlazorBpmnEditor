@@ -1,0 +1,166 @@
+@page "/dmn"
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+@using Bpmn.Fluent.Demo.Client.Dmn
+@using Hasseware.AspNetCore.Components.Dmn
+@using Hasseware.AspNetCore.Components.Dmn.Serialization
+@using Hasseware.FluentUI.AspNetCore.Components.Dmn
+@using FluentIcons = Microsoft.FluentUI.AspNetCore.Components.Icons
+
+<PageTitle>@Localizer["DmnEditor.Title"]</PageTitle>
+
+<FluentDialogProvider />
+
+<div class="demo-shell demo-dmn-editor">
+    <div class="demo-controls demo-editor-controls">
+        <div data-controls="actions">
+            <FluentButton @ref="_filesButton" Id="@_filesButtonId" Type="ButtonType.Button"
+                          Title="@Localizer["Editor.Files"]"
+                          IconStart="@(new FluentIcons.Regular.Size20.FolderOpen())"
+                          IconEnd="@(new FluentIcons.Regular.Size16.ChevronDown())"
+                          aria-haspopup="dialog" aria-controls="@($"{_filesButtonId}-popover")"
+                          aria-expanded="@(_filesOpened ? "true" : "false")"
+                          OnClick="@ToggleFiles">
+                @Localizer["Editor.Files"]
+            </FluentButton>
+            <FluentButton @ref="_settingsButton" Id="@_settingsButtonId" Type="ButtonType.Button"
+                          Title="@Localizer["Editor.Settings"]"
+                          IconStart="@(new FluentIcons.Regular.Size20.Settings())"
+                          IconEnd="@(new FluentIcons.Regular.Size16.ChevronDown())"
+                          aria-haspopup="dialog" aria-controls="@($"{_settingsButtonId}-popover")"
+                          aria-expanded="@(_settingsOpened ? "true" : "false")"
+                          OnClick="@ToggleSettings">
+                @Localizer["Editor.Settings"]
+            </FluentButton>
+            <FluentSwitch Class="demo-show-properties"
+                          role="switch" aria-checked="@(_showProperties ? "true" : "false")"
+                          Value="@_showProperties" ValueChanged="@OnShowPropertiesChanged"
+                          Label="@Localizer["Editor.Properties"]" />
+            <FluentAnchorButton Href="@IntegrationHref" Appearance="ButtonAppearance.Subtle"
+                          Class="demo-dmn-integration-link" Label="@Localizer["DmnEditor.Integration"]"
+                          role="link" aria-label="@Localizer["DmnEditor.Integration"]" />
+        </div>
+
+        <FluentPopover Id="@($"{_filesButtonId}-popover")" AnchorId="@_filesButtonId"
+                       @bind-Opened="@_filesOpened" Class="demo-control-popover"
+                       @onkeydown="@(args => OnPopoverKeyDown(args, _filesButton))"
+                       Width="min(23rem, calc(100vw - 2rem))" Padding="1rem" OffsetVertical="8"
+                       role="dialog" aria-label="@Localizer["Editor.Files"]">
+            <div data-controls="panel">
+                <h2>@Localizer["Editor.Files"]</h2>
+                <FluentButton @ref="_openFileButton" Id="@($"{_filesButtonId}-open")" Type="ButtonType.Button"
+                              Title="@Localizer["Editor.OpenFile"]"
+                              IconStart="@(new FluentIcons.Regular.Size20.FolderOpen())"
+                              Disabled="@_readOnly">
+                    @Localizer["Editor.OpenFile"]
+                </FluentButton>
+                <FluentInputFile AnchorId="@($"{_filesButtonId}-open")" Style="display: none"
+                                 Accept=".dmn,application/xml,text/xml" Multiple="false"
+                                 MaximumFileSize="@DmnXmlReader.MaximumBytes"
+                                 OnInputFileChange="@OpenFileAsync" />
+                <FluentSelect TOption="string"
+                              TValue="string"
+                              Items="@SampleFiles"
+                              OptionText="@(file => file)"
+                              OptionValue="@(file => file)"
+                              Value="@_selectedSample"
+                              ValueChanged="@SelectSampleAsync"
+                              Label="@Localizer["SampleDiagram"]" />
+                <div data-controls="file-actions">
+                    <FluentButton Type="ButtonType.Button" Class="demo-export"
+                                  Title="@Localizer["Editor.ExportXml"]"
+                                  Disabled="@(_workspace is null)" OnClick="@ExportXml">
+                        @Localizer["Editor.ExportXml"]
+                    </FluentButton>
+                    @if (_downloadUrl is not null)
+                    {
+                        <FluentAnchorButton Href="@_downloadUrl" Appearance="ButtonAppearance.Subtle" Class="demo-download"
+                                      download="@DownloadName" Label="@Localizer["DmnEditor.Download"]"
+                                      role="link" aria-label="@Localizer["DmnEditor.Download"]" />
+                    }
+                </div>
+                <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Primary"
+                              Title="@Localizer["Editor.Save"]"
+                              IconStart="@(new FluentIcons.Regular.Size20.Save())"
+                              Class="demo-save" Disabled="@(_workspace?.IsDirty != true || _readOnly || _busy)"
+                              OnClick="@SaveAsync">
+                    @Localizer["Editor.Save"]
+                </FluentButton>
+            </div>
+        </FluentPopover>
+
+        <FluentPopover Id="@($"{_settingsButtonId}-popover")" AnchorId="@_settingsButtonId"
+                       @bind-Opened="@_settingsOpened" Class="demo-control-popover"
+                       @onkeydown="@(args => OnPopoverKeyDown(args, _settingsButton))"
+                       Width="min(23rem, calc(100vw - 2rem))" Padding="1rem" OffsetVertical="8"
+                       role="dialog" aria-label="@Localizer["Editor.Settings"]">
+            <div data-controls="panel">
+                <h2>@Localizer["Editor.Settings"]</h2>
+                <div data-controls="settings-group">
+                    <FluentSwitch @ref="_contrastSwitch" Class="demo-high-contrast"
+                                  role="switch" aria-checked="@(_highContrast ? "true" : "false")"
+                                  Value="@_highContrast" ValueChanged="@OnContrastChanged"
+                                  Label="@Localizer["Editor.HighContrast"]" />
+                    <FluentSwitch Class="demo-read-only"
+                                  role="switch" aria-checked="@(_readOnly ? "true" : "false")"
+                                  Value="@_readOnly" ValueChanged="@OnReadOnlyChanged"
+                                  Label="@Localizer["Editor.ReadOnly"]" />
+                    <FluentSwitch Class="demo-stencil-labels"
+                                  role="switch" aria-checked="@((StencilLabels ?? true) ? "true" : "false")"
+                                  Value="@(StencilLabels ?? true)" ValueChanged="@OnStencilLabelsChanged"
+                                  Label="@Localizer["Editor.ShowStencilLabels"]" />
+                </div>
+            </div>
+        </FluentPopover>
+
+        <div data-controls="status">
+            <span class="demo-status" title="@_status">@_status</span>
+            <span class="demo-edit-status" title="@_editStatus">@_editStatus</span>
+            <span class="demo-save-status" title="@SaveStatus" role="status">@SaveStatus</span>
+        </div>
+    </div>
+
+    @if (_workspace is { } workspace)
+    {
+        <FluentDmnEditor @key="workspace.Session"
+                         Class="demo-editor"
+                         Session="@workspace.Session"
+                         ReadOnly="@_readOnly"
+                         Contrast="@Contrast"
+                         ShowPanel="@_showProperties"
+                         StencilContent="@DemoStencilContent"
+                         XmlImportRequested="@OpenFilesFromToolbar"
+                         XmlExported="@ReceiveExport"
+                         EditRejected="@OnEditRejected"
+                         DocumentChanged="@OnDocumentChanged">
+            <ToolbarContent>
+                <FluentDmnToolbar />
+            </ToolbarContent>
+            <Footer>
+                <FluentDmnValidationPanel Class="demo-validation" />
+            </Footer>
+            <Dialogs>
+                <DemoDmnReplaceConfirmation Pending="@_pendingReplacement" Confirmed="@ConfirmReplacementAsync" Cancelled="@CancelReplacement" />
+            </Dialogs>
+        </FluentDmnEditor>
+    }
+
+    @if (_diagnostics.Count > 0)
+    {
+        <details class="demo-diagnostics">
+            <summary>@Localizer["ImportDiagnostics", _diagnostics.Count]</summary>
+            <ul>
+                @foreach (var diagnostic in _diagnostics)
+                {
+                    <li><strong>@diagnostic.Severity</strong> @diagnostic.Message</li>
+                }
+            </ul>
+        </details>
+    }
+    @if (_exportedXml is not null)
+    {
+        <details class="demo-exported" open>
+            <summary>@Localizer["DmnEditor.ExportedDmn"]</summary>
+            <pre class="demo-export-xml"><code>@_exportedXml</code></pre>
+        </details>
+    }
+</div>

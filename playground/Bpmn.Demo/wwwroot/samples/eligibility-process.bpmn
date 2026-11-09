@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+             xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+             id="eligibility_process_definitions"
+             targetNamespace="urn:blazor-bpmn-editor:eligibility-process">
+  <process id="eligibility_process" name="Eligibility process" isExecutable="false">
+    <startEvent id="start" name="Request received">
+      <outgoing>start_to_decision</outgoing>
+    </startEvent>
+    <businessRuleTask id="check_eligibility" name="Check eligibility">
+      <extensionElements>
+        <zeebe:calledDecision decisionId="eligibility_decision" resultVariable="eligibility"/>
+      </extensionElements>
+      <incoming>start_to_decision</incoming>
+      <outgoing>decision_to_end</outgoing>
+    </businessRuleTask>
+    <endEvent id="end" name="Decision recorded">
+      <incoming>decision_to_end</incoming>
+    </endEvent>
+    <sequenceFlow id="start_to_decision" sourceRef="start" targetRef="check_eligibility"/>
+    <sequenceFlow id="decision_to_end" sourceRef="check_eligibility" targetRef="end"/>
+  </process>
+  <bpmndi:BPMNDiagram id="eligibility_process_diagram" name="Eligibility process">
+    <bpmndi:BPMNPlane id="eligibility_process_plane" bpmnElement="eligibility_process">
+      <bpmndi:BPMNShape id="start_shape" bpmnElement="start">
+        <dc:Bounds x="80" y="120" width="40" height="40"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="decision_shape" bpmnElement="check_eligibility">
+        <dc:Bounds x="200" y="100" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_shape" bpmnElement="end">
+        <dc:Bounds x="420" y="120" width="40" height="40"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="start_to_decision_edge" bpmnElement="start_to_decision">
+        <di:waypoint x="120" y="140"/>
+        <di:waypoint x="200" y="140"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="decision_to_end_edge" bpmnElement="decision_to_end">
+        <di:waypoint x="340" y="140"/>
+        <di:waypoint x="420" y="140"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

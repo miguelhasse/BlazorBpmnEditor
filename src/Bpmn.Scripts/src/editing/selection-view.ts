@@ -32,6 +32,7 @@ export class SelectionView {
   readonly #resize: ResizeController | null;
   readonly #linkEdit: LinkEditController | null;
   #shown: readonly string[] = [];
+  #hovered: string | null = null;
 
   /**
    * @param paper The paper to draw on.
@@ -113,6 +114,23 @@ export class SelectionView {
     }
 
     this.#shown = selection.ids;
+    this.#attachHover();
+  }
+
+  /**
+   * Offers the connect handle on an element the pointer rests on, without selecting it.
+   *
+   * A selected element already has the handle among its tools, and those are left alone. Nothing
+   * else is added — no outline, no resize handles — because hovering is not selecting.
+   */
+  public hover(id: string | null): void {
+    if (id === this.#hovered) return;
+
+    const previous = this.#hovered;
+    this.#hovered = id;
+    if (previous !== null && !this.#shown.includes(previous)) this.#viewOf(previous)?.removeTools();
+
+    this.#attachHover();
   }
 
   public clear(): void {
@@ -165,7 +183,35 @@ export class SelectionView {
     view.addTools(tools);
   }
 
+  /**
+   * Gives the hovered element its connect handle, unless it is selected or already has tools.
+   *
+   * Tools already there are kept rather than rebuilt: replacing them would drop a connector
+   * gesture being drawn from the handle. A re-render replaces the view, so the new one has none.
+   */
+  #attachHover(): void {
+    const id = this.#hovered;
+    if (id === null || !this.#showConnectTool || this.#shown.includes(id)) return;
+
+    const cell = findCell(this.#paper.model, id);
+    if (cell?.isElement() !== true) return;
+
+    const bpmn = cell.get('bpmn') as { readonly elementType?: string } | undefined;
+    if (bpmn?.elementType === 'group') return;
+
+    const view = findView(this.#paper, cell);
+    if (view === undefined || view.hasTools()) return;
+
+    view.addTools(connectTool(bpmn?.elementType));
+  }
+
+  #viewOf(id: string): dia.CellView | undefined {
+    const cell = findCell(this.#paper.model, id);
+    return cell === undefined ? undefined : findView(this.#paper, cell);
+  }
+
   public destroy(): void {
+    this.hover(null);
     this.clear();
   }
 }

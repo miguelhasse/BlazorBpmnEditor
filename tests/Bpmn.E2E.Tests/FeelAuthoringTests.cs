@@ -7,18 +7,18 @@ namespace Hasseware.AspNetCore.Components.Bpmn.E2E.Tests;
 public sealed class FeelAuthoringTests(DemoAppFixture app) : PageTest, IClassFixture<DemoAppFixture>
 {
     [Theory]
-    [InlineData("/feel-authoring", "fluent-authoring", "amount + 1", "=amount + 1")]
-    [InlineData("/feel-authoring?plain=true", "native-authoring", "sum([1, 2, 3])", "=sum([1, 2, 3])")]
-    [InlineData("/feel-authoring-server", "fluent-authoring", "amount + 1", "=amount + 1")]
-    [InlineData("/feel-authoring-server?plain=true", "native-authoring", "sum([1, 2, 3])", "=sum([1, 2, 3])")]
+    [InlineData("/feel-authoring", false, "fluent-authoring", "amount + 1", "=amount + 1")]
+    [InlineData("/feel-authoring", true, "native-authoring", "sum([1, 2, 3])", "=sum([1, 2, 3])")]
+    [InlineData("/feel-authoring-server", false, "fluent-authoring", "amount + 1", "=amount + 1")]
+    [InlineData("/feel-authoring-server", true, "native-authoring", "sum([1, 2, 3])", "=sum([1, 2, 3])")]
     public async Task PageControlsInBothKitsPreserveEditingAndAuthorization(
-        string route, string entryId, string initialDraft, string initialValue)
+        string route, bool plain, string entryId, string initialDraft, string initialValue)
     {
-        await GoToAuthoringAsync(route);
+        await GoToAuthoringAsync(route, plain);
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Managed FEEL authoring", Exact = true })).ToBeVisibleAsync();
-        await Expect(Page.Locator("fluent-button#feel-reset")).ToBeVisibleAsync();
-        await Expect(Page.Locator("fluent-button#feel-readonly")).ToBeVisibleAsync();
-        await Expect(Page.Locator("fluent-checkbox#feel-authorize")).ToBeVisibleAsync();
+        await Expect(Page.Locator("#feel-reset")).ToBeVisibleAsync();
+        await Expect(Page.Locator("#feel-readonly")).ToBeVisibleAsync();
+        await Expect(Page.Locator("#feel-authorize")).ToBeVisibleAsync();
 
         var entry = Page.Locator($"#{entryId}");
         var input = entry.GetByRole(AriaRole.Textbox);
@@ -53,13 +53,13 @@ public sealed class FeelAuthoringTests(DemoAppFixture app) : PageTest, IClassFix
     }
 
     [Theory]
-    [InlineData("/feel-authoring")]
-    [InlineData("/feel-authoring?plain=true")]
-    [InlineData("/feel-authoring-server")]
-    [InlineData("/feel-authoring-server?plain=true")]
-    public async Task WorkspaceApplyAndCancelPreserveTransactionalBehavior(string route)
+    [InlineData("/feel-authoring", false)]
+    [InlineData("/feel-authoring", true)]
+    [InlineData("/feel-authoring-server", false)]
+    [InlineData("/feel-authoring-server", true)]
+    public async Task WorkspaceApplyAndCancelPreserveTransactionalBehavior(string route, bool plain)
     {
-        await GoToAuthoringAsync(route);
+        await GoToAuthoringAsync(route, plain);
         var workspace = Page.GetByRole(AriaRole.Region, new() { Name = "Standalone FEEL workspace", Exact = true });
         var input = workspace.GetByRole(AriaRole.Textbox);
         var result = Page.Locator("#feel-workspace-result");
@@ -85,15 +85,15 @@ public sealed class FeelAuthoringTests(DemoAppFixture app) : PageTest, IClassFix
     }
 
     [Theory]
-    [InlineData("/feel-authoring", ColorScheme.Light)]
-    [InlineData("/feel-authoring?plain=true", ColorScheme.Dark)]
-    [InlineData("/feel-authoring-server", ColorScheme.Dark)]
-    [InlineData("/feel-authoring-server?plain=true", ColorScheme.Light)]
-    public async Task PageLayoutInSmallViewportScrollsWithoutHorizontalOverflow(string route, ColorScheme colorScheme)
+    [InlineData("/feel-authoring", false, ColorScheme.Light)]
+    [InlineData("/feel-authoring", true, ColorScheme.Dark)]
+    [InlineData("/feel-authoring-server", false, ColorScheme.Dark)]
+    [InlineData("/feel-authoring-server", true, ColorScheme.Light)]
+    public async Task PageLayoutInSmallViewportScrollsWithoutHorizontalOverflow(string route, bool plain, ColorScheme colorScheme)
     {
         await Page.SetViewportSizeAsync(390, 400);
         await Page.EmulateMediaAsync(new() { ColorScheme = colorScheme });
-        await GoToAuthoringAsync(route);
+        await GoToAuthoringAsync(route, plain);
 
         var scrollPage = Page.Locator(".demo-scroll-page");
         Assert.True(await scrollPage.EvaluateAsync<bool>("element => element.scrollHeight > element.clientHeight"));
@@ -116,11 +116,11 @@ public sealed class FeelAuthoringTests(DemoAppFixture app) : PageTest, IClassFix
         await Expect(Page.Locator(".demo-chrome__footer")).ToBeInViewportAsync();
     }
 
-    private async Task GoToAuthoringAsync(string route)
+    private async Task GoToAuthoringAsync(string route, bool plain)
     {
-        await Page.GotoAsync($"{app.BaseUrl}{route}");
+        await Page.GotoAsync($"{app.Origin(plain)}{route}");
         await Expect(Page.Locator(".demo-feel-authoring [data-enhanced=true]").First)
             .ToBeVisibleAsync(new() { Timeout = 30_000 });
-        await Page.WaitForFunctionAsync("customElements.get('fluent-checkbox') !== undefined");
+        if (!plain) await Page.WaitForFunctionAsync("customElements.get('fluent-checkbox') !== undefined");
     }
 }

@@ -13,7 +13,7 @@ public sealed class TemplatePanelTests(DemoAppFixture app) : PageTest, IClassFix
     [InlineData(true)]
     public async Task CreatesTemplateFromStencilEditsUndoAndExports(bool drag)
     {
-        await Page.GotoAsync($"{app.BaseUrl}{KitRoute.Plain}");
+        await Page.GotoAsync(app.EditorUrl(KitRoute.Plain));
         await Expect(Page.Locator(".bpmn-canvas__paper > svg")).ToBeVisibleAsync(new() { Timeout = 30_000 });
         await Page.GetByRole(AriaRole.Switch, new() { Name = "Properties", Exact = true }).CheckAsync();
         var before = await Page.Locator(".bpmn-canvas .joint-element").CountAsync();
@@ -57,7 +57,7 @@ public sealed class TemplatePanelTests(DemoAppFixture app) : PageTest, IClassFix
     [Fact]
     public async Task AppliesEditsUndoUnlinksAndRemovesSampleTemplate()
     {
-        await Page.GotoAsync($"{app.BaseUrl}{KitRoute.Plain}");
+        await Page.GotoAsync(app.EditorUrl(KitRoute.Plain));
         await Expect(Page.Locator(".bpmn-canvas__paper > svg")).ToBeVisibleAsync(new() { Timeout = 30_000 });
         await Page.GetByRole(AriaRole.Switch, new() { Name = "Properties", Exact = true }).CheckAsync();
         var taskId = await Page.EvaluateAsync<string>("""

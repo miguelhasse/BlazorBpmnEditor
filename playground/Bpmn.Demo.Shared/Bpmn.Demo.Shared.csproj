@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Non-packable demo namespaces match the Shared project name, not a cross-language API. -->
+    <NoWarn>$(NoWarn);CA1716</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\Bpmn.Demo.Client\wwwroot\templates\**\*.json"
+                      Link="templates\%(RecursiveDir)%(Filename)%(Extension)" />
+    <ProjectReference Include="..\..\src\Bpmn.Dmn\Hasseware.AspNetCore.Components.Bpmn.Dmn.csproj" />
+    <ProjectReference Include="..\..\src\Dmn\Hasseware.AspNetCore.Components.Dmn.csproj" />
+  </ItemGroup>
+</Project>

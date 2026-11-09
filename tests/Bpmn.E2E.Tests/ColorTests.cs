@@ -25,7 +25,7 @@ public sealed class ColorTests(DemoAppFixture app) : PageTest, IClassFixture<Dem
             Assert.Equal(2, await page.EvaluateAsync<int>("() => 1 + 1"));
         }
 
-        await page.GotoAsync($"{app.BaseUrl}{route}");
+        await page.GotoAsync(app.EditorUrl(route));
         var task = page.Locator(".joint-cell[data-type='bpmn.Activity']").First;
         await Expect(task).ToBeVisibleAsync(new() { Timeout = 30_000 });
         var id = await task.GetAttributeAsync("model-id")

@@ -1,16 +1,25 @@
-/* Relative to this stylesheet, not to the page: an @import resolves against the CSS file's
-   own URL, so from wwwroot/css this has to climb out of it. Kept relative rather than
-   rooted at '/' so the app still works when it is hosted under a sub-path. */
-@import '../_content/Microsoft.FluentUI.AspNetCore.Components/css/reboot.css';
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
 
-/* Fluent UI 5's base stylesheet, which version 4 did not ship. */
-@import '../_content/Microsoft.FluentUI.AspNetCore.Components/css/default-fuib.css';
+html {
+    color-scheme: light dark;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
 
 body {
     --body-font: "Segoe UI Variable", "Segoe UI", sans-serif;
     font-family: var(--body-font);
-    font-size: var(--type-ramp-base-font-size);
-    line-height: var(--type-ramp-base-line-height);
+    font-size: 0.875rem;
+    line-height: 1.5;
     margin: 0;
 }
 
@@ -75,6 +84,7 @@ body {
     --demo-ink: #1a1a1a;
     --demo-accent: #0f6cbd;
     --demo-chrome-fill: #e8e8e8;
+    --neutral-foreground-rest: var(--demo-ink);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -365,6 +375,7 @@ table {
 }
 
 .demo-editor-controls {
+    position: relative;
     flex-direction: column;
     align-items: stretch;
     justify-content: center;
@@ -378,6 +389,8 @@ table {
 }
 
 .demo-editor-controls [data-controls="actions"] {
+    position: relative;
+    z-index: 21;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -434,6 +447,55 @@ table {
     overflow: auto;
     white-space: normal;
     color: var(--colorNeutralForeground1, var(--demo-ink));
+}
+
+.demo-editor-controls > section.demo-control-popover {
+    position: absolute;
+    inset-block-start: 3.5rem;
+    inset-inline-start: 0.75rem;
+    z-index: 20;
+    inline-size: min(23rem, calc(100vw - 5rem));
+    max-block-size: calc(100dvh - 12rem);
+    overflow: auto;
+    padding: 1rem;
+    border: 1px solid var(--demo-chrome-fill);
+    border-radius: 4px;
+    background: var(--demo-surface);
+    color: var(--demo-ink);
+    box-shadow: 0 4px 16px #0003;
+}
+
+.demo-control-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+}
+
+.demo-controls button,
+.demo-controls select,
+.demo-controls input[type="file"] {
+    max-inline-size: 100%;
+}
+
+.demo-controls button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.demo-controls label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.demo-controls label:has(> select) {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.demo-controls select {
+    min-block-size: 2rem;
 }
 
 .demo-editor-controls [data-controls="panel"] {
@@ -517,6 +579,60 @@ table {
     block-size: 100%;
     min-inline-size: 0;
     overflow: auto;
+}
+
+.demo-dmn-integration .dmn-editor .dmn-editor__notices {
+    position: static;
+    flex: 0 0 auto;
+    max-block-size: 25%;
+    overflow: auto;
+    margin: 0.5rem;
+}
+
+.demo-dmn-integration__editors {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0.75rem;
+}
+
+.demo-dmn-integration__pane {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-block-size: 0;
+    min-inline-size: 0;
+}
+
+.demo-dmn-integration__pane > h2 {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.demo-dmn-integration__offer {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--neutral-stroke-rest, #d0d4d9);
+    border-radius: 4px;
+}
+
+.demo-dmn-integration__offer > :is(p, h3) {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 1100px) {
+    .demo-dmn-integration__editors {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(2, minmax(24rem, 1fr));
+        overflow: auto;
+    }
 }
 
 /* --- icon manifest review page ------------------------------------------ */

@@ -292,6 +292,14 @@ public sealed record EditingOptions(bool PreventCollisions, double CollisionClea
     /// </remarks>
     public double LongPressMilliseconds { get; init; } = 500d;
 
+    /// <summary>
+    /// Whether dragging a stencil tool over the canvas highlights the canvas as the drop region.
+    /// </summary>
+    /// <remarks>
+    /// On by default, matching the DMN canvas. A host that draws its own drop cue can turn it off.
+    /// </remarks>
+    public bool HighlightDropTarget { get; init; } = true;
+
     /// <summary>Whether invalid event interruption edits are rejected or adjusted.</summary>
     public BpmnEventEditPolicy EventEditPolicy { get; init; } = BpmnEventEditPolicy.Reject;
 

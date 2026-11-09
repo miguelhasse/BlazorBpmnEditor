@@ -8,9 +8,6 @@
     <section id="compatibility-standard" aria-label="Standard registry">
         <BpmnPropertyEntryView Context="@Context" Registry="@_registry" />
     </section>
-    <section id="compatibility-fluent" aria-label="Fluent registry">
-        <FluentBpmnPropertyEntryView Context="@Context" Registry="@_registry" />
-    </section>
-    <FluentButton Type="ButtonType.Button" role="button" OnClick="@ToggleReadOnly">Toggle read-only</FluentButton>
+    <button type="button" role="button" @onclick="@ToggleReadOnly">Toggle read-only</button>
     <output id="compatibility-value">@_value</output>
 </div>

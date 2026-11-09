@@ -509,6 +509,11 @@
           "type": "String"
         },
         {
+          "name": "decisionRefVersionTag",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
           "name": "mapDecisionResult",
           "isAttr": true,
           "type": "String",

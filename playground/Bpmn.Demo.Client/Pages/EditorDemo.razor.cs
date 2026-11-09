@@ -8,12 +8,10 @@ using Hasseware.AspNetCore.Components.Bpmn.Model;
 using Hasseware.AspNetCore.Components.Bpmn.Serialization;
 using Hasseware.AspNetCore.Components.Bpmn.Storage;
 using Hasseware.AspNetCore.Components.Bpmn.WebMcp;
-using Hasseware.FluentUI.AspNetCore.Components.Bpmn;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Services;
-using Microsoft.FluentUI.AspNetCore.Components;
 
 namespace Bpmn.Demo.Client.Pages;
 
@@ -23,30 +21,32 @@ namespace Bpmn.Demo.Client.Pages;
 /// </summary>
 public sealed partial class EditorDemo : ComponentBase, IAsyncDisposable
 {
-    private FluentBpmnEditor? _fluentEditor;
     private BpmnEditor? _plainEditor;
     private readonly string _filesButtonId = $"demo-files-{Guid.NewGuid():N}";
     private readonly string _settingsButtonId = $"demo-settings-{Guid.NewGuid():N}";
     private bool _filesOpened;
     private bool _settingsOpened;
-    private FluentButton? _filesButton;
-    private FluentButton? _settingsButton;
-    private FluentButton? _openFileButton;
-    private FluentSwitch? _contrastSwitch;
+    private ElementReference _filesButton;
+    private ElementReference _settingsButton;
+    private InputFile? _openFileButton;
+    private ElementReference _contrastSwitch;
     private ElementReference? _controlToFocus;
+    private bool _focusPanel;
 
     private void ToggleFiles()
     {
         _settingsOpened = false;
         _filesOpened = !_filesOpened;
-        _controlToFocus = _filesOpened ? _openFileButton?.Element : _filesButton?.Element;
+        _focusPanel = _filesOpened;
+        _controlToFocus = _filesButton;
     }
 
     private void ToggleSettings()
     {
         _filesOpened = false;
         _settingsOpened = !_settingsOpened;
-        _controlToFocus = _settingsOpened ? _contrastSwitch?.Element : _settingsButton?.Element;
+        _focusPanel = _settingsOpened;
+        _controlToFocus = _settingsButton;
     }
 
     private void CloseFiles()
@@ -54,21 +54,33 @@ public sealed partial class EditorDemo : ComponentBase, IAsyncDisposable
         if (!_filesOpened) return;
 
         _filesOpened = false;
-        _controlToFocus = _filesButton?.Element;
+        _controlToFocus = _filesButton;
     }
 
-    private void OnPopoverKeyDown(KeyboardEventArgs args, FluentButton? trigger)
+    private void OnPopoverKeyDown(KeyboardEventArgs args, ElementReference trigger)
     {
         if (args.Key != "Escape") return;
 
-        _controlToFocus = trigger?.Element;
+        _controlToFocus = trigger;
+        _filesOpened = false;
+        _settingsOpened = false;
+    }
+
+    private void ClosePanels()
+    {
+        _controlToFocus = _settingsOpened ? _settingsButton : _filesButton;
         _filesOpened = false;
         _settingsOpened = false;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // The popover's shadow dialog does not autofocus its slotted Fluent controls.
+        if (_focusPanel)
+        {
+            _focusPanel = false;
+            _controlToFocus = _filesOpened ? _openFileButton?.Element : _contrastSwitch;
+        }
+
         if (_controlToFocus is { } control)
         {
             _controlToFocus = null;
@@ -76,9 +88,6 @@ public sealed partial class EditorDemo : ComponentBase, IAsyncDisposable
         }
     }
 
-    /// <summary>Selects the standard HTML kit with <c>?plain=true</c>; defaults to the Fluent UI kit.</summary>
-    [SupplyParameterFromQuery(Name = "plain")]
-    public bool Plain { get; set; }
 
     /// <summary>Demonstrates the stencil panel's label-free layout with <c>?stencilLabels=false</c>.</summary>
     [SupplyParameterFromQuery(Name = "stencilLabels")]
@@ -88,12 +97,12 @@ public sealed partial class EditorDemo : ComponentBase, IAsyncDisposable
 
     private RenderFragment? DemoStencilContent => _readOnly ? null : builder =>
     {
-        builder.OpenComponent(0, Plain ? typeof(BpmnStencilPanel) : typeof(FluentBpmnStencilPanel));
+        builder.OpenComponent(0, typeof(BpmnStencilPanel));
         builder.AddAttribute(1, nameof(BpmnStencilPanel.ShowLabels), StencilLabels ?? true);
         builder.CloseComponent();
     };
 
-    private bool HasEditor => _fluentEditor is not null || _plainEditor is not null;
+    private bool HasEditor => _plainEditor is not null;
 
     private BpmnDocument? _document;
     private string? _exportedXml;
@@ -132,8 +141,7 @@ public sealed partial class EditorDemo : ComponentBase, IAsyncDisposable
             using var reader = new StreamReader(args.File.OpenReadStream(MaxOpenBytes));
             var content = await reader.ReadToEndAsync().ConfigureAwait(true);
             _filesOpened = false;
-            if (Plain) _plainEditor!.PreviewImport(args.File.Name, content);
-            else _fluentEditor!.PreviewImport(args.File.Name, content);
+            _plainEditor!.PreviewImport(args.File.Name, content);
         }
         catch (IOException failure)
         {
@@ -180,7 +188,6 @@ public sealed partial class EditorDemo : ComponentBase, IAsyncDisposable
         "nested-subprocesses.bpmn",
         "zeebe-process.bpmn",
         "zeebe-extensions.bpmn",
-        "bug-triage.bpmn",
         "bug-triage.bpmn",
         "gdpr-data-request.bpmn",
         "global-catalog.bpmn",
@@ -335,7 +342,7 @@ public sealed partial class EditorDemo : ComponentBase, IAsyncDisposable
         if (_executionStale && _showExecution && HasEditor)
         {
             _executionStale = false;
-            await (Plain ? _plainEditor!.SetExecutionStateAsync(InventedState()) : _fluentEditor!.SetExecutionStateAsync(InventedState()));
+            await _plainEditor!.SetExecutionStateAsync(InventedState());
         }
     }
 
@@ -366,7 +373,6 @@ public sealed partial class EditorDemo : ComponentBase, IAsyncDisposable
         _selectedSample = string.Empty;
         _executionStale = true;
         _status = Localizer["Editor.Opened", preview.FileName];
-        StateHasChanged();
     }
 
     private bool _highContrast;
@@ -451,11 +457,11 @@ public sealed partial class EditorDemo : ComponentBase, IAsyncDisposable
         if (_showExecution)
         {
             _executionStale = false;
-            await (Plain ? _plainEditor!.SetExecutionStateAsync(InventedState()) : _fluentEditor!.SetExecutionStateAsync(InventedState()));
+            await _plainEditor!.SetExecutionStateAsync(InventedState());
         }
         else
         {
-            await (Plain ? _plainEditor!.ClearExecutionStateAsync() : _fluentEditor!.ClearExecutionStateAsync());
+            await _plainEditor!.ClearExecutionStateAsync();
         }
     }
 
@@ -469,7 +475,7 @@ public sealed partial class EditorDemo : ComponentBase, IAsyncDisposable
     /// </remarks>
     private BpmnExecutionState InventedState()
     {
-        var document = (Plain ? _plainEditor?.EditedDocument : _fluentEditor?.EditedDocument) ?? _document;
+        var document = _plainEditor?.EditedDocument ?? _document;
         if (document is null) return new BpmnExecutionState("demo-instance");
 
         var statuses = new[]
@@ -513,7 +519,6 @@ public sealed partial class EditorDemo : ComponentBase, IAsyncDisposable
     {
         _path = payload.Path;
         _status = Localizer["Editor.Navigated", payload.Origin, string.Join(" / ", payload.Path.Select(step => step.Label))];
-        StateHasChanged();
     }
 
     private async Task AscendAsync(string diagramId)
@@ -521,7 +526,7 @@ public sealed partial class EditorDemo : ComponentBase, IAsyncDisposable
         if (!HasEditor)
             return;
 
-        await (Plain ? _plainEditor!.AscendToAsync(diagramId) : _fluentEditor!.AscendToAsync(diagramId));
+        await _plainEditor!.AscendToAsync(diagramId);
     }
 
     private void OnSelectionChanged(SelectionChanged payload) => _editStatus = payload.ElementIds.Count switch

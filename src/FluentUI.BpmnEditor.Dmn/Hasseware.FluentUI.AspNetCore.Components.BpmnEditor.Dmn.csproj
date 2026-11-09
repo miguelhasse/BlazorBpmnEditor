@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <PackageId>Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Dmn</PackageId>
+    <AssemblyName>Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Dmn</AssemblyName>
+    <RootNamespace>Hasseware.FluentUI.AspNetCore.Components.Bpmn.Dmn</RootNamespace>
+    <Description>Optional Fluent UI decision binding and navigation for the BPMN editor.</Description>
+    <PackageTags>bpmn;dmn;blazor;fluentui;camunda;zeebe</PackageTags>
+    <DebugType>portable</DebugType>
+    <ScopedCssEnabled>false</ScopedCssEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <ProjectReference Include="..\Bpmn.Dmn\Hasseware.AspNetCore.Components.Bpmn.Dmn.csproj" />
+    <ProjectReference Include="..\FluentUI.BpmnEditor\Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.csproj" />
+  </ItemGroup>
+</Project>

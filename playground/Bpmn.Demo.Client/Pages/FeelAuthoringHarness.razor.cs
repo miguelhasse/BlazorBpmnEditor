@@ -10,7 +10,6 @@ namespace Bpmn.Demo.Client.Pages;
 public partial class FeelAuthoringHarness
 {
     private string? _native = "=sum([1, 2, 3])";
-    private string? _fluent = "=amount + 1";
     private string? _workspace = "false";
     private string? _notice;
     private int _revision;
@@ -25,9 +24,6 @@ public partial class FeelAuthoringHarness
         </definitions>
         """).Document;
 
-    /// <summary>Selects the standard HTML kit with <c>?plain=true</c>; defaults to the Fluent UI kit.</summary>
-    [Parameter]
-    public bool Plain { get; set; }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -54,7 +50,6 @@ public partial class FeelAuthoringHarness
         },
     };
     private BpmnPropertyEntryContext NativeContext => Context("native", _native, value => _native = value);
-    private BpmnPropertyEntryContext FluentContext => Context("fluent", _fluent, value => _fluent = value);
     private BpmnPropertyEntryContext Context(string id, string? value, Action<string?> changed) =>
         new(new(id, id, BpmnPropertyEntryKind.Text) { Feel = BpmnFeelMode.Required, Value = value },
             EventCallback.Factory.Create(this, changed), default, _readOnly, _revision)
@@ -63,7 +58,6 @@ public partial class FeelAuthoringHarness
     {
         _revision++;
         _native = "=sum([1, 2, 3])";
-        _fluent = "=amount + 1";
         _workspace = "false";
         _notice = null;
     }

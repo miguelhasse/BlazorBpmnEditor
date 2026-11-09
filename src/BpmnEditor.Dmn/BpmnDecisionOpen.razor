@@ -1,0 +1,17 @@
+<div class="bpmn-decision-open" data-bpmn-decision-open>
+    <button type="button" disabled="@(_busy || !CanNavigate || !HasBinding)"
+            aria-describedby="@(HasStatus ? _statusId : null)"
+            data-decision-action="open" @onclick="OpenAsync">@Text("Decision.Open")</button>
+    @if (_statusKey is not null)
+    {
+        <p id="@_statusId" role="@(_statusIsError ? "alert" : "status")" data-decision-open-status>@StatusText</p>
+    }
+    else if (!HasBinding)
+    {
+        <p id="@_statusId" role="status" data-decision-open-status>@Text(_hasTask ? "Decision.NoBinding" : "Decision.SelectTask")</p>
+    }
+    else if (!CanNavigate)
+    {
+        <p id="@_statusId" role="status" data-decision-open-status>@Text("Decision.Unavailable")</p>
+    }
+</div>

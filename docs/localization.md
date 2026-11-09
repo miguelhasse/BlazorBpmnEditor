@@ -13,8 +13,8 @@ registration extensions include Core registration. Consumers need no XLIFF build
 | Canvas UI | `Hasseware.AspNetCore.Components.Bpmn.Resources.BpmnCanvasStrings` |
 | Standard kit | `Hasseware.AspNetCore.Components.Bpmn.Resources.BpmnEditorStrings` |
 | Fluent kit | `Hasseware.FluentUI.AspNetCore.Components.Bpmn.Resources.FluentBpmnEditorStrings` |
-| Demo client | `Bpmn.Demo.Client.Resources.DemoClientStrings` |
-| Demo server | `Bpmn.Demo.Resources.DemoStrings` |
+| Both demo clients | `Bpmn.Demo.Shared.Resources.DemoClientStrings` |
+| Both demo servers | `Bpmn.Demo.Shared.Resources.DemoStrings` |
 
 The playground also owns resources for its client pages and server layout/error surfaces.
 
@@ -61,8 +61,7 @@ Source builds/CI must reach this feed; other dependencies resolve from nuget.org
    dotnet build src\Bpmn\Hasseware.AspNetCore.Components.Bpmn.csproj /t:UpdateXlf
    dotnet build src\BpmnEditor\Hasseware.AspNetCore.Components.BpmnEditor.csproj /t:UpdateXlf
    dotnet build src\FluentUI.BpmnEditor\Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.csproj /t:UpdateXlf
-   dotnet build playground\Bpmn.Demo.Client\Bpmn.Demo.Client.csproj /t:UpdateXlf
-   dotnet build playground\Bpmn.Demo\Bpmn.Demo.csproj /t:UpdateXlf
+   dotnet build playground\Bpmn.Demo.Shared\Bpmn.Demo.Shared.csproj /t:UpdateXlf
    ```
 
 3. Translate `<target>` in `Resources\xlf\*.xlf`, preserving keys and `{0}`, `{1}`, ... placeholders.

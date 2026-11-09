@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             xmlns:tns="urn:blazor-bpmn-editor:ticket-routing"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20230324/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             id="ticket_routing_definitions"
+             name="Ticket routing"
+             namespace="urn:blazor-bpmn-editor:ticket-routing">
+  <inputData id="ticket_category" name="Ticket category">
+    <variable id="ticket_category_variable" name="ticketCategory" typeRef="string"/>
+  </inputData>
+  <inputData id="ticket_priority" name="Ticket priority">
+    <variable id="ticket_priority_variable" name="ticketPriority" typeRef="string"/>
+  </inputData>
+  <inputData id="customer_segment" name="Customer segment">
+    <variable id="customer_segment_variable" name="customerSegment" typeRef="string"/>
+  </inputData>
+  <decision id="routing_teams" name="Routing teams">
+    <variable id="routing_teams_variable" name="routingTeams"/>
+    <informationRequirement id="category_routing_requirement">
+      <requiredInput href="#ticket_category"/>
+    </informationRequirement>
+    <informationRequirement id="priority_routing_requirement">
+      <requiredInput href="#ticket_priority"/>
+    </informationRequirement>
+    <decisionTable id="routing_table" hitPolicy="COLLECT" preferredOrientation="Rule-as-Row">
+      <input id="routing_category_column" label="Category">
+        <inputExpression id="routing_category_expression" typeRef="string"><text>ticketCategory</text></inputExpression>
+      </input>
+      <input id="routing_priority_column" label="Priority">
+        <inputExpression id="routing_priority_expression" typeRef="string"><text>ticketPriority</text></inputExpression>
+      </input>
+      <output id="routing_team_column" name="team" typeRef="string"/>
+      <rule id="billing_rule">
+        <inputEntry id="billing_category"><text>"billing"</text></inputEntry>
+        <inputEntry id="billing_priority"><text>-</text></inputEntry>
+        <outputEntry id="billing_team"><text>"Finance"</text></outputEntry>
+      </rule>
+      <rule id="technical_rule">
+        <inputEntry id="technical_category"><text>"technical"</text></inputEntry>
+        <inputEntry id="technical_priority"><text>-</text></inputEntry>
+        <outputEntry id="technical_team"><text>"Engineering"</text></outputEntry>
+      </rule>
+      <rule id="account_rule">
+        <inputEntry id="account_category"><text>"account"</text></inputEntry>
+        <inputEntry id="account_priority"><text>-</text></inputEntry>
+        <outputEntry id="account_team"><text>"Customer success"</text></outputEntry>
+      </rule>
+      <rule id="critical_rule">
+        <description>Critical tickets also page the incident team</description>
+        <inputEntry id="critical_category"><text>-</text></inputEntry>
+        <inputEntry id="critical_priority"><text>"critical"</text></inputEntry>
+        <outputEntry id="critical_team"><text>"Incident response"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="response_hours" name="Response hours">
+    <variable id="response_hours_variable" name="responseHours" typeRef="number"/>
+    <informationRequirement id="priority_hours_requirement">
+      <requiredInput href="#ticket_priority"/>
+    </informationRequirement>
+    <informationRequirement id="segment_hours_requirement">
+      <requiredInput href="#customer_segment"/>
+    </informationRequirement>
+    <decisionTable id="hours_table" hitPolicy="COLLECT" aggregation="MIN" preferredOrientation="Rule-as-Row">
+      <input id="hours_priority_column" label="Priority">
+        <inputExpression id="hours_priority_expression" typeRef="string"><text>ticketPriority</text></inputExpression>
+      </input>
+      <input id="hours_segment_column" label="Segment">
+        <inputExpression id="hours_segment_expression" typeRef="string"><text>customerSegment</text></inputExpression>
+      </input>
+      <output id="hours_column" name="responseHours" typeRef="number"/>
+      <rule id="critical_hours_rule">
+        <inputEntry id="critical_hours_priority"><text>"critical"</text></inputEntry>
+        <inputEntry id="critical_hours_segment"><text>-</text></inputEntry>
+        <outputEntry id="critical_hours_result"><text>1</text></outputEntry>
+      </rule>
+      <rule id="high_hours_rule">
+        <inputEntry id="high_hours_priority"><text>"high"</text></inputEntry>
+        <inputEntry id="high_hours_segment"><text>-</text></inputEntry>
+        <outputEntry id="high_hours_result"><text>4</text></outputEntry>
+      </rule>
+      <rule id="enterprise_hours_rule">
+        <inputEntry id="enterprise_hours_priority"><text>-</text></inputEntry>
+        <inputEntry id="enterprise_hours_segment"><text>"enterprise"</text></inputEntry>
+        <outputEntry id="enterprise_hours_result"><text>8</text></outputEntry>
+      </rule>
+      <rule id="default_hours_rule">
+        <inputEntry id="default_hours_priority"><text>-</text></inputEntry>
+        <inputEntry id="default_hours_segment"><text>-</text></inputEntry>
+        <outputEntry id="default_hours_result"><text>24</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="notification_channels" name="Notification channels">
+    <variable id="notification_channels_variable" name="notificationChannels"/>
+    <informationRequirement id="priority_channels_requirement">
+      <requiredInput href="#ticket_priority"/>
+    </informationRequirement>
+    <informationRequirement id="segment_channels_requirement">
+      <requiredInput href="#customer_segment"/>
+    </informationRequirement>
+    <decisionTable id="channels_table" hitPolicy="RULE ORDER" preferredOrientation="Rule-as-Row">
+      <input id="channels_priority_column" label="Priority">
+        <inputExpression id="channels_priority_expression" typeRef="string"><text>ticketPriority</text></inputExpression>
+      </input>
+      <input id="channels_segment_column" label="Segment">
+        <inputExpression id="channels_segment_expression" typeRef="string"><text>customerSegment</text></inputExpression>
+      </input>
+      <output id="channels_column" name="channel" typeRef="string"/>
+      <rule id="pager_rule">
+        <inputEntry id="pager_priority"><text>"critical"</text></inputEntry>
+        <inputEntry id="pager_segment"><text>-</text></inputEntry>
+        <outputEntry id="pager_channel"><text>"pager"</text></outputEntry>
+      </rule>
+      <rule id="account_manager_rule">
+        <inputEntry id="account_manager_priority"><text>-</text></inputEntry>
+        <inputEntry id="account_manager_segment"><text>"enterprise"</text></inputEntry>
+        <outputEntry id="account_manager_channel"><text>"account manager"</text></outputEntry>
+      </rule>
+      <rule id="email_rule">
+        <inputEntry id="email_priority"><text>-</text></inputEntry>
+        <inputEntry id="email_segment"><text>-</text></inputEntry>
+        <outputEntry id="email_channel"><text>"email"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="ticket_routing_diagram" name="Ticket routing requirements">
+      <dmndi:DMNShape id="routing_teams_shape" dmnElementRef="tns:routing_teams">
+        <dc:Bounds x="60" y="80" width="170" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="response_hours_shape" dmnElementRef="tns:response_hours">
+        <dc:Bounds x="320" y="80" width="170" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="notification_channels_shape" dmnElementRef="tns:notification_channels">
+        <dc:Bounds x="580" y="80" width="170" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="ticket_category_shape" dmnElementRef="tns:ticket_category">
+        <dc:Bounds x="60" y="260" width="170" height="50"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="ticket_priority_shape" dmnElementRef="tns:ticket_priority">
+        <dc:Bounds x="320" y="260" width="170" height="50"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="customer_segment_shape" dmnElementRef="tns:customer_segment">
+        <dc:Bounds x="580" y="260" width="170" height="50"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="category_routing_edge" dmnElementRef="tns:category_routing_requirement"
+                     sourceElement="tns:ticket_category_shape" targetElement="tns:routing_teams_shape">
+        <di:waypoint x="145" y="260"/>
+        <di:waypoint x="145" y="140"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="priority_routing_edge" dmnElementRef="tns:priority_routing_requirement"
+                     sourceElement="tns:ticket_priority_shape" targetElement="tns:routing_teams_shape">
+        <di:waypoint x="360" y="260"/>
+        <di:waypoint x="360" y="200"/>
+        <di:waypoint x="200" y="200"/>
+        <di:waypoint x="200" y="140"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="priority_hours_edge" dmnElementRef="tns:priority_hours_requirement"
+                     sourceElement="tns:ticket_priority_shape" targetElement="tns:response_hours_shape">
+        <di:waypoint x="405" y="260"/>
+        <di:waypoint x="405" y="140"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="segment_hours_edge" dmnElementRef="tns:segment_hours_requirement"
+                     sourceElement="tns:customer_segment_shape" targetElement="tns:response_hours_shape">
+        <di:waypoint x="620" y="260"/>
+        <di:waypoint x="620" y="220"/>
+        <di:waypoint x="460" y="220"/>
+        <di:waypoint x="460" y="140"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="priority_channels_edge" dmnElementRef="tns:priority_channels_requirement"
+                     sourceElement="tns:ticket_priority_shape" targetElement="tns:notification_channels_shape">
+        <di:waypoint x="450" y="260"/>
+        <di:waypoint x="450" y="180"/>
+        <di:waypoint x="610" y="180"/>
+        <di:waypoint x="610" y="140"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="segment_channels_edge" dmnElementRef="tns:segment_channels_requirement"
+                     sourceElement="tns:customer_segment_shape" targetElement="tns:notification_channels_shape">
+        <di:waypoint x="700" y="260"/>
+        <di:waypoint x="700" y="140"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

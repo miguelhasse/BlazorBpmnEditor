@@ -1,0 +1,21 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+@inherits DmnEditorComponentBase
+
+@if (Context.OperationError is not null || Context.OperationDiagnostics.Count > 0)
+{
+    <div class="dmn-editor__notices">
+        @if (Context.OperationError is not null)
+        {
+            <p class="dmn-editor__error" role="alert"><strong>@Text("Editor.OperationFailed")</strong>: @Context.OperationError</p>
+        }
+        @if (Context.OperationDiagnostics.Count > 0)
+        {
+            <ul role="status">
+                @foreach (var diagnostic in Context.OperationDiagnostics)
+                {
+                    <li>@diagnostic.Code: @diagnostic.Message</li>
+                }
+            </ul>
+        }
+    </div>
+}

@@ -70,7 +70,7 @@ public class ImportTests(DemoAppFixture app) : PageTest, IClassFixture<DemoAppFi
     [Fact]
     public async Task FluentImportEscapeCancelsAndLeavesEditorInteractiveAcrossRepeatedOffers()
     {
-        await Page.GotoAsync($"{app.BaseUrl}{KitRoute.Fluent}");
+        await Page.GotoAsync(app.EditorUrl(KitRoute.Fluent));
         await Expect(Page.Locator(".bpmn-canvas .joint-cell").First).ToBeVisibleAsync(new() { Timeout = 30_000 });
         var task = Page.Locator(".joint-cell[model-id^='Task_']").First;
         var id = await task.GetAttributeAsync("model-id");

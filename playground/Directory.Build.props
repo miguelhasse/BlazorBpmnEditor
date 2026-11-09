@@ -3,10 +3,27 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <PropertyGroup>
-    <!-- TODO: flip to true once the FluentUI 4.x template warnings in the demo are triaged. -->
+    <!-- Playground warnings remain non-fatal independently of shipping libraries. -->
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <IsPackable>false</IsPackable>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <EnableXlfLocalization>true</EnableXlfLocalization>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true' or '$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true'">
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true'">
+    <TrimmerRootDescriptor Include="$(MSBuildThisFileDirectory)Bpmn.Demo.Shared\TrimmerRoots.xml" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true'">
+    <!-- JS interop serializes positional records and anonymous canvas options by reflection. -->
+    <_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --keep-metadata parametername</_ExtraTrimmerArgs>
   </PropertyGroup>
 
 </Project>

@@ -18,8 +18,7 @@ public sealed class XliffCoverageTests
                 Path.Combine("src", "Bpmn"),
                 Path.Combine("src", "BpmnEditor"),
                 Path.Combine("src", "FluentUI.BpmnEditor"),
-                Path.Combine("playground", "Bpmn.Demo"),
-                Path.Combine("playground", "Bpmn.Demo.Client"),
+                Path.Combine("playground", "Bpmn.Demo.Shared"),
             })
                 foreach (var resx in Directory.EnumerateFiles(Path.Combine(RepositoryRoot(), project), "*.resx", SearchOption.AllDirectories)
                     .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)))

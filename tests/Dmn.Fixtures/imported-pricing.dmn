@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             id="definitions_pricing"
+             name="Imported pricing catalog"
+             namespace="urn:dmn-fixtures:pricing">
+  <itemDefinition id="type_money" name="Money">
+    <typeRef>number</typeRef>
+    <typeConstraint><text>&gt;= 0</text></typeConstraint>
+  </itemDefinition>
+  <decision id="decision_external" name="Pricing band">
+    <variable name="pricingBand" typeRef="string"/>
+    <literalExpression id="expression_pricing" typeRef="string"><text>"standard"</text></literalExpression>
+  </decision>
+</definitions>

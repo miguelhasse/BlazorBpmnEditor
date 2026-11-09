@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             name="Aggregation without collect"
+             namespace="urn:dmn-fixtures:bad-aggregation">
+  <inputData id="input_value" name="Value"><variable name="value" typeRef="number"/></inputData>
+  <decision id="decision_bad_aggregation" name="Invalid aggregation">
+    <variable name="result" typeRef="number"/>
+    <informationRequirement><requiredInput href="#input_value"/></informationRequirement>
+    <!-- XSD allows these individual values; aggregation is only valid with COLLECT. -->
+    <decisionTable id="table_bad_aggregation" hitPolicy="FIRST" aggregation="SUM">
+      <input><inputExpression typeRef="number"><text>value</text></inputExpression></input>
+      <output name="result" typeRef="number"/>
+      <rule><inputEntry><text>-</text></inputEntry><outputEntry><text>1</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+</definitions>

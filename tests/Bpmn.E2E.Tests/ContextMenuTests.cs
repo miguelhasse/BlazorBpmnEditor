@@ -416,7 +416,7 @@ public class ContextMenuTests(DemoAppFixture app) : PageTest, IClassFixture<Demo
     public async Task ReadonlyShowsTheSnapshotAndOffersNoEdits()
     {
         // Section 7: "Readonly mode exposes the snapshot and inspection controls only".
-        await Page.GotoAsync($"{app.BaseUrl}/gallery");
+        await Page.GotoAsync($"{app.Origin(KitRoute.For(this) == KitRoute.Plain)}/gallery");
         await Expect(Page.Locator(".bpmn-canvas .joint-cell").First).ToBeVisibleAsync(new() { Timeout = 30_000 });
 
         var prevented = await Page.EvaluateAsync<bool>(
@@ -586,8 +586,7 @@ public class ContextMenuTests(DemoAppFixture app) : PageTest, IClassFixture<Demo
          */
         await GoToEditorAsync();
         await Page.OpenDemoFilesAsync();
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }).ClickAsync();
-        await Page.Locator("fluent-option", new() { HasTextString = "order-process.bpmn" }).ClickAsync();
+        await Page.PickAsync(Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }), "order-process.bpmn");
         await Expect(Page.Locator(".joint-cell[model-id='Gateway_IsValid']")).ToBeVisibleAsync();
 
         const string flow = "Flow_3";

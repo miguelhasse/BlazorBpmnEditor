@@ -244,7 +244,7 @@ public sealed class DialogTests(DemoAppFixture app) : PageTest, IClassFixture<De
     private async Task OpenEditorAsync(bool plain)
     {
         Assert.True(Page.Context.Browser?.IsConnected);
-        await Page.GotoAsync($"{app.BaseUrl}{(plain ? KitRoute.Plain : KitRoute.Fluent)}");
+        await Page.GotoAsync(app.EditorUrl(plain ? KitRoute.Plain : KitRoute.Fluent));
         await Expect(Page.Locator(".demo-status")).ToContainTextAsync("Rendered", new() { Timeout = 30_000 });
     }
 }

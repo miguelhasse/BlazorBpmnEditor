@@ -72,7 +72,7 @@ public class WebMcpTests(DemoAppFixture app) : PageTest, IClassFixture<DemoAppFi
         var encodedSize = transferSizes[0];
         var decodedSize = transferSizes[1];
         Assert.True(encodedSize > 0 && decodedSize > 0, "Expected non-empty transfer and decoded sizes for the loaded tools assembly.");
-        if (app.UsesPublishedApplication)
+        if (app.UsesPublishedApplication(KitRoute.For(this) == KitRoute.Plain))
             Assert.True(encodedSize < decodedSize, $"Expected compressed transfer size, received {encodedSize} encoded / {decodedSize} decoded bytes.");
     }
 

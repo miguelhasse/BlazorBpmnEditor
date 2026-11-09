@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             xmlns:v="urn:dmn-fixtures:vendor"
+             id="definitions_preserved"
+             name="Opaque boxed expressions"
+             namespace="urn:dmn-fixtures:preserved">
+  <import id="import_predictive" name="Predictive model" namespace="urn:dmn-fixtures:predictive"
+          locationURI="models/score.onnx" importType="urn:dmn-fixtures:onnx"/>
+  <itemDefinition id="type_customer" name="Customer">
+    <itemComponent name="name"><typeRef>string</typeRef></itemComponent>
+    <itemComponent name="score"><typeRef>number</typeRef><typeConstraint><text>&gt;= 0</text></typeConstraint></itemComponent>
+  </itemDefinition>
+  <itemDefinition id="type_colour" name="Signal">
+    <typeRef>string</typeRef>
+    <allowedValues><text>"amber", "green"</text></allowedValues>
+  </itemDefinition>
+  <itemDefinition id="type_function" name="NumberFunction">
+    <functionItem outputTypeRef="number"><parameters name="value" typeRef="number"/></functionItem>
+  </itemDefinition>
+  <inputData id="input_marker" name="Marker"><variable name="marker" typeRef="number"/></inputData>
+
+  <decision id="decision_editable_literal" name="Editable literal">
+    <variable name="editableLiteral" typeRef="string"/>
+    <literalExpression id="expression_editable_literal" typeRef="string"><text>"before edit"</text></literalExpression>
+  </decision>
+  <decision id="decision_editable_table" name="Editable table">
+    <variable name="editableTable" typeRef="string"/>
+    <informationRequirement><requiredInput href="#input_marker"/></informationRequirement>
+    <decisionTable id="table_editable">
+      <input><inputExpression typeRef="number"><text>marker</text></inputExpression></input>
+      <output name="result" typeRef="string"/>
+      <rule id="rule_editable"><inputEntry><text>-</text></inputEntry><outputEntry><text>"before edit"</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+  <decision id="decision_context" name="Context">
+    <context id="expression_context" v:layout="do not replace">
+      <extensionElements><v:contextSettings><v:unknown order="first"/></v:contextSettings></extensionElements>
+      <!-- Nested expressions and comments must survive edits elsewhere. -->
+      <contextEntry id="context_entry_base">
+        <variable name="base" typeRef="number"/>
+        <literalExpression><text>2 * 3</text></literalExpression>
+      </contextEntry>
+      <contextEntry id="context_entry_result">
+        <list id="nested_list">
+          <literalExpression><text>base</text></literalExpression>
+          <literalExpression><text>7</text></literalExpression>
+        </list>
+      </contextEntry>
+    </context>
+  </decision>
+  <decision id="decision_relation" name="Relation">
+    <relation id="expression_relation">
+      <column name="key" typeRef="string"/><column name="value" typeRef="number"/>
+      <row id="relation_row_one"><literalExpression><text>"a"</text></literalExpression><literalExpression><text>1</text></literalExpression></row>
+      <row id="relation_row_two"><literalExpression><text>"b"</text></literalExpression><literalExpression><text>2</text></literalExpression></row>
+    </relation>
+  </decision>
+  <decision id="decision_invocation" name="Invocation">
+    <invocation id="expression_invocation">
+      <literalExpression><text>string length</text></literalExpression>
+      <binding><parameter name="string" typeRef="string"/><literalExpression><text>"fixture"</text></literalExpression></binding>
+    </invocation>
+  </decision>
+  <decision id="decision_function" name="Function">
+    <variable name="doubleValue" typeRef="NumberFunction"/>
+    <functionDefinition id="expression_function" kind="FEEL">
+      <formalParameter name="value" typeRef="number"/>
+      <literalExpression typeRef="number"><text>value * 2</text></literalExpression>
+    </functionDefinition>
+  </decision>
+  <decision id="decision_onnx" name="ONNX function">
+    <functionDefinition id="expression_onnx" kind="ONNX" v:provider="example">
+      <formalParameter name="value" typeRef="number"/>
+      <literalExpression expressionLanguage="urn:dmn-fixtures:onnx"><text>score</text></literalExpression>
+    </functionDefinition>
+  </decision>
+  <decision id="decision_imported_values" name="Imported values">
+    <literalExpression id="expression_imported">
+      <importedValues name="Scores" namespace="urn:dmn-fixtures:predictive"
+                      locationURI="models/score.onnx" importType="urn:dmn-fixtures:onnx"
+                      expressionLanguage="urn:dmn-fixtures:onnx">
+        <importedElement>score</importedElement>
+      </importedValues>
+    </literalExpression>
+  </decision>
+  <decision id="decision_for" name="For expression">
+    <for id="expression_for" iteratorVariable="x">
+      <in id="for_input" typeRef="number">
+        <list><literalExpression><text>1</text></literalExpression><literalExpression><text>2</text></literalExpression></list>
+      </in>
+      <return id="for_return"><literalExpression><text>x * 2</text></literalExpression></return>
+    </for>
+  </decision>
+  <decision id="decision_every" name="Every expression">
+    <every id="expression_every" iteratorVariable="x">
+      <in><list><literalExpression><text>1</text></literalExpression><literalExpression><text>2</text></literalExpression></list></in>
+      <satisfies><literalExpression><text>x &gt; 0</text></literalExpression></satisfies>
+    </every>
+  </decision>
+  <decision id="decision_some" name="Some expression">
+    <some id="expression_some" iteratorVariable="x">
+      <in><list><literalExpression><text>1</text></literalExpression><literalExpression><text>2</text></literalExpression></list></in>
+      <satisfies><literalExpression><text>x &gt; 1</text></literalExpression></satisfies>
+    </some>
+  </decision>
+  <decision id="decision_conditional" name="Conditional expression">
+    <conditional id="expression_conditional">
+      <if><literalExpression><text>true</text></literalExpression></if>
+      <then><literalExpression><text>"yes"</text></literalExpression></then>
+      <else><literalExpression><text>"no"</text></literalExpression></else>
+    </conditional>
+  </decision>
+  <decision id="decision_filter" name="Filter expression">
+    <filter id="expression_filter">
+      <in><list><literalExpression><text>1</text></literalExpression><literalExpression><text>2</text></literalExpression></list></in>
+      <match><literalExpression><text>item &gt; 1</text></literalExpression></match>
+    </filter>
+  </decision>
+</definitions>

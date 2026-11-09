@@ -13,10 +13,12 @@ public sealed class DemoLocalizationTests
     [Theory]
     [InlineData("Bpmn.Demo.Client", "DemoClientStrings")]
     [InlineData("Bpmn.Demo", "DemoStrings")]
+    [InlineData("Bpmn.Fluent.Demo.Client", "DemoClientStrings")]
+    [InlineData("Bpmn.Fluent.Demo", "DemoStrings")]
     public void LocalizerAllLiteralLookupsHaveNeutralResources(string project, string marker)
     {
         var directory = ProjectDirectory(project);
-        var resources = ReadResources(directory, marker);
+        var resources = ReadResources(ProjectDirectory("Bpmn.Demo.Shared"), marker);
         var sources = Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories)
             .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
@@ -33,8 +35,8 @@ public sealed class DemoLocalizationTests
     }
 
     [Theory]
-    [InlineData("Bpmn.Demo.Client", "DemoClientStrings")]
-    [InlineData("Bpmn.Demo", "DemoStrings")]
+    [InlineData("Bpmn.Demo.Shared", "DemoClientStrings")]
+    [InlineData("Bpmn.Demo.Shared", "DemoStrings")]
     public void XliffAllSupportedCulturesPreserveSourcesAndPlaceholders(string project, string marker)
     {
         var directory = ProjectDirectory(project);
@@ -42,7 +44,7 @@ public sealed class DemoLocalizationTests
         var xlfDirectory = Path.Combine(directory, "Resources", "xlf");
         XNamespace ns = "urn:oasis:names:tc:xliff:document:1.2";
 
-        Assert.Equal(SupportedCultures.Length, Directory.GetFiles(xlfDirectory, "*.xlf").Length);
+        Assert.Equal(SupportedCultures.Length, Directory.GetFiles(xlfDirectory, $"{marker}.*.xlf").Length);
         Assert.All(SupportedCultures, culture =>
         {
             var document = XDocument.Load(Path.Combine(xlfDirectory, $"{marker}.{culture}.xlf"));
@@ -68,7 +70,7 @@ public sealed class DemoLocalizationTests
     [Fact]
     public void ReconnectCountdownResourcePreservesLiveElementPlaceholder()
     {
-        var resources = ReadResources(ProjectDirectory("Bpmn.Demo"), "DemoStrings");
+        var resources = ReadResources(ProjectDirectory("Bpmn.Demo.Shared"), "DemoStrings");
 
         var placeholders = Placeholders(resources["Reconnect.RetryIn"]);
 
@@ -90,7 +92,7 @@ public sealed class DemoLocalizationTests
     [InlineData("Gallery.Swimlanes")]
     public void LocalizerComputedKeysHaveNeutralResources(string key)
     {
-        var resources = ReadResources(ProjectDirectory("Bpmn.Demo.Client"), "DemoClientStrings");
+        var resources = ReadResources(ProjectDirectory("Bpmn.Demo.Shared"), "DemoClientStrings");
 
         Assert.True(resources.ContainsKey(key), $"Missing computed resource: {key}");
     }

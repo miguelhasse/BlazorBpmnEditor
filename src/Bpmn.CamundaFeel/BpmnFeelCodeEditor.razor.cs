@@ -209,17 +209,19 @@ public partial class BpmnFeelCodeEditor : IAsyncDisposable
     private static async ValueTask ReleaseEditorAsync(IJSObjectReference? editor)
     {
         if (editor is null) return;
-        await InvokeSafelyAsync(async () => await editor.InvokeVoidAsync("dispose"));
+        try { await editor.InvokeVoidAsync("dispose"); }
+        catch (Exception exception) when (IsTeardownFailure(exception)) { }
         await InvokeSafelyAsync(async () => await editor.DisposeAsync());
     }
 
     private static async Task InvokeSafelyAsync(Func<Task> call)
     {
         try { await call().ConfigureAwait(false); }
-        catch (JSDisconnectedException) { }
-        catch (OperationCanceledException) { }
-        catch (ObjectDisposedException) { }
+        catch (Exception exception) when (IsTeardownFailure(exception)) { }
     }
+
+    private static bool IsTeardownFailure(Exception exception) =>
+        exception is JSDisconnectedException or OperationCanceledException or ObjectDisposedException;
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()

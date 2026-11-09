@@ -1,0 +1,95 @@
+@namespace Hasseware.FluentUI.AspNetCore.Components.Dmn
+@using Hasseware.AspNetCore.Components.Dmn.Configuration
+
+<DmnEditorScope Session="@Session"
+                KitDefaults="@FluentDmnDefaults.Kit"
+                ReadOnly="@ReadOnly"
+                ImportResolver="@ImportResolver"
+                ExpressionValidator="@ExpressionValidator"
+                Schemas="@Schemas"
+                ValidationReport="@ValidationReport"
+                ValidationRequested="@ValidationRequested"
+                ValidateOnChange="@ValidateOnChange"
+                XmlImportRequested="@XmlImportRequested"
+                XmlExported="@XmlExported"
+                NavigationRequested="@NavigationRequested"
+                EditRejected="@EditRejected"
+                DocumentChanged="@DocumentChanged">
+    <DmnEditorChrome Context="editor">
+        <DmnHistoryShortcutScope HistoryRequested="editor.HistoryAsync" Enabled="@(!editor.ReadOnly)">
+            <section class="@EditorClass" style="@Style" aria-label="@editor.Label(AriaLabel, "Editor.AriaLabel")"
+                     @attributes="editor.RootAttributes(Theme, Contrast, AdditionalAttributes)">
+                @if (editor.EditorContext.IsSessionDisposed)
+                {
+                    <p class="dmn-editor__error" role="alert">@editor.Localize("Editor.SessionDisposed")</p>
+                }
+                else
+                {
+                    <div class="dmn-editor__toolbar">
+                        <DmnPart Part="DmnEditorPart.Toolbar" ChildContent="@ToolbarContent" />
+                    </div>
+
+                    @if (StencilContent is not null || (ShowStencil && !editor.ReadOnly))
+                    {
+                        <div class="dmn-editor__stencil" role="region" aria-label="@editor.Label(StencilLabel, "Editor.Stencil")">
+                      <DmnPart Part="DmnEditorPart.Stencil" ChildContent="@StencilContent" />
+                        </div>
+                    }
+
+                    <DmnEditorCanvas AriaLabel="@editor.Localize("Editor.Canvas")" Theme="@Theme" Contrast="@Contrast"
+                               HighlightDropTarget="@EffectiveHighlightDropTarget" EditingOptions="@EditingOptions">
+                        <LogicContent>
+                      <FluentDmnLogicView />
+                        </LogicContent>
+                        <ContextualActions>
+                      <DmnPart Part="DmnEditorPart.ContextualActions" />
+                        </ContextualActions>
+                        <ContextMenu>
+                      <DmnPart Part="DmnEditorPart.ContextMenu" />
+                        </ContextMenu>
+                        <ChildContent>
+                      @CanvasOverlays
+                        </ChildContent>
+                    </DmnEditorCanvas>
+
+                    @if (ShowPanel)
+                    {
+                        <div class="dmn-editor__panel" role="region" aria-label="@editor.Label(PanelLabel, "Editor.Panel")">
+                      <DmnPart Part="DmnEditorPart.PropertyPanel" ChildContent="@PanelContent" />
+                        </div>
+                    }
+
+                    @if (Footer is not null || ShowValidation || editor.EditorContext.OperationError is not null || editor.EditorContext.OperationDiagnostics.Count > 0)
+                    {
+                        <div class="dmn-editor__footer">
+                      @if (Footer is not null || ShowValidation)
+                      {
+                          <DmnPart Part="DmnEditorPart.ValidationPanel" ChildContent="@Footer" />
+                      }
+                      <DmnOperationNotices />
+                        </div>
+                    }
+
+                    @if (editor.EditorContext.PendingDeletionSelection is not null)
+                    {
+                        <section @ref="editor.DeletionDialog" class="dmn-editor__confirmation" tabindex="-1" role="alert"
+                           aria-label="@editor.Localize("Delete.Title")" data-dmn-delete-confirmation>
+                      <h2>@editor.Localize("Delete.Title")</h2>
+                      <p>@editor.Localize("Delete.Warning")</p>
+                      @if (editor.EditorContext.IsPendingDeletionStale)
+                      {
+                          <p class="dmn-editor__warning">@editor.Localize("Editor.StaleDraft")</p>
+                      }
+                      <div class="dmn-editor__actions">
+                          <FluentButton role="button" Type="ButtonType.Button" Appearance="ButtonAppearance.Primary" data-dmn-action="confirm-keyboard-delete" Disabled="@editor.ReadOnly" aria-disabled="@(editor.ReadOnly ? "true" : null)" OnClick="editor.ConfirmDeletionAsync">@editor.Localize("Delete.Confirm")</FluentButton>
+                          <FluentButton role="button" Type="ButtonType.Button" data-dmn-action="cancel-keyboard-delete" OnClick="editor.CancelDeletion">@editor.Localize("Delete.Cancel")</FluentButton>
+                      </div>
+                        </section>
+                    }
+
+                    @Dialogs
+                }
+            </section>
+        </DmnHistoryShortcutScope>
+    </DmnEditorChrome>
+</DmnEditorScope>

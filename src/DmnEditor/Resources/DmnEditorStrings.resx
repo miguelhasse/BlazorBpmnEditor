@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Editor.ReadOnly" xml:space="preserve"><value>Read-only</value></data>
+  <data name="Editor.StaleDraft" xml:space="preserve"><value>This draft is stale. Review the current value before editing again.</value></data>
+  <data name="Editor.StaleOperation" xml:space="preserve"><value>The document, selection, or access changed. Review it and try again.</value></data>
+  <data name="Editor.OperationFailed" xml:space="preserve"><value>Operation failed</value></data>
+  <data name="Editor.SessionDisposed" xml:space="preserve"><value>The editing session has been disposed.</value></data>
+  <data name="Toolbar.AriaLabel" xml:space="preserve"><value>DMN editor actions</value></data>
+  <data name="Toolbar.Import" xml:space="preserve"><value>Open XML</value></data>
+  <data name="Toolbar.Export" xml:space="preserve"><value>Export XML</value></data>
+  <data name="Toolbar.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Toolbar.Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="Properties.PreservedContent" xml:space="preserve"><value>Other preserved content</value></data>
+  <data name="Properties.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Properties.LabelField" xml:space="preserve"><value>Label</value></data>
+  <data name="Properties.Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Logic.Label" xml:space="preserve"><value>Decision logic</value></data>
+  <data name="Logic.None" xml:space="preserve"><value>No decision logic.</value></data>
+  <data name="Logic.AddTable" xml:space="preserve"><value>Add decision table</value></data>
+  <data name="Logic.AddLiteral" xml:space="preserve"><value>Add literal expression</value></data>
+  <data name="Logic.Type" xml:space="preserve"><value>Type reference</value></data>
+  <data name="Logic.Imported" xml:space="preserve"><value>Imported values are preserved read-only; they are not an editable text expression.</value></data>
+  <data name="Logic.Opaque" xml:space="preserve"><value>This logic type is not editable. Its original XML is preserved.</value></data>
+  <data name="Logic.Replace" xml:space="preserve"><value>Replace decision logic</value></data>
+  <data name="Logic.ReplaceWarning" xml:space="preserve"><value>Replacing logic removes the current supported expression. Undo can restore it. Preserved unsupported content may prevent replacement.</value></data>
+  <data name="Logic.ReplaceTable" xml:space="preserve"><value>Replace with decision table</value></data>
+  <data name="Logic.ReplaceLiteral" xml:space="preserve"><value>Replace with literal expression</value></data>
+  <data name="Table.Label" xml:space="preserve"><value>Decision table</value></data>
+  <data name="Table.OrientationNote" xml:space="preserve"><value>Rules are displayed as rows; the stored table orientation is not changed by this view.</value></data>
+  <data name="Table.PolicyHint" xml:space="preserve"><value>Hit policies: UNIQUE, FIRST, PRIORITY, ANY, COLLECT, RULE ORDER, OUTPUT ORDER. COLLECT aggregation: SUM, COUNT, MIN, MAX. Orientations: Rule-as-Row, Rule-as-Column, CrossTable.</value></data>
+  <data name="Table.PolicyHelp.Unique" xml:space="preserve"><value>At most one rule may match. More than one match is a violation.</value></data>
+  <data name="Table.PolicyHelp.First" xml:space="preserve"><value>Use the output of the first matching rule. Rule order matters.</value></data>
+  <data name="Table.PolicyHelp.Priority" xml:space="preserve"><value>Use the matching output with the highest output priority.</value></data>
+  <data name="Table.PolicyHelp.Any" xml:space="preserve"><value>Matching rules must produce the same output value.</value></data>
+  <data name="Table.PolicyHelp.Collect" xml:space="preserve"><value>Collect outputs from all matching rules.</value></data>
+  <data name="Table.PolicyHelp.RuleOrder" xml:space="preserve"><value>Return outputs from all matching rules in rule order.</value></data>
+  <data name="Table.PolicyHelp.OutputOrder" xml:space="preserve"><value>Return matching outputs sorted by output priority.</value></data>
+  <data name="Table.PolicyHelp.Unsupported" xml:space="preserve"><value>This imported hit policy is not recognized. Its value is preserved.</value></data>
+  <data name="Table.AggregationHelp.None" xml:space="preserve"><value>No aggregation is applied; matching outputs are collected.</value></data>
+  <data name="Table.AggregationHelp.Sum" xml:space="preserve"><value>Sum the numeric outputs of matching rules.</value></data>
+  <data name="Table.AggregationHelp.Count" xml:space="preserve"><value>Count the matching rules.</value></data>
+  <data name="Table.AggregationHelp.Min" xml:space="preserve"><value>Return the smallest matching output.</value></data>
+  <data name="Table.AggregationHelp.Max" xml:space="preserve"><value>Return the largest matching output.</value></data>
+  <data name="Table.AggregationHelp.Unsupported" xml:space="preserve"><value>This imported aggregation is not recognized. Its value is preserved.</value></data>
+  <data name="Table.Policy" xml:space="preserve"><value>Hit policy</value></data>
+  <data name="Table.Aggregation" xml:space="preserve"><value>Collect aggregation</value></data>
+  <data name="Table.Orientation" xml:space="preserve"><value>Preferred orientation</value></data>
+  <data name="Table.OutputLabel" xml:space="preserve"><value>Output label</value></data>
+  <data name="Table.Inputs" xml:space="preserve"><value>Input columns</value></data>
+  <data name="Table.Outputs" xml:space="preserve"><value>Output columns</value></data>
+  <data name="Table.Annotations" xml:space="preserve"><value>Annotation columns</value></data>
+  <data name="Table.Input" xml:space="preserve"><value>Input {0}</value></data>
+  <data name="Table.Output" xml:space="preserve"><value>Output {0}</value></data>
+  <data name="Table.Annotation" xml:space="preserve"><value>Annotation {0}</value></data>
+  <data name="Table.InputExpression" xml:space="preserve"><value>Input expression</value></data>
+  <data name="Table.InputType" xml:space="preserve"><value>Input expression type reference</value></data>
+  <data name="Table.InputLanguage" xml:space="preserve"><value>Input expression language</value></data>
+  <data name="Table.AllowedValues" xml:space="preserve"><value>Allowed values</value></data>
+  <data name="Table.AllowedValuesType" xml:space="preserve"><value>Allowed values type reference</value></data>
+  <data name="Table.AllowedValuesLanguage" xml:space="preserve"><value>Allowed values language</value></data>
+  <data name="Table.DefaultOutput" xml:space="preserve"><value>Default output</value></data>
+  <data name="Table.DefaultOutputType" xml:space="preserve"><value>Default output type reference</value></data>
+  <data name="Table.DefaultOutputLanguage" xml:space="preserve"><value>Default output language</value></data>
+  <data name="Table.AddInput" xml:space="preserve"><value>Add input column</value></data>
+  <data name="Table.AddOutput" xml:space="preserve"><value>Add output column</value></data>
+  <data name="Table.AddAnnotation" xml:space="preserve"><value>Add annotation column</value></data>
+  <data name="Table.RemoveColumn" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="Table.MoveColumnLeft" xml:space="preserve"><value>Move {0} earlier</value></data>
+  <data name="Table.MoveColumnRight" xml:space="preserve"><value>Move {0} later</value></data>
+  <data name="Table.Rules" xml:space="preserve"><value>Rules</value></data>
+  <data name="Table.Rule" xml:space="preserve"><value>Rule {0}</value></data>
+  <data name="Table.InputCell" xml:space="preserve"><value>Rule {0}, input {1}</value></data>
+  <data name="Table.OutputCell" xml:space="preserve"><value>Rule {0}, output {1}</value></data>
+  <data name="Table.AnnotationCell" xml:space="preserve"><value>Rule {0}, annotation {1}</value></data>
+  <data name="Table.CellType" xml:space="preserve"><value>Type reference, {0}</value></data>
+  <data name="Table.CellLanguage" xml:space="preserve"><value>Expression language, {0}</value></data>
+  <data name="Table.MissingCell" xml:space="preserve"><value>Missing cell in imported table. The structure is preserved.</value></data>
+  <data name="Table.ExtraCells" xml:space="preserve"><value>This imported rule has extra cells. They are preserved and table structure changes may be refused.</value></data>
+  <data name="Table.AddRule" xml:space="preserve"><value>Add rule</value></data>
+  <data name="Table.RuleActions" xml:space="preserve"><value>Rule {0} actions</value></data>
+  <data name="Table.InsertRuleBefore" xml:space="preserve"><value>Insert rule before rule {0}</value></data>
+  <data name="Table.InsertRuleAfter" xml:space="preserve"><value>Insert rule after rule {0}</value></data>
+  <data name="Table.DuplicateRule" xml:space="preserve"><value>Duplicate rule {0}</value></data>
+  <data name="Table.RemoveRule" xml:space="preserve"><value>Remove rule {0}</value></data>
+  <data name="Table.MoveRuleUp" xml:space="preserve"><value>Move rule {0} up</value></data>
+  <data name="Table.MoveRuleDown" xml:space="preserve"><value>Move rule {0} down</value></data>
+</root>

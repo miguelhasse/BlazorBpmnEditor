@@ -1,0 +1,30 @@
+@inherits LayoutComponentBase
+
+<div class="demo-chrome">
+    <header class="demo-chrome__header">
+        <FluentAnchorButton Href="/" Appearance="ButtonAppearance.Subtle" Label="@Localizer["Layout.Title"]"
+                            role="link" aria-label="@Localizer["Layout.Title"]" />
+    </header>
+
+    <main class="demo-chrome__body">
+        <div class="content">
+            @Body
+        </div>
+    </main>
+
+    <footer class="demo-chrome__footer">
+        <FluentAnchorButton Href="https://www.fluentui-blazor.net" Target="LinkTarget.Blank" Rel="noopener noreferrer"
+                            Appearance="ButtonAppearance.Subtle" Label="@Localizer["Layout.Documentation"]"
+                            role="link" aria-label="@Localizer["Layout.Documentation"]" />
+        <span class="demo-chrome__spacer"></span>
+        <FluentAnchorButton Href="https://learn.microsoft.com/en-us/aspnet/core/blazor" Target="LinkTarget.Blank" Rel="noopener noreferrer"
+                            Appearance="ButtonAppearance.Subtle" Label="@Localizer["Layout.AboutBlazor"]"
+                            role="link" aria-label="@Localizer["Layout.AboutBlazor"]" />
+    </footer>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    @Localizer["Layout.UnhandledError"]
+    <a href="." class="reload">@Localizer["Layout.Reload"]</a>
+    <span class="dismiss" title="@Localizer["Layout.Dismiss"]">🗙</span>
+</div>

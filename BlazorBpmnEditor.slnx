@@ -17,6 +17,7 @@
       <Deploy />
     </Project>
     <Project Path="src/Bpmn/Hasseware.AspNetCore.Components.Bpmn.csproj" />
+    <Project Path="src/Bpmn.Dmn/Hasseware.AspNetCore.Components.Bpmn.Dmn.csproj" />
     <Project Path="src/Bpmn.Mcp/Hasseware.AspNetCore.Components.Bpmn.Mcp.csproj" />
     <Project Path="src/Bpmn.Mcp.AspNetCore/Hasseware.AspNetCore.Components.Bpmn.Mcp.AspNetCore.csproj" />
     <Project Path="src/Bpmn.Mcp.Tool/Hasseware.AspNetCore.Components.Bpmn.Mcp.Tool.csproj" />
@@ -37,11 +38,23 @@
     </Project>
     <Project Path="src/Bpmn.WebMcp/Hasseware.AspNetCore.Components.Bpmn.WebMcp.csproj" />
     <Project Path="src/BpmnEditor/Hasseware.AspNetCore.Components.BpmnEditor.csproj" />
+    <Project Path="src/BpmnEditor.Dmn/Hasseware.AspNetCore.Components.BpmnEditor.Dmn.csproj" />
+    <Project Path="src/Dmn/Hasseware.AspNetCore.Components.Dmn.csproj" />
+    <Project Path="src/Dmn.Scripts/Hasseware.AspNetCore.Components.Dmn.Scripts.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+    <Project Path="src/DmnEditor/Hasseware.AspNetCore.Components.DmnEditor.csproj" />
     <Project Path="src/FluentUI.BpmnEditor/Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.csproj" />
+    <Project Path="src/FluentUI.BpmnEditor.Dmn/Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Dmn.csproj" />
+    <Project Path="src/FluentUI.DmnEditor/Hasseware.FluentUI.AspNetCore.Components.DmnEditor.csproj" />
   </Folder>
   <Folder Name="/Playground/">
     <Project Path="playground/Bpmn.Demo.Client/Bpmn.Demo.Client.csproj" />
     <Project Path="playground/Bpmn.Demo/Bpmn.Demo.csproj" />
+    <Project Path="playground/Bpmn.Demo.Shared/Bpmn.Demo.Shared.csproj" />
+    <Project Path="playground/Bpmn.Fluent.Demo/Bpmn.Fluent.Demo.csproj" />
+    <Project Path="playground/Bpmn.Fluent.Demo.Client/Bpmn.Fluent.Demo.Client.csproj" />
   </Folder>
   <Folder Name="/Samples/">
     <Project Path="samples/BlobEventGridIngress/BlobEventGridIngress.csproj" />
@@ -55,6 +68,7 @@
     <Project Path="tests/Bpmn.FeelSharp.Tests/Hasseware.AspNetCore.Components.Bpmn.FeelSharp.Tests.csproj" />
     <Project Path="tests/Bpmn.Benchmarks/Hasseware.AspNetCore.Components.Bpmn.Benchmarks.csproj" />
     <Project Path="tests/Bpmn.E2E.Tests/Hasseware.AspNetCore.Components.Bpmn.E2E.Tests.csproj" />
+    <Project Path="tests/Bpmn.Dmn.Tests/Hasseware.AspNetCore.Components.Bpmn.Dmn.Tests.csproj" />
     <Project Path="tests/Bpmn.Editor.Tests/Hasseware.AspNetCore.Components.BpmnEditor.Tests.csproj" />
     <Project Path="tests/Bpmn.FluentEditor.Tests/Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Tests.csproj" />
     <Project Path="tests/Bpmn.Mcp.AspNetCore.Tests/Hasseware.AspNetCore.Components.Bpmn.Mcp.AspNetCore.Tests.csproj" />
@@ -69,5 +83,13 @@
     <Project Path="tests/Bpmn.Tests/Hasseware.AspNetCore.Components.Bpmn.Tests.csproj" />
     <Project Path="tests/Bpmn.Tools.Tests/Hasseware.AspNetCore.Components.Bpmn.Tools.Tests.csproj" />
     <Project Path="tests/Bpmn.WebMcp.Tests/Hasseware.AspNetCore.Components.Bpmn.WebMcp.Tests.csproj" />
+    <Project Path="tests/BpmnEditor.Dmn.Tests/Hasseware.AspNetCore.Components.BpmnEditor.Dmn.Tests.csproj" />
+    <Project Path="tests/Dmn.Benchmarks/Hasseware.AspNetCore.Components.Dmn.Benchmarks.csproj" />
+    <Project Path="tests/Dmn.Editor.Tests/Hasseware.AspNetCore.Components.DmnEditor.Tests.csproj" />
+    <Project Path="tests/Dmn.FluentEditor.Tests/Hasseware.FluentUI.AspNetCore.Components.DmnEditor.Tests.csproj" />
+    <Project Path="tests/Dmn.Tests/Hasseware.AspNetCore.Components.Dmn.Tests.csproj" />
+    <Project Path="tests/FluentUI.BpmnEditor.Dmn.Tests/Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Dmn.Tests.csproj" />
+    <Project Path="tests/FluentUI.BpmnEditor.Dmn.Tests/Browser/Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Dmn.Browser.Tests.csproj" />
+    <Project Path="tests/FluentUI.BpmnEditor.Dmn.Tests/Browser/Host/Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Dmn.Browser.Host.csproj" />
   </Folder>
 </Solution>

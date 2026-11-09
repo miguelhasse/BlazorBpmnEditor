@@ -41,6 +41,12 @@ Property editor overrides and optional `AddBpmnFeelEditor()` retain precedence.
 it renders with standard parts even when another kit's `Add...()` shares the container.
 Keep scope, canvas and parts inside one interactive render-mode boundary.
 
+Set `<BpmnEditor Options="@editorOptions" />` for a single editor. Construct and configure a
+`BpmnOptions` instance before rendering; it replaces the injected options, not merges with them.
+Standard kit defaults remain available. Keep the effective options instance for the editor's
+lifetime and do not mutate an override during that lifetime; recreate the editor (for example
+with `@key`) to change it.
+
 ## Package boundaries and writing another kit
 
 Concrete layout/chrome and property entries live here; components retain namespace

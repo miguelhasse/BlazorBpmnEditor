@@ -8,6 +8,7 @@ using Hasseware.AspNetCore.Components.Bpmn.Validation;
 
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 namespace Hasseware.AspNetCore.Components.Bpmn;
@@ -63,10 +64,25 @@ public sealed partial class BpmnEditorSession
     [AllowNull]
     public BpmnPropertyEditorRegistry Editors
     {
-        get => field ??= KitDefaults is null
-            ? _options.Value.Properties.Editors
-            : _options.Value.Properties.Editors.WithKitDefaults(KitDefaults.Editors);
+        get => field ??= ResolveEditors();
         private set;
+    }
+
+    private BpmnPropertyEditorRegistry ResolveEditors()
+    {
+        var hostEditors = _options.Value.Properties.Editors;
+        if (KitDefaults is not { } kit) return hostEditors;
+
+        BpmnPropertyEditorRegistry? contributed = null;
+        foreach (var registration in _profileServices.GetServices<IBpmnKitPropertyEditorRegistration>())
+        {
+            if (!ReferenceEquals(registration.KitDefaults, kit)) continue;
+            contributed ??= new BpmnPropertyEditorRegistry();
+            registration.RegisterDefaults(contributed);
+        }
+
+        var kitEditors = contributed is null ? kit.Editors : contributed.WithKitDefaults(kit.Editors);
+        return hostEditors.WithKitDefaults(kitEditors);
     }
 
     /// <summary>Explicit configuration, overriding the DI-registered options.</summary>
@@ -421,6 +437,15 @@ public sealed partial class BpmnEditorSession
                 var reroute = history.Apply(new UpdateWaypointsCommand(rerouted, route) { DiagramId = diagramId });
                 if (reroute.IsApplied && diagramId == ActiveDiagramId) _canvas?.AcceptRenderedDocument(reroute.Document);
                 await AfterEditAsync(reroute).ConfigureAwait(true);
+                break;
+
+            case "moveLabel" when request is { ElementId: { } labelled, Bounds: { } labelBounds }:
+                /*
+                 * Not accepted as already rendered: the canvas dragged a preview, and only the
+                 * re-render places the label from the stored bounds the way a reload would.
+                 */
+                await AfterEditAsync(history.Apply(new MoveLabelCommand(labelled, labelBounds) { DiagramId = diagramId }))
+                    .ConfigureAwait(true);
                 break;
 
             case "reparent" when request is { ElementId: { } movedId, ContainerId: { } newOwner, Bounds: { } where }:

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace Hasseware.AspNetCore.Components.Bpmn.Configuration;
 
-/// <summary>Which component renders each <see cref="BpmnEditorPart"/>, app-wide.</summary>
+/// <summary>Which component renders each <see cref="BpmnEditorPart"/> for an options set.</summary>
 /// <remarks>
 /// <para>
 /// Two layers are kept apart: components set with <see cref="Use{TComponent}"/> (the host's choice) and
@@ -61,7 +61,7 @@ public sealed class BpmnEditorComponentOptions
         return _defaults.GetValueOrDefault(part)?.Type;
     }
 
-    /// <summary>The component for a part within a composition: the host's, else the composition's kit, else the app-wide default.</summary>
+    /// <summary>The component for a part within a composition: the host's, else the composition's kit, else these options' default.</summary>
     /// <param name="part">The part.</param>
     /// <param name="kit">The composition's own defaults, or <see langword="null"/> for none.</param>
     /// <returns>The component, or <see langword="null"/> when there is none.</returns>

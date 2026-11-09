@@ -176,8 +176,7 @@ public class ExecutionOverlayTests(DemoAppFixture app) : PageTest, IClassFixture
         await ShowExecutionAsync();
 
         await Page.OpenDemoFilesAsync();
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }).ClickAsync();
-        await Page.Locator("fluent-option", new() { HasTextString = "order-process.bpmn" }).ClickAsync();
+        await Page.PickAsync(Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }), "order-process.bpmn");
 
         await Expect(Page.Locator(".bpmn-canvas .bpmn-exec--active")).ToHaveCountAsync(1);
         await Expect(Page.Locator(".bpmn-canvas .bpmn-exec--failed")).ToHaveCountAsync(1);
@@ -257,8 +256,7 @@ public class ExecutionOverlayTests(DemoAppFixture app) : PageTest, IClassFixture
         await Expect(Page.Locator(".bpmn-canvas .joint-cell").First).ToBeVisibleAsync();
 
         await Page.OpenDemoFilesAsync();
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }).ClickAsync();
-        await Page.Locator("fluent-option", new() { HasTextString = sample }).ClickAsync();
+        await Page.PickAsync(Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }), sample);
         await Page.WaitForTimeoutAsync(1800);
     }
 }

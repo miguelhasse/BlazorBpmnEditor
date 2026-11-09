@@ -82,7 +82,7 @@ public sealed class PackageArchitectureTests
     [InlineData("FeelAuthoringHarness.razor")]
     public void DemoEditorSurfacesRenderDialogProviderInsideInteractiveScope(string page)
     {
-        var source = File.ReadAllText(Path.Combine(RepositoryRoot(), "playground", "Bpmn.Demo.Client", "Pages", page));
+        var source = File.ReadAllText(Path.Combine(RepositoryRoot(), "playground", "Bpmn.Fluent.Demo.Client", "Pages", page));
         Assert.Equal(1, source.Split("<FluentDialogProvider />", StringSplitOptions.None).Length - 1);
         if (page != "FeelAuthoringHarness.razor")
         {

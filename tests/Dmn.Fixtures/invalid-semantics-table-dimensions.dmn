@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             name="Mismatched table dimensions"
+             namespace="urn:dmn-fixtures:bad-dimensions">
+  <inputData id="input_x" name="X"><variable name="x" typeRef="number"/></inputData>
+  <inputData id="input_y" name="Y"><variable name="y" typeRef="number"/></inputData>
+  <decision id="decision_bad_dimensions" name="Mismatched cells">
+    <informationRequirement><requiredInput href="#input_x"/></informationRequirement>
+    <informationRequirement><requiredInput href="#input_y"/></informationRequirement>
+    <decisionTable id="table_bad_dimensions">
+      <input><inputExpression typeRef="number"><text>x</text></inputExpression></input>
+      <input><inputExpression typeRef="number"><text>y</text></inputExpression></input>
+      <output name="result" typeRef="number"/>
+      <!-- XSD does not couple the number of cells to the number of clauses. -->
+      <rule id="rule_bad_dimensions">
+        <inputEntry><text>-</text></inputEntry>
+        <outputEntry><text>1</text></outputEntry><outputEntry><text>2</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

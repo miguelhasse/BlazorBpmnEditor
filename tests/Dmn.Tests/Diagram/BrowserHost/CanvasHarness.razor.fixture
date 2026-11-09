@@ -1,0 +1,12 @@
+@using Hasseware.AspNetCore.Components.Dmn
+@using Microsoft.AspNetCore.Components.Web
+
+<section id="live-canvas" data-dmn-editor>
+    <button id="live-stencil" type="button" draggable="true" data-dmn-stencil="1"
+            @onclick="ArmTool" @ondragstart="ArmTool">Decision stencil</button>
+    <button id="live-access" type="button" @onclick="ToggleReadOnly">Toggle read-only</button>
+    <DmnJointDiagram Session="@_session" Projection="@_projection" OperationCompleted="Completed" />
+    <output id="live-summary" data-nodes="@_session.Document.DrgElements.Length"
+            data-edges="@_projection.View.Edges.Length" data-selected="@_session.CanvasSelection.Length"
+            data-revision="@_session.Revision">@_error</output>
+</section>

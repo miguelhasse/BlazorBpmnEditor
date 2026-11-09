@@ -1,0 +1,305 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+
+@if (!Session.State.IsDisposed)
+{
+<section class="dmn-editor__table" aria-label="@Text("Table.Label")">
+    <h3>@Text("Table.Label")</h3>
+    <p>@Text("Table.OrientationNote")</p>
+    <p>@Text("Table.PolicyHint")</p>
+    <p data-dmn-policy-help role="status">@PolicyHelpText()</p>
+    @if (Table.HitPolicy == "COLLECT")
+    {
+        <p data-dmn-aggregation-help role="status">@AggregationHelpText()</p>
+    }
+    <div class="dmn-editor__fields">
+        <DmnEditorField Session="Session" Label="@Text("Table.Policy")" Value="@Table.HitPolicy"
+                        ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                        Changed="@(change => SetPolicyAsync(change, true))" />
+        <DmnEditorField Session="Session" Label="@Text("Table.Aggregation")" Value="@Table.Aggregation"
+                        ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                        Changed="@(change => SetPolicyAsync(change, false))" />
+        <DmnEditorField Session="Session" Label="@Text("Table.Orientation")" Value="@Table.PreferredOrientation"
+                        ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                        Changed="@(change => SetTablePropertyAsync(change, DmnTableProperty.PreferredOrientation))" />
+        <DmnEditorField Session="Session" Label="@Text("Table.OutputLabel")" Value="@Table.OutputLabel"
+                        ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                        Changed="@(change => SetTablePropertyAsync(change, DmnTableProperty.OutputLabel))" />
+        <DmnEditorField Session="Session" Label="@Text("Logic.Type")" Value="@Table.TypeRef"
+                        ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                        Changed="@(change => SetTablePropertyAsync(change, DmnTableProperty.TypeRef))" />
+    </div>
+
+    <h4>@Text("Table.Inputs")</h4>
+    @for (var index = 0; index < Table.Inputs.Length; index++)
+    {
+        var column = Table.Inputs[index];
+        var position = index;
+        var label = Text("Table.Input", position + 1);
+        <fieldset @key="column.Handle">
+            <legend>@label</legend>
+            <div class="dmn-editor__fields">
+                <DmnEditorField Session="Session" Label="@Text("Properties.LabelField")" Value="@column.Label"
+                                ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.Label))" />
+                <DmnEditorField Session="Session" Label="@Text("Properties.Description")" Value="@column.Description"
+                                ReadOnly="@ReadOnly" Multiline="true" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.Description))" />
+                <DmnEditorField Session="Session" Label="@Text("Table.InputExpression")" Value="@column.InputExpression?.Text"
+                                ReadOnly="@(ReadOnly || column.InputExpression?.ImportedValues is not null)" Multiline="true"
+                                StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.InputExpressionText, false))" />
+                @if (column.InputExpression?.ImportedValues is not null)
+                {
+                    <p class="dmn-editor__warning">@Text("Logic.Imported")</p>
+                    <pre>@column.InputExpression.ImportedValues.SourceXml</pre>
+                }
+                <DmnEditorField Session="Session" Label="@Text("Table.InputType")" Value="@column.InputExpression?.TypeRef"
+                                ReadOnly="@(ReadOnly || column.InputExpression?.ImportedValues is not null)" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.InputExpressionTypeRef))" />
+                <DmnEditorField Session="Session" Label="@Text("Table.InputLanguage")" Value="@column.InputExpression?.ExpressionLanguage"
+                                ReadOnly="@(ReadOnly || column.InputExpression?.ImportedValues is not null)" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.InputExpressionLanguage))" />
+                <DmnEditorField Session="Session" Label="@Text("Table.AllowedValues")" Value="@column.InputValues?.Text"
+                                ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.AllowedValuesText))" />
+                <DmnEditorField Session="Session" Label="@Text("Table.AllowedValuesType")" Value="@column.InputValues?.TypeRef"
+                                ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.AllowedValuesTypeRef))" />
+                <DmnEditorField Session="Session" Label="@Text("Table.AllowedValuesLanguage")" Value="@column.InputValues?.ExpressionLanguage"
+                                ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.AllowedValuesLanguage))" />
+            </div>
+            <DmnTableColumnActions ReadOnly="@ReadOnly" Position="@position" Count="@Table.Inputs.Length" Label="@label"
+                                   MoveRequested="@(target => MoveColumnAsync(DmnTableColumnKind.Input, column.Handle, target))"
+                                   RemoveRequested="@(() => RemoveColumnAsync(DmnTableColumnKind.Input, column.Handle))" />
+        </fieldset>
+    }
+    @if (!ReadOnly)
+    {
+        <button type="button" data-dmn-action="add-input" @onclick="() => AddColumnAsync(DmnTableColumnKind.Input, Table.Inputs.Length)">@Text("Table.AddInput")</button>
+    }
+
+    <h4>@Text("Table.Outputs")</h4>
+    @for (var index = 0; index < Table.Outputs.Length; index++)
+    {
+        var column = Table.Outputs[index];
+        var position = index;
+        var label = Text("Table.Output", position + 1);
+        <fieldset @key="column.Handle">
+            <legend>@label</legend>
+            <div class="dmn-editor__fields">
+                <DmnEditorField Session="Session" Label="@Text("Properties.Name")" Value="@column.Name"
+                                ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.Name))" />
+                <DmnEditorField Session="Session" Label="@Text("Properties.LabelField")" Value="@column.Label"
+                                ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.Label))" />
+                <DmnEditorField Session="Session" Label="@Text("Properties.Description")" Value="@column.Description"
+                                ReadOnly="@ReadOnly" Multiline="true" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.Description))" />
+                <DmnEditorField Session="Session" Label="@Text("Logic.Type")" Value="@column.TypeRef"
+                                ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.TypeRef))" />
+                <DmnEditorField Session="Session" Label="@Text("Table.AllowedValues")" Value="@column.OutputValues?.Text"
+                                ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.AllowedValuesText))" />
+                <DmnEditorField Session="Session" Label="@Text("Table.AllowedValuesType")" Value="@column.OutputValues?.TypeRef"
+                                ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.AllowedValuesTypeRef))" />
+                <DmnEditorField Session="Session" Label="@Text("Table.AllowedValuesLanguage")" Value="@column.OutputValues?.ExpressionLanguage"
+                                ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.AllowedValuesLanguage))" />
+                <DmnEditorField Session="Session" Label="@Text("Table.DefaultOutput")" Value="@column.DefaultOutputEntry?.Text"
+                                ReadOnly="@(ReadOnly || column.DefaultOutputEntry?.ImportedValues is not null)" Multiline="true"
+                                StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.DefaultOutputText))" />
+                @if (column.DefaultOutputEntry?.ImportedValues is not null)
+                {
+                    <p class="dmn-editor__warning">@Text("Logic.Imported")</p>
+                    <pre>@column.DefaultOutputEntry.ImportedValues.SourceXml</pre>
+                }
+                <DmnEditorField Session="Session" Label="@Text("Table.DefaultOutputType")" Value="@column.DefaultOutputEntry?.TypeRef"
+                                ReadOnly="@(ReadOnly || column.DefaultOutputEntry?.ImportedValues is not null)" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.DefaultOutputTypeRef))" />
+                <DmnEditorField Session="Session" Label="@Text("Table.DefaultOutputLanguage")" Value="@column.DefaultOutputEntry?.ExpressionLanguage"
+                                ReadOnly="@(ReadOnly || column.DefaultOutputEntry?.ImportedValues is not null)" StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.DefaultOutputLanguage))" />
+            </div>
+            <DmnTableColumnActions ReadOnly="@ReadOnly" Position="@position" Count="@Table.Outputs.Length" Label="@label"
+                                   MoveRequested="@(target => MoveColumnAsync(DmnTableColumnKind.Output, column.Handle, target))"
+                                   RemoveRequested="@(() => RemoveColumnAsync(DmnTableColumnKind.Output, column.Handle))" />
+        </fieldset>
+    }
+    @if (!ReadOnly)
+    {
+        <button type="button" data-dmn-action="add-output" @onclick="() => AddColumnAsync(DmnTableColumnKind.Output, Table.Outputs.Length)">@Text("Table.AddOutput")</button>
+    }
+
+    <h4>@Text("Table.Annotations")</h4>
+    @for (var index = 0; index < Table.Annotations.Length; index++)
+    {
+        var column = Table.Annotations[index];
+        var position = index;
+        var label = Text("Table.Annotation", position + 1);
+        <fieldset @key="column.Handle">
+            <legend>@label</legend>
+            <DmnEditorField Session="Session" Label="@Text("Properties.Name")" Value="@column.Name"
+                            ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                            Changed="@(change => SetColumnAsync(change, column.Handle, DmnTableColumnProperty.Name))" />
+            <DmnTableColumnActions ReadOnly="@ReadOnly" Position="@position" Count="@Table.Annotations.Length" Label="@label"
+                                   MoveRequested="@(target => MoveColumnAsync(DmnTableColumnKind.Annotation, column.Handle, target))"
+                                   RemoveRequested="@(() => RemoveColumnAsync(DmnTableColumnKind.Annotation, column.Handle))" />
+        </fieldset>
+    }
+    @if (!ReadOnly)
+    {
+        <button type="button" data-dmn-action="add-annotation" @onclick="() => AddColumnAsync(DmnTableColumnKind.Annotation, Table.Annotations.Length)">@Text("Table.AddAnnotation")</button>
+    }
+
+    <h4>@Text("Table.Rules")</h4>
+    <div class="dmn-editor__table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">@Text("Table.Rules")</th>
+                    @for (var index = 0; index < Table.Inputs.Length; index++)
+                    {
+                        <th scope="col">@(Table.Inputs[index].Label ?? Text("Table.Input", index + 1))</th>
+                    }
+                    @for (var index = 0; index < Table.Outputs.Length; index++)
+                    {
+                        <th scope="col">@(Table.Outputs[index].Label ?? Table.Outputs[index].Name ?? Text("Table.Output", index + 1))</th>
+                    }
+                    @for (var index = 0; index < Table.Annotations.Length; index++)
+                    {
+                        <th scope="col">@(Table.Annotations[index].Name ?? Text("Table.Annotation", index + 1))</th>
+                    }
+                    @if (!ReadOnly)
+                    {
+                        <th scope="col">@Text("Toolbar.AriaLabel")</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @for (var ruleIndex = 0; ruleIndex < Table.Rules.Length; ruleIndex++)
+                {
+                    var rule = Table.Rules[ruleIndex];
+                    var position = ruleIndex;
+                    <tr @key="rule.Handle">
+                        <th scope="row">@Text("Table.Rule", position + 1)</th>
+                        @for (var columnIndex = 0; columnIndex < Table.Inputs.Length; columnIndex++)
+                        {
+                            var cellIndex = columnIndex;
+                            <td data-dmn-cell-kind="input" data-dmn-rule="@rule.Handle" data-dmn-column="@cellIndex">
+                                @if (cellIndex < rule.InputEntries.Length)
+                                {
+                                    var entry = rule.InputEntries[cellIndex];
+                                    var cellLabel = Text("Table.InputCell", position + 1, cellIndex + 1);
+                                    <DmnEditorField @key="(entry.Handle, DmnExpressionProperty.Text)" Session="Session"
+                                                    Label="@Text("Table.InputCell", position + 1, cellIndex + 1)" Value="@entry.Text"
+                                                    ReadOnly="@ReadOnly" Multiline="true" StaleText="@Text("Editor.StaleDraft")"
+                                                    Changed="@(change => SetExpressionAsync(change, entry.Handle, DmnExpressionProperty.Text))" />
+                                    <DmnEditorField @key="(entry.Handle, DmnExpressionProperty.TypeRef)" Session="Session"
+                                                    Label="@Text("Table.CellType", cellLabel)" Value="@entry.TypeRef"
+                                                    ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                                                    Changed="@(change => SetExpressionAsync(change, entry.Handle, DmnExpressionProperty.TypeRef))" />
+                                    <DmnEditorField @key="(entry.Handle, DmnExpressionProperty.ExpressionLanguage)" Session="Session"
+                                                    Label="@Text("Table.CellLanguage", cellLabel)" Value="@entry.ExpressionLanguage"
+                                                    ReadOnly="@ReadOnly" StaleText="@Text("Editor.StaleDraft")"
+                                                    Changed="@(change => SetExpressionAsync(change, entry.Handle, DmnExpressionProperty.ExpressionLanguage))" />
+                                }
+                                else
+                                {
+                                    <span class="dmn-editor__warning">@Text("Table.MissingCell")</span>
+                                }
+                            </td>
+                        }
+                        @for (var columnIndex = 0; columnIndex < Table.Outputs.Length; columnIndex++)
+                        {
+                            var cellIndex = columnIndex;
+                            <td data-dmn-cell-kind="output" data-dmn-rule="@rule.Handle" data-dmn-column="@cellIndex">
+                                @if (cellIndex < rule.OutputEntries.Length)
+                                {
+                                    var entry = rule.OutputEntries[cellIndex];
+                                    var cellLabel = Text("Table.OutputCell", position + 1, cellIndex + 1);
+                                    <DmnEditorField @key="(entry.Handle, DmnExpressionProperty.Text)" Session="Session"
+                                                    Label="@Text("Table.OutputCell", position + 1, cellIndex + 1)" Value="@entry.Text"
+                                                    ReadOnly="@(ReadOnly || entry.ImportedValues is not null)" Multiline="true"
+                                                    StaleText="@Text("Editor.StaleDraft")"
+                                                    Changed="@(change => SetExpressionAsync(change, entry.Handle, DmnExpressionProperty.Text))" />
+                                    <DmnEditorField @key="(entry.Handle, DmnExpressionProperty.TypeRef)" Session="Session"
+                                                    Label="@Text("Table.CellType", cellLabel)" Value="@entry.TypeRef"
+                                                    ReadOnly="@(ReadOnly || entry.ImportedValues is not null)" StaleText="@Text("Editor.StaleDraft")"
+                                                    Changed="@(change => SetExpressionAsync(change, entry.Handle, DmnExpressionProperty.TypeRef))" />
+                                    <DmnEditorField @key="(entry.Handle, DmnExpressionProperty.ExpressionLanguage)" Session="Session"
+                                                    Label="@Text("Table.CellLanguage", cellLabel)" Value="@entry.ExpressionLanguage"
+                                                    ReadOnly="@(ReadOnly || entry.ImportedValues is not null)" StaleText="@Text("Editor.StaleDraft")"
+                                                    Changed="@(change => SetExpressionAsync(change, entry.Handle, DmnExpressionProperty.ExpressionLanguage))" />
+                                    @if (entry.ImportedValues is not null)
+                                    {
+                                        <span class="dmn-editor__warning">@Text("Logic.Imported")</span>
+                                        <pre>@entry.ImportedValues.SourceXml</pre>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="dmn-editor__warning">@Text("Table.MissingCell")</span>
+                                }
+                            </td>
+                        }
+                        @for (var columnIndex = 0; columnIndex < Table.Annotations.Length; columnIndex++)
+                        {
+                            var cellIndex = columnIndex;
+                            <td data-dmn-cell-kind="annotation" data-dmn-rule="@rule.Handle" data-dmn-column="@cellIndex">
+                                @if (cellIndex < rule.AnnotationEntries.Length)
+                                {
+                                    var entry = rule.AnnotationEntries[cellIndex];
+                                    <DmnEditorField @key="entry.Handle" Session="Session"
+                                                    Label="@Text("Table.AnnotationCell", position + 1, cellIndex + 1)" Value="@entry.Text"
+                                                    ReadOnly="@ReadOnly" Multiline="true" StaleText="@Text("Editor.StaleDraft")"
+                                                    Changed="@(change => SetAnnotationAsync(change, entry.Handle))" />
+                                }
+                                else
+                                {
+                                    <span class="dmn-editor__warning">@Text("Table.MissingCell")</span>
+                                }
+                            </td>
+                        }
+                        @if (!ReadOnly)
+                        {
+                            <td class="dmn-editor__actions">
+                                <button type="button" disabled="@(position == 0)" @onclick="() => MoveRuleAsync(rule.Handle, position - 1)">@Text("Table.MoveRuleUp", position + 1)</button>
+                                <button type="button" disabled="@(position == Table.Rules.Length - 1)" @onclick="() => MoveRuleAsync(rule.Handle, position + 1)">@Text("Table.MoveRuleDown", position + 1)</button>
+                                <details data-dmn-rule-actions="@rule.Handle">
+                                    <summary>@Text("Table.RuleActions", position + 1)</summary>
+                                    <div role="group" aria-label="@Text("Table.RuleActions", position + 1)">
+                                        <button type="button" data-dmn-action="insert-rule-before" @onclick="() => InsertRuleAsync(position)">@Text("Table.InsertRuleBefore", position + 1)</button>
+                                        <button type="button" data-dmn-action="insert-rule-after" @onclick="() => InsertRuleAsync(position + 1)">@Text("Table.InsertRuleAfter", position + 1)</button>
+                                        <button type="button" data-dmn-action="duplicate-rule" @onclick="() => DuplicateRuleAsync(rule.Handle, position + 1)">@Text("Table.DuplicateRule", position + 1)</button>
+                                        <button type="button" data-dmn-action="remove-rule" @onclick="() => RemoveRuleAsync(rule.Handle)">@Text("Table.RemoveRule", position + 1)</button>
+                                    </div>
+                                </details>
+                            </td>
+                        }
+                    </tr>
+                    @if (HasExtraCells(rule))
+                    {
+                        <tr><td colspan="@(Table.Inputs.Length + Table.Outputs.Length + Table.Annotations.Length + (ReadOnly ? 1 : 2))">
+                            <p class="dmn-editor__warning">@Text("Table.ExtraCells")</p>
+                            <ul>
+                                @foreach (var entry in rule.InputEntries.Skip(Table.Inputs.Length)) { <li>@entry.Text</li> }
+                                @foreach (var entry in rule.OutputEntries.Skip(Table.Outputs.Length)) { <li>@entry.Text</li> }
+                                @foreach (var entry in rule.AnnotationEntries.Skip(Table.Annotations.Length)) { <li>@entry.Text</li> }
+                            </ul>
+                        </td></tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (!ReadOnly)
+    {
+        <button type="button" data-dmn-action="add-rule" @onclick="AddRuleAsync">@Text("Table.AddRule")</button>
+    }
+</section>
+}

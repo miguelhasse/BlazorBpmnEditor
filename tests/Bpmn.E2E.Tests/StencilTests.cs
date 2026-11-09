@@ -223,7 +223,7 @@ public class StencilTests(DemoAppFixture app) : PageTest, IClassFixture<DemoAppF
     [Fact]
     public async Task ReadOnlyOffersNoStencil()
     {
-        await Page.GotoAsync($"{app.BaseUrl}/gallery");
+        await Page.GotoAsync($"{app.Origin(KitRoute.For(this) == KitRoute.Plain)}/gallery");
         await Expect(Page.Locator(".bpmn-canvas .joint-cell").First).ToBeVisibleAsync(new() { Timeout = 30_000 });
 
         // Section 7: in read-only every mutation surface is gone, not merely inert.
@@ -803,8 +803,7 @@ public class StencilTests(DemoAppFixture app) : PageTest, IClassFixture<DemoAppF
     private async Task SelectSampleAsync(string fileName)
     {
         await Page.OpenDemoFilesAsync();
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }).ClickAsync();
-        await Page.Locator("fluent-option", new() { HasTextString = fileName }).ClickAsync();
+        await Page.PickAsync(Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }), fileName);
         await Page.WaitForTimeoutAsync(1500);
     }
 

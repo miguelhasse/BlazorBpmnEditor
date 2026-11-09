@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             xmlns:tns="urn:blazor-bpmn-editor:eligibility"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20230324/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             id="eligibility_definitions"
+             name="Eligibility"
+             namespace="urn:blazor-bpmn-editor:eligibility">
+  <inputData id="requested_amount" name="Requested amount">
+    <variable id="requested_amount_variable" name="requestedAmount" typeRef="number"/>
+  </inputData>
+  <decision id="eligibility_decision" name="Eligibility">
+    <variable id="eligibility_variable" name="eligibility" typeRef="string"/>
+    <informationRequirement id="eligibility_requirement">
+      <requiredInput href="#requested_amount"/>
+    </informationRequirement>
+    <decisionTable id="eligibility_table" hitPolicy="FIRST" preferredOrientation="Rule-as-Row">
+      <input id="amount_column" label="Requested amount">
+        <inputExpression id="amount_expression" typeRef="number"><text>requestedAmount</text></inputExpression>
+      </input>
+      <output id="result_column" name="result" typeRef="string"/>
+      <rule id="approve_rule">
+        <inputEntry id="approve_condition"><text>&lt;= 1000</text></inputEntry>
+        <outputEntry id="approve_result"><text>"approved"</text></outputEntry>
+      </rule>
+      <rule id="review_rule">
+        <inputEntry id="review_condition"><text>-</text></inputEntry>
+        <outputEntry id="review_result"><text>"review"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="eligibility_diagram" name="Eligibility requirements">
+      <dmndi:DMNShape id="amount_shape" dmnElementRef="tns:requested_amount">
+        <dc:Bounds x="80" y="220" width="160" height="55"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="eligibility_shape" dmnElementRef="tns:eligibility_decision">
+        <dc:Bounds x="80" y="70" width="160" height="65"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="requirement_edge" dmnElementRef="tns:eligibility_requirement"
+                     sourceElement="tns:amount_shape" targetElement="tns:eligibility_shape">
+        <di:waypoint x="160" y="220"/>
+        <di:waypoint x="160" y="135"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { edgeLabelPosition } from '../../src/labels/edge-label-position.js';
+import { clampToRoute, edgeLabelPosition } from '../../src/labels/edge-label-position.js';
 
 const route = [
   { x: 0, y: 0 },
@@ -28,5 +28,19 @@ describe('edgeLabelPosition', () => {
 
   it('returns null for a route with fewer than two points', () => {
     expect(edgeLabelPosition([{ x: 0, y: 0 }], { x: 0, y: 0, width: 1, height: 1 })).toBeNull();
+  });
+});
+
+describe('clampToRoute', () => {
+  it('leaves a centre within reach where it is', () => {
+    expect(clampToRoute(route, { x: 50, y: -40 })).toEqual({ x: 50, y: -40 });
+  });
+
+  it('pulls a far centre back towards the route until a reload would believe it', () => {
+    const clamped = clampToRoute(route, { x: 50, y: -500 });
+
+    expect(clamped.x).toBeCloseTo(50);
+    expect(clamped.y).toBeLessThan(0);
+    expect(edgeLabelPosition(route, { x: clamped.x - 10, y: clamped.y - 5, width: 20, height: 10 })).not.toBeNull();
   });
 });

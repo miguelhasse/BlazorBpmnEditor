@@ -1,0 +1,60 @@
+@namespace Hasseware.FluentUI.AspNetCore.Components.Dmn
+@inherits DmnLogicViewBase
+
+@if (Decision is { } decision)
+{
+    <div class="@CssClass("dmn-logic")" data-dmn-logic-view="@decision.Handle" @attributes="AdditionalAttributes">
+        <nav class="dmn-logic__breadcrumb" aria-label="@BreadcrumbLabel">
+            <ol>
+                <li>
+                    <FluentButton role="button" Type="ButtonType.Button" Appearance="ButtonAppearance.Transparent" Class="dmn-logic__crumb"
+                                  data-dmn-action="close-logic" IconStart="@(new Icons.Regular.Size20.ArrowLeft())"
+                                  Title="@BackLabel" aria-label="@BackLabel" OnClick="Back">@DrdLabel</FluentButton>
+                </li>
+                <li aria-current="page"><span class="dmn-logic__crumb dmn-logic__crumb--current">@DecisionName</span></li>
+            </ol>
+            <span class="dmn-logic__kind">@LogicLabel</span>
+        </nav>
+
+        <div class="dmn-logic__body">
+            @if (Table is { } table)
+            {
+                <FluentDmnTable Session="@Session" Table="@table" ReadOnly="@IsReadOnly" Result="ReportAsync" />
+            }
+            else if (Literal is not null)
+            {
+                @if (IsLiteralImported)
+                {
+                    <p class="dmn-editor__warning" role="status">@Text("Logic.Imported")</p>
+                }
+                @foreach (var field in LiteralFields)
+                {
+                    if (field.Command is { } command)
+                    {
+                        <FluentDmnField @key="field.Key" Session="@Session" Identifier="@field.Key" Label="@field.Label" Value="@field.Value"
+                                        ReadOnly="@(!CanEditLiteral)" Multiline="@field.Multiline" CanClear="@field.CanClear"
+                                        Command="@command" Result="ReportAsync" />
+                    }
+                    else
+                    {
+                        <div class="fluent-dmn-field" data-dmn-field="@field.Key" @key="field.Key">
+                            <label>
+                                <span>@field.Label</span>
+                                <FluentTextArea Value="@field.Value" ReadOnly="true" AriaLabel="@field.Label" />
+                            </label>
+                        </div>
+                    }
+                }
+            }
+            else if (OpaqueSource is { } source)
+            {
+                <p class="dmn-editor__warning" role="status">@Text("Logic.Opaque")</p>
+                <pre class="dmn-logic__source">@source</pre>
+            }
+            else
+            {
+                <p>@Text("Logic.None")</p>
+            }
+        </div>
+    </div>
+}

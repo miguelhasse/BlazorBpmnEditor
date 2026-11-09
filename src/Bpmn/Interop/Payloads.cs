@@ -166,8 +166,8 @@ public sealed record ConnectorRoutePayload(string ElementId, IReadOnlyList<Model
 /// <param name="SourceRef">The originating element, for <c>connect</c>.</param>
 /// <param name="TargetRef">The receiving element, for <c>connect</c>.</param>
 /// <param name="Waypoints">The route the canvas drew, for <c>connect</c>.</param>
-/// <param name="ElementId">The shape that was resized, for <c>resize</c>.</param>
-/// <param name="Bounds">Its new bounds, for <c>resize</c> and <c>reparent</c>.</param>
+/// <param name="ElementId">The shape that was resized, for <c>resize</c>, or the connector whose label moved, for <c>moveLabel</c>.</param>
+/// <param name="Bounds">Its new bounds, for <c>resize</c> and <c>reparent</c>, or the label's new bounds, for <c>moveLabel</c>.</param>
 /// <param name="ContainerId">The container it was dropped into, for <c>reparent</c>.</param>
 /// <param name="LaneId">The Lane it landed in, for <c>reparent</c>.</param>
 /// <param name="Routes">The re-squared connectors attached to what moved, for <c>move</c>.</param>

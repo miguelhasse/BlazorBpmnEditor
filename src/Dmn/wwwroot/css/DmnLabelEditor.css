@@ -1,0 +1,36 @@
+/*
+ * The inline label editor, mirroring BpmnLabelEditor.css: placed over the label's own box so the
+ * only visible change on entering it is a caret and a focus ring. The box is in client pixels;
+ * the canvas keeps it over the label while the viewport moves.
+ */
+.dmn-label-editor {
+  position: fixed;
+  z-index: 25;
+  box-sizing: border-box;
+}
+
+.dmn-label-editor__input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  outline: 2px solid var(--dmn-selection-color);
+  outline-offset: 2px;
+  background: var(--dmn-fill);
+  color: var(--dmn-label-color);
+  font-family: var(--dmn-font-family);
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+@media (forced-colors: active) {
+  .dmn-label-editor__input {
+    outline-color: Highlight;
+  }
+}

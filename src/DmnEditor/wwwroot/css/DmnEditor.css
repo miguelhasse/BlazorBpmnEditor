@@ -1,0 +1,654 @@
+/*
+ * Editor shell layout, mirroring the BPMN editor: toolbar, stencil, canvas, panel and footer areas.
+ * Slots the host does not fill collapse to zero. Colours come from the --dmn-* theme tokens, which
+ * share names and values with the BPMN theme; the fallbacks keep the kit usable without the theme.
+ */
+.dmn-editor {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    'toolbar toolbar toolbar'
+    'stencil canvas  panel'
+    'footer footer footer';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  block-size: 100%;
+  inline-size: 100%;
+  min-block-size: 0;
+  background: var(--dmn-surface-background, #ffffff);
+  color: var(--dmn-label-color, #1a1a1a);
+  font-family: var(--dmn-font-family, 'Segoe UI', system-ui, -apple-system, sans-serif);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dmn-editor :is(input, textarea, select, pre, [contenteditable=""], [contenteditable="true"]) {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.dmn-editor__toolbar {
+  grid-area: toolbar;
+  border-block-end: 1px solid var(--dmn-chrome-border, #e1e4e8);
+}
+
+.dmn-editor__stencil {
+  grid-area: stencil;
+  border-inline-end: 1px solid var(--dmn-chrome-border, #e1e4e8);
+  overflow: auto;
+}
+
+/* A fixed width, like the BPMN panel: content must never move the canvas. */
+.dmn-editor__panel {
+  grid-area: panel;
+  inline-size: 22rem;
+  padding: 0.5rem;
+  border-inline-start: 1px solid var(--dmn-chrome-border, #e1e4e8);
+  overflow: auto;
+}
+
+.dmn-editor__footer {
+  grid-area: footer;
+  border-block-start: 1px solid var(--dmn-chrome-border, #e1e4e8);
+}
+
+.dmn-editor__canvas {
+  grid-area: canvas;
+  /* The DRD fills the canvas slot, as the BPMN canvas does, instead of its standalone default height. */
+  --dmn-canvas-height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.dmn-editor__canvas > .dmn-diagram-surface {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.dmn-editor__drill {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.dmn-editor__drill:focus {
+  outline: none;
+}
+
+.dmn-editor__canvas-empty {
+  margin: auto;
+  opacity: 0.8;
+}
+
+.dmn-actions {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--dmn-surface-border);
+  border-radius: 6px;
+  background: var(--dmn-surface-background);
+  color: var(--dmn-surface-foreground);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 14%);
+}
+
+.dmn-actions__button {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--dmn-font-family);
+  font-size: 0.8125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dmn-actions__button:hover {
+  background: var(--dmn-surface-hover);
+}
+
+.dmn-actions__button:focus-visible {
+  outline: 2px solid var(--dmn-selection-color);
+  outline-offset: -2px;
+}
+
+.dmn-actions__button svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: currentColor;
+}
+
+.dmn-editor__notices {
+  padding: 0.5rem;
+  border: 1px solid var(--dmn-surface-border, #d0d4d9);
+  border-radius: 4px;
+  background: var(--dmn-surface-background, #ffffff);
+}
+
+.dmn-editor__notices > :is(p, ul) {
+  margin: 0;
+}
+
+.dmn-editor__confirmation {
+  position: absolute;
+  inset-block-start: 3rem;
+  inset-inline-end: 1rem;
+  z-index: 2;
+  max-inline-size: 24rem;
+  padding: 0.75rem;
+  border: 1px solid var(--dmn-surface-border, #d0d4d9);
+  border-radius: 6px;
+  background: var(--dmn-surface-background, #ffffff);
+  color: var(--dmn-surface-foreground, #1a1a1a);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+}
+
+.dmn-editor__confirmation h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.dmn-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+@media (max-width: 600px) {
+  .dmn-editor {
+    grid-template-areas:
+      'toolbar'
+      'stencil'
+      'canvas'
+      'panel'
+      'footer';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  }
+
+  .dmn-editor__stencil,
+  .dmn-editor__panel {
+    max-block-size: min(20vh, 10rem);
+    overflow: auto;
+  }
+
+  .dmn-editor__panel {
+    box-sizing: border-box;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+}
+
+/* --- toolbar ---------------------------------------------------------------- */
+
+.dmn-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  inline-size: 100%;
+  padding: 0.25rem;
+}
+
+.dmn-toolbar > * {
+  flex: 0 0 auto;
+}
+
+button.dmn-toolbar__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--dmn-surface-border, #d0d4d9);
+  border-radius: 4px;
+  background: var(--dmn-surface-background, #ffffff);
+  color: var(--dmn-surface-foreground, #1a1a1a);
+  font: inherit;
+  cursor: pointer;
+}
+
+button.dmn-toolbar__button:hover:not(:disabled) {
+  background: var(--dmn-surface-hover, #f2f4f7);
+}
+
+button.dmn-toolbar__button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dmn-toolbar__zoom {
+  min-inline-size: 4ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.dmn-toolbar__readonly {
+  margin-inline-start: auto;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+/* --- stencil ---------------------------------------------------------------- */
+
+.dmn-stencil {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  min-inline-size: 11rem;
+  background: var(--dmn-surface-background, #ffffff);
+  color: var(--dmn-surface-foreground, #1a1a1a);
+}
+
+.dmn-stencil--icons {
+  min-inline-size: 0;
+}
+
+.dmn-stencil__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.dmn-stencil__title {
+  margin: 0 0 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.dmn-stencil__tool {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  cursor: grab;
+  user-select: none;
+}
+
+.dmn-stencil__tool:hover {
+  background: var(--dmn-surface-hover, #f2f4f7);
+}
+
+.dmn-stencil__tool:focus-visible {
+  outline: 2px solid var(--dmn-selection-color, #8250df);
+  outline-offset: 1px;
+}
+
+.dmn-stencil__tool--armed {
+  border-color: var(--dmn-selection-color, #8250df);
+  background: var(--dmn-surface-hover, #f2f4f7);
+}
+
+.dmn-stencil__tool--disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.dmn-stencil__tool--disabled:hover {
+  background: transparent;
+}
+
+.dmn-stencil__icon {
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+}
+
+.dmn-stencil__glyph {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.dmn-stencil__label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dmn-stencil__empty {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+/* --- property panel --------------------------------------------------------- */
+
+.dmn-properties {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.dmn-properties__heading {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.dmn-properties__logic {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem;
+  border: 1px solid var(--dmn-chrome-border, #e1e4e8);
+  border-radius: 4px;
+}
+
+.dmn-properties__logic > legend {
+  padding-inline: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* --- drill-down logic view --------------------------------------------------- */
+
+.dmn-logic {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
+
+.dmn-logic__breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-block-end: 1px solid var(--dmn-chrome-border, #e1e4e8);
+}
+
+.dmn-logic__breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dmn-logic__breadcrumb li + li::before {
+  content: '\203A';
+  margin-inline-end: 0.25rem;
+  opacity: 0.6;
+}
+
+.dmn-logic__crumb {
+  padding: 0.125rem 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+button.dmn-logic__crumb {
+  color: var(--dmn-selection-color, #8250df);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.dmn-logic__crumb--current {
+  font-weight: 600;
+}
+
+.dmn-logic__kind {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.dmn-logic__body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding: 0.5rem;
+  overflow: auto;
+}
+
+/* Logic headings are nested below the editor's own landmarks; keep them at chrome scale. */
+.dmn-logic__body h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.dmn-logic__body h4 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.875rem;
+}
+
+/* --- validation footer ------------------------------------------------------- */
+
+.dmn-validation {
+  max-block-size: 12rem;
+  padding: 0.25rem 0.5rem;
+  overflow: auto;
+  font-size: 0.85rem;
+}
+
+.dmn-validation__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.dmn-validation__count--error,
+.dmn-validation__item--error .dmn-validation__code {
+  color: var(--dmn-error-color, #b3261e);
+}
+
+.dmn-validation__count--warning,
+.dmn-validation__item--warning .dmn-validation__code {
+  color: var(--dmn-warning-color, #8a6100);
+}
+
+.dmn-validation__state--stale {
+  font-style: italic;
+}
+
+.dmn-validation__list {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+button.dmn-validation__go {
+  display: flex;
+  gap: 0.5rem;
+  inline-size: 100%;
+  padding: 0.125rem 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+button.dmn-validation__go:hover:not(:disabled) {
+  background: var(--dmn-surface-hover, #f2f4f7);
+}
+
+button.dmn-validation__go:disabled {
+  cursor: default;
+}
+
+.dmn-validation__code {
+  flex: none;
+  font-family: ui-monospace, monospace;
+}
+
+/* --- fields and decision tables --------------------------------------------- */
+
+.dmn-editor__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+  min-inline-size: 0;
+}
+
+.dmn-editor__field input,
+.dmn-editor__field select,
+.dmn-editor__field textarea {
+  box-sizing: border-box;
+  font: inherit;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+.dmn-editor__field textarea {
+  resize: vertical;
+}
+
+.dmn-editor fieldset {
+  border: 1px solid var(--dmn-surface-border, #d0d4d9);
+  margin: 0.75rem 0;
+  min-inline-size: 0;
+}
+
+.dmn-editor__table-scroll {
+  overflow: auto;
+}
+
+.dmn-editor__table table {
+  border-collapse: collapse;
+  min-inline-size: 100%;
+}
+
+.dmn-editor__table th,
+.dmn-editor__table td {
+  border: 1px solid var(--dmn-surface-border, #d0d4d9);
+  padding: 0.35rem;
+  vertical-align: top;
+}
+
+.dmn-editor__table td {
+  min-inline-size: 10rem;
+}
+
+.dmn-editor__warning {
+  color: var(--dmn-warning-color, #8a6100);
+}
+
+.dmn-editor__error {
+  color: var(--dmn-error-color, #b3261e);
+}
+
+.dmn-editor pre {
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.dmn-editor :focus-visible {
+  outline: 2px solid var(--dmn-selection-color, #8250df);
+  outline-offset: 1px;
+}
+
+/* --- diagram navigation ----------------------------------------------------- */
+
+.dmn-diagrams {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  font-family: var(--dmn-font-family, 'Segoe UI', system-ui, -apple-system, sans-serif);
+  font-size: 0.8125rem;
+}
+
+.dmn-diagrams__pick {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.dmn-diagrams__heading,
+.dmn-diagrams__empty {
+  opacity: 0.75;
+}
+
+.dmn-diagrams__manage {
+  position: relative;
+}
+
+.dmn-diagrams__manage > summary {
+  cursor: pointer;
+  padding: 0.2rem 0.35rem;
+}
+
+.dmn-diagrams__fields,
+.dmn-diagrams__confirm {
+  position: absolute;
+  inset-block-start: calc(100% + 0.25rem);
+  inset-inline-start: 0;
+  z-index: 10;
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 16rem;
+  padding: 0.75rem;
+  border: 1px solid var(--dmn-surface-border, #d0d4d9);
+  border-radius: 4px;
+  background: var(--dmn-surface-background, #ffffff);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+}
+
+.dmn-diagrams__confirm p {
+  margin: 0;
+}
+
+.dmn-diagrams__action--danger {
+  color: var(--dmn-error-color, #b3261e);
+}
+select.dmn-diagrams__select,
+button.dmn-diagrams__action {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--dmn-surface-border, #d0d4d9);
+  border-radius: 4px;
+  background: var(--dmn-surface-background, #ffffff);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+select.dmn-diagrams__select {
+  max-inline-size: 14rem;
+}
+
+button.dmn-diagrams__action {
+  cursor: pointer;
+}
+
+button.dmn-diagrams__action:hover:not(:disabled) {
+  background: var(--dmn-surface-hover, #f2f4f7);
+}
+
+select.dmn-diagrams__select:focus-visible,
+button.dmn-diagrams__action:focus-visible,
+.dmn-diagrams__manage > summary:focus-visible {
+  outline: 2px solid var(--dmn-selection-color, #8250df);
+  outline-offset: 1px;
+}
+
+button.dmn-diagrams__action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

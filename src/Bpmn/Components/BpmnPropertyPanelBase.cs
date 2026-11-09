@@ -5,7 +5,6 @@ using Hasseware.AspNetCore.Components.Bpmn.Validation;
 
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 
 namespace Hasseware.AspNetCore.Components.Bpmn;
 
@@ -98,7 +97,7 @@ public abstract class BpmnPropertyPanelBase : BpmnEditorComponentBase
     protected IReadOnlyList<BpmnReferenceSite> Usages => Session.SelectionUsages;
 
     /// <summary>The panel's options.</summary>
-    protected BpmnPropertyPanelOptions PanelOptions { get => Services.GetService<IOptions<BpmnOptions>>()?.Value.Properties ?? field; } = new();
+    protected BpmnPropertyPanelOptions PanelOptions => Session.EffectiveOptions.Properties;
 
     /// <summary>Whether the panel is inspecting rather than editing.</summary>
     /// <remarks>

@@ -1,0 +1,278 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+@using Hasseware.AspNetCore.Components.Dmn
+@using Hasseware.AspNetCore.Components.Dmn.DiagramEvents
+@using Microsoft.AspNetCore.Components.Web
+
+<div class="@WrapperClass" data-dmn-readonly="@(ReadOnly ? "true" : "false")">
+  @if (HasPositionedElements)
+  {
+    <svg class="dmn-diagram__canvas" xmlns="http://www.w3.org/2000/svg"
+         viewBox="@_viewBox" role="group" aria-label="@EffectiveAriaLabel"
+         @onclick="HandleCanvasClickAsync">
+      <defs>
+        <marker id="@InformationMarker" viewBox="0 0 10 10" refX="10" refY="5"
+                markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor" />
+        </marker>
+        <marker id="@KnowledgeMarker" viewBox="0 0 10 10" refX="10" refY="5"
+                markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </marker>
+        <marker id="@AuthorityMarker" viewBox="0 0 10 10" refX="5" refY="5"
+                markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">
+          <circle cx="5" cy="5" r="4" fill="currentColor" />
+        </marker>
+        <marker id="@AssociationMarker" viewBox="0 0 10 10" refX="10" refY="5"
+                markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </marker>
+      </defs>
+      @foreach (var edge in _positionedEdges)
+      {
+        var key = KeyOf(edge);
+        var points = DmnDiagramGeometry.Points(edge.Waypoints);
+        <g @key="key" @ref="_elementReferences[key]"
+           class="@($"dmn-diagram__edge dmn-diagram__edge--{EdgeToken(edge.Kind)}{(edge.IsSelected ? " is-selected" : string.Empty)}")"
+           data-dmn-type="edge" data-dmn-kind="@EdgeToken(edge.Kind)" data-dmn-key="@edge.Key"
+           data-dmn-diagram-id="@edge.EdgeId" data-dmn-semantic-id="@edge.SemanticId"
+           role="button" tabindex="@TabIndex(key)" aria-pressed="@(edge.IsSelected ? "true" : "false")"
+           aria-label="@AccessibleName(edge)"
+           @onfocus="@(() => HandleFocus(key))"
+           @onclick="@(args => HandleClickAsync(key, args))" @onclick:stopPropagation="true"
+           @ondblclick="@(args => HandleDoubleClickAsync(key, args))" @ondblclick:stopPropagation="true"
+           @ondmndiagramkeydown="@(args => HandleKeyDownAsync(key, args))">
+          <title>@AccessibleName(edge)</title>
+          <polyline class="dmn-diagram__edge-hit" points="@points" fill="none"
+                    stroke="transparent" stroke-width="12" pointer-events="stroke" />
+          <polyline class="dmn-diagram__edge-line" points="@points" fill="none" stroke="currentColor"
+                    marker-start="@MarkerStart(edge)" marker-end="@MarkerEnd(edge)" />
+          @if (DmnDiagramGeometry.HasBounds(edge.LabelBounds) && !string.IsNullOrEmpty(EdgeText(edge)))
+          {
+            var labelBounds = edge.LabelBounds!.Value;
+            <DmnSvgText X="@DmnDiagramGeometry.Number(labelBounds.X + (labelBounds.Width / 2))"
+                        Y="@DmnDiagramGeometry.Number(labelBounds.Y + (labelBounds.Height / 2))"
+                        Value="@EdgeText(edge)" />
+          }
+        </g>
+      }
+      @foreach (var shape in _positionedShapes)
+      {
+        var key = KeyOf(shape);
+        var bounds = shape.Bounds!.Value;
+        var x = DmnDiagramGeometry.Number(bounds.X);
+        var y = DmnDiagramGeometry.Number(bounds.Y);
+        var width = DmnDiagramGeometry.Number(bounds.Width);
+        var height = DmnDiagramGeometry.Number(bounds.Height);
+        <g @key="key" @ref="_elementReferences[key]"
+           class="@($"dmn-diagram__shape dmn-diagram__shape--{ShapeToken(shape.Kind)}{(shape.IsSelected ? " is-selected" : string.Empty)}")"
+           data-dmn-type="shape" data-dmn-kind="@ShapeToken(shape.Kind)" data-dmn-key="@shape.Key"
+           data-dmn-diagram-id="@shape.ShapeId" data-dmn-semantic-id="@shape.SemanticId"
+           data-dmn-x="@x" data-dmn-y="@y" data-dmn-width="@width" data-dmn-height="@height"
+           data-dmn-collapsed="@(shape.Kind == DmnDiagramShapeKind.DecisionService && shape.IsCollapsed.HasValue ? (shape.IsCollapsed.Value ? "true" : "false") : null)"
+           role="button" tabindex="@TabIndex(key)" aria-pressed="@(shape.IsSelected ? "true" : "false")"
+           aria-label="@AccessibleName(shape)"
+           @onfocus="@(() => HandleFocus(key))"
+           @onclick="@(args => HandleClickAsync(key, args))" @onclick:stopPropagation="true"
+           @ondblclick="@(args => HandleDoubleClickAsync(key, args))" @ondblclick:stopPropagation="true"
+           @ondmndiagramkeydown="@(args => HandleKeyDownAsync(key, args))">
+          <title>@AccessibleName(shape)</title>
+          @if (shape.Kind == DmnDiagramShapeKind.InputData && Diagram.UseAlternativeInputDataShape)
+          {
+            <path class="dmn-diagram__outline" data-dmn-input-notation="alternative"
+                  d="@DmnDiagramGeometry.AlternativeInputData(bounds)" fill="white" stroke="currentColor" />
+            <path class="dmn-diagram__input-arrow" d="@DmnDiagramGeometry.AlternativeInputArrow(bounds)"
+                  fill="none" stroke="currentColor" />
+          }
+          else if (shape.Kind == DmnDiagramShapeKind.InputData)
+          {
+            <rect class="dmn-diagram__outline" data-dmn-input-notation="standard"
+                  x="@x" y="@y" width="@width" height="@height"
+                  rx="@DmnDiagramGeometry.Number(bounds.Height / 2)" fill="white" stroke="currentColor" />
+          }
+          else if (shape.Kind == DmnDiagramShapeKind.BusinessKnowledgeModel)
+          {
+            <path class="dmn-diagram__outline" d="@DmnDiagramGeometry.BusinessKnowledgeModel(bounds)"
+                  fill="white" stroke="currentColor" />
+          }
+          else if (shape.Kind == DmnDiagramShapeKind.KnowledgeSource)
+          {
+            <path class="dmn-diagram__outline" d="@DmnDiagramGeometry.KnowledgeSource(bounds)"
+                  fill="white" stroke="currentColor" />
+          }
+          else if (shape.Kind == DmnDiagramShapeKind.TextAnnotation)
+          {
+            <rect x="@x" y="@y" width="@width" height="@height" fill="transparent" stroke="none" pointer-events="all" />
+            <path class="dmn-diagram__outline" d="@DmnDiagramGeometry.TextAnnotation(bounds)"
+                  fill="none" stroke="currentColor" />
+          }
+          else
+          {
+            <rect class="dmn-diagram__outline" x="@x" y="@y" width="@width" height="@height"
+                  rx="@(shape.Kind == DmnDiagramShapeKind.DecisionService ? "10" : "0")"
+                  fill="@(shape.Kind == DmnDiagramShapeKind.DecisionService ? "none" : "white")"
+                  stroke="currentColor" />
+          }
+          @if (shape.Kind == DmnDiagramShapeKind.DecisionService && shape.IsCollapsed == true)
+          {
+            var size = Math.Min(12, Math.Min(bounds.Width, bounds.Height) * 0.25);
+            var left = bounds.X + (bounds.Width / 2) - (size / 2);
+            var top = bounds.Y + bounds.Height - (size * 1.25);
+            <g class="dmn-diagram__collapsed-mark" aria-hidden="true">
+              <rect x="@DmnDiagramGeometry.Number(left)" y="@DmnDiagramGeometry.Number(top)"
+                    width="@DmnDiagramGeometry.Number(size)" height="@DmnDiagramGeometry.Number(size)"
+                    fill="none" stroke="currentColor" />
+              <line x1="@DmnDiagramGeometry.Number(left + (size * 0.2))"
+                    y1="@DmnDiagramGeometry.Number(top + (size * 0.5))"
+                    x2="@DmnDiagramGeometry.Number(left + (size * 0.8))"
+                    y2="@DmnDiagramGeometry.Number(top + (size * 0.5))" stroke="currentColor" />
+              <line x1="@DmnDiagramGeometry.Number(left + (size * 0.5))"
+                    y1="@DmnDiagramGeometry.Number(top + (size * 0.2))"
+                    x2="@DmnDiagramGeometry.Number(left + (size * 0.5))"
+                    y2="@DmnDiagramGeometry.Number(top + (size * 0.8))" stroke="currentColor" />
+            </g>
+          }
+          else if (shape.Kind == DmnDiagramShapeKind.DecisionService
+            && DmnDiagramGeometry.HasWaypoints(shape.DecisionServiceDividerWaypoints))
+          {
+            <polyline class="dmn-diagram__decision-service-divider"
+                      points="@DmnDiagramGeometry.Points(shape.DecisionServiceDividerWaypoints)"
+                      fill="none" stroke="currentColor" />
+          }
+          @if (shape.Kind == DmnDiagramShapeKind.Decision && ListedInputs(shape) is { Count: > 0 } inputs)
+          {
+            var dividerY = bounds.Y + (bounds.Height * 0.42);
+            <line class="dmn-diagram__listed-divider"
+                  x1="@x" y1="@DmnDiagramGeometry.Number(dividerY)"
+                  x2="@DmnDiagramGeometry.Number(bounds.X + bounds.Width)" y2="@DmnDiagramGeometry.Number(dividerY)"
+                  stroke="currentColor" />
+            @for (var index = 0; index < inputs.Count; index++)
+            {
+              var listedInput = inputs[index];
+              var listedY = dividerY + ((bounds.Height * 0.58) * ((index + 0.5) / inputs.Count));
+              <g aria-hidden="true" data-dmn-listed-input-key="@listedInput.Key">
+                <DmnSvgText X="@DmnDiagramGeometry.Number(bounds.X + (bounds.Width / 2))"
+                            Y="@DmnDiagramGeometry.Number(listedY)"
+                            Value="@DisplayName(listedInput.Name, listedInput.Label, listedInput.SemanticId, listedInput.ShapeId)" />
+              </g>
+            }
+          }
+          @if (!string.IsNullOrEmpty(ShapeText(shape))
+            && (shape.LabelBounds is null || DmnDiagramGeometry.HasBounds(shape.LabelBounds)))
+          {
+            <DmnSvgText X="@DmnDiagramGeometry.Number(TextX(shape))" Y="@DmnDiagramGeometry.Number(TextY(shape))"
+                        Value="@ShapeText(shape)"
+                        Anchor="@(shape.Kind == DmnDiagramShapeKind.TextAnnotation && !DmnDiagramGeometry.HasBounds(shape.LabelBounds) ? "start" : "middle")" />
+          }
+        </g>
+      }
+    </svg>
+  }
+  else if (_readingOrder.Count == 0)
+  {
+    <p class="dmn-diagram__message" role="status">@EffectiveLabels.Empty</p>
+  }
+  else if (_listedShapes.Count == 0)
+  {
+    <p class="dmn-diagram__message" role="status">@EffectiveLabels.NoGeometry</p>
+  }
+
+  @if (HasUnpositionedElements)
+  {
+    <section class="dmn-diagram__unpositioned" aria-label="@EffectiveLabels.MissingGeometryHeading">
+      <h3>@EffectiveLabels.MissingGeometryHeading</h3>
+      <ul>
+        @foreach (var shape in _unpositionedShapes)
+        {
+          var key = KeyOf(shape);
+          <li @key="key">
+            <div @ref="_elementReferences[key]" class="dmn-diagram__list-item"
+                 data-dmn-type="shape" data-dmn-kind="@ShapeToken(shape.Kind)" data-dmn-key="@shape.Key"
+                 role="button" tabindex="@TabIndex(key)" aria-pressed="@(shape.IsSelected ? "true" : "false")"
+                 aria-label="@($"{AccessibleName(shape)}. {EffectiveLabels.MissingShapeGeometry}")"
+                 title="@AccessibleName(shape)"
+                 @onfocus="@(() => HandleFocus(key))"
+                 @onclick="@(args => HandleClickAsync(key, args))"
+                 @ondblclick="@(args => HandleDoubleClickAsync(key, args))"
+                 @ondmndiagramkeydown="@(args => HandleKeyDownAsync(key, args))">
+              <span>@AccessibleName(shape)</span> <span class="dmn-diagram__reason">@EffectiveLabels.MissingShapeGeometry</span>
+            </div>
+          </li>
+        }
+        @foreach (var edge in _unpositionedEdges)
+        {
+          var key = KeyOf(edge);
+          <li @key="key">
+            <div @ref="_elementReferences[key]" class="dmn-diagram__list-item"
+                 data-dmn-type="edge" data-dmn-kind="@EdgeToken(edge.Kind)" data-dmn-key="@edge.Key"
+                 role="button" tabindex="@TabIndex(key)" aria-pressed="@(edge.IsSelected ? "true" : "false")"
+                 aria-label="@($"{AccessibleName(edge)}. {EffectiveLabels.MissingEdgeGeometry}")"
+                 title="@AccessibleName(edge)"
+                 @onfocus="@(() => HandleFocus(key))"
+                 @onclick="@(args => HandleClickAsync(key, args))"
+                 @ondblclick="@(args => HandleDoubleClickAsync(key, args))"
+                 @ondmndiagramkeydown="@(args => HandleKeyDownAsync(key, args))">
+              <span>@AccessibleName(edge)</span> <span class="dmn-diagram__reason">@EffectiveLabels.MissingEdgeGeometry</span>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (_listedShapes.Count > 0)
+  {
+    <section class="dmn-diagram__listed" aria-label="@EffectiveLabels.ListedInputsHeading">
+      <h3>@EffectiveLabels.ListedInputsHeading</h3>
+      <ul>
+        @foreach (var shape in _listedShapes)
+        {
+          var key = KeyOf(shape);
+          <li @key="key">
+            <div @ref="_elementReferences[key]" class="dmn-diagram__list-item"
+                 data-dmn-type="shape" data-dmn-kind="@ShapeToken(shape.Kind)" data-dmn-key="@shape.Key"
+                 role="button" tabindex="@TabIndex(key)" aria-pressed="@(shape.IsSelected ? "true" : "false")"
+                 aria-label="@ListedAccessibleName(shape)"
+                 title="@AccessibleName(shape)"
+                 @onfocus="@(() => HandleFocus(key))"
+                 @onclick="@(args => HandleClickAsync(key, args))"
+                 @ondblclick="@(args => HandleDoubleClickAsync(key, args))"
+                 @ondmndiagramkeydown="@(args => HandleKeyDownAsync(key, args))">
+              <span>@AccessibleName(shape)</span>
+              @if (!_mappedListedInputKeys.Contains(shape.Key))
+              {
+                <span class="dmn-diagram__reason">@EffectiveLabels.ListedInputWithoutDecision</span>
+              }
+            </div>
+          </li>
+        }
+        @foreach (var edge in _listedEdges)
+        {
+          var key = KeyOf(edge);
+          <li @key="key">
+            <div @ref="_elementReferences[key]" class="dmn-diagram__list-item"
+                 data-dmn-type="edge" data-dmn-kind="@EdgeToken(edge.Kind)" data-dmn-key="@edge.Key"
+                 role="button" tabindex="@TabIndex(key)" aria-pressed="@(edge.IsSelected ? "true" : "false")"
+                 aria-label="@($"{AccessibleName(edge)}. {EffectiveLabels.ListedRequirement}")"
+                 title="@AccessibleName(edge)"
+                 @onfocus="@(() => HandleFocus(key))"
+                 @onclick="@(args => HandleClickAsync(key, args))"
+                 @ondblclick="@(args => HandleDoubleClickAsync(key, args))"
+                 @ondmndiagramkeydown="@(args => HandleKeyDownAsync(key, args))">
+              <span>@AccessibleName(edge)</span> <span class="dmn-diagram__reason">@EffectiveLabels.ListedRequirement</span>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (_geometryIssues.Count > 0)
+  {
+    <ul class="dmn-diagram__issues" role="status">
+      @foreach (var issue in _geometryIssues)
+      {
+        <li>@issue</li>
+      }
+    </ul>
+  }
+</div>

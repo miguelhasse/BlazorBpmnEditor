@@ -1,0 +1,118 @@
+{
+  "fixtures": [
+    {
+      "file": "empty.dmn",
+      "xml": "valid",
+      "schema": "valid",
+      "purpose": "Empty 1.6 definitions with no ID or diagram."
+    },
+    {
+      "file": "missing-ids-no-di.dmn",
+      "xml": "valid",
+      "schema": "valid",
+      "purpose": "Optional IDs, absent DI, an unfinished decision, and a table with no rules."
+    },
+    {
+      "file": "missing-di-geometry.dmn",
+      "xml": "valid",
+      "schema": "valid",
+      "purpose": "Partial DI without IDs, bounds, or waypoints; geometry must not be invented."
+    },
+    {
+      "file": "literal-and-vendor.dmn",
+      "xml": "valid",
+      "schema": "valid",
+      "purpose": "Literal FEEL, QName types, resolvable and unresolved imports, CDATA, comments, processing instruction, and vendor content."
+    },
+    {
+      "file": "imported-pricing.dmn",
+      "xml": "valid",
+      "schema": "valid",
+      "purpose": "Sibling target for an explicitly host-resolved DMN import and QName type."
+    },
+    {
+      "file": "decision-tables.dmn",
+      "xml": "valid",
+      "schema": "valid",
+      "purpose": "All hit policies, collect aggregations, orientations, multiple clauses, defaults, annotations, and ordered rules."
+    },
+    {
+      "file": "drd-multiple-diagrams.dmn",
+      "xml": "valid",
+      "schema": "valid",
+      "purpose": "All standard DRD nodes and connections, two views, listed and alternative inputs, styles, labels, precise geometry, and service divider."
+    },
+    {
+      "file": "preserved-expressions.dmn",
+      "xml": "valid",
+      "schema": "valid",
+      "purpose": "Editable literal and table beside item definitions and unsupported boxed expressions, including 1.6 iterators, conditional, filter, and ONNX."
+    },
+    {
+      "file": "invalid-semantics-table-dimensions.dmn",
+      "xml": "valid",
+      "schema": "valid",
+      "purpose": "Schema-valid table with input and output cell counts inconsistent with its clauses."
+    },
+    {
+      "file": "invalid-semantics-aggregation.dmn",
+      "xml": "valid",
+      "schema": "valid",
+      "purpose": "Schema-valid FIRST policy with an invalid COLLECT-only aggregation."
+    },
+    {
+      "file": "invalid-semantics-reference.dmn",
+      "xml": "valid",
+      "schema": "valid",
+      "purpose": "Schema-valid but unresolved local semantic and DMNDI references."
+    },
+    {
+      "file": "invalid-schema-duplicate-ids.dmn",
+      "xml": "valid",
+      "schema": "invalid",
+      "purpose": "Duplicate XML Schema IDs."
+    },
+    {
+      "file": "invalid-schema-missing-output.dmn",
+      "xml": "valid",
+      "schema": "invalid",
+      "purpose": "Decision table missing its required output clause."
+    },
+    {
+      "file": "invalid-schema-foreign-element.dmn",
+      "xml": "valid",
+      "schema": "invalid",
+      "purpose": "Unknown vendor child outside extensionElements; retain it when reporting the schema error."
+    },
+    {
+      "file": "invalid-schema-enumeration.dmn",
+      "xml": "valid",
+      "schema": "invalid",
+      "purpose": "Unsupported hit-policy enumeration."
+    },
+    {
+      "file": "invalid-version-1.5.dmn",
+      "xml": "valid",
+      "schema": "invalid",
+      "purpose": "Older model namespace must be rejected, not silently upgraded or treated as DMN 1.6."
+    },
+    {
+      "file": "invalid-xml-dtd.dmn",
+      "xml": "prohibited-dtd",
+      "schema": "not-run",
+      "purpose": "Well-formed XML with an internal DTD and entity; secure import must reject it."
+    },
+    {
+      "file": "invalid-xml-empty.dmn",
+      "xml": "invalid",
+      "schema": "not-run",
+      "purpose": "A zero-byte input is not an empty DMN definitions document."
+    },
+    {
+      "file": "invalid-xml-malformed.dmn",
+      "xml": "invalid",
+      "schema": "not-run",
+      "purpose": "Mismatched element tags must fail parsing."
+    }
+  ]
+}

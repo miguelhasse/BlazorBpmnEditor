@@ -10,7 +10,8 @@ namespace Hasseware.AspNetCore.Components.Bpmn.Configuration;
 /// <para>
 /// Resolution order: instance slot, then the host's <see cref="BpmnEditorComponentOptions.Use{TComponent}"/> /
 /// <c>AddEditor</c> choices, then these
-/// kit defaults, then the app-wide <c>UseDefault</c> registrations.
+/// kit defaults, then provider-scoped <see cref="IBpmnKitPropertyEditorRegistration"/>
+/// defaults, then the app-wide <c>UseDefault</c> registrations.
 /// </para>
 /// </remarks>
 public sealed class BpmnKitDefaults

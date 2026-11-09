@@ -328,6 +328,25 @@ public sealed record UpdateWaypointsCommand(string Id, IReadOnlyList<DiPoint> Wa
 }
 
 /// <summary>
+/// Moves a connector's label.
+/// </summary>
+/// <remarks>
+/// Geometry only: the label's <c>BPMNLabel</c> bounds are replaced and nothing about the connector,
+/// its route or its name changes. A connector drawn without a <c>BPMNLabel</c> gets one; an
+/// existing label keeps its id, style and extension content.
+/// </remarks>
+/// <param name="Id">The connector whose label moved.</param>
+/// <param name="Bounds">The label's new bounds, in diagram coordinates. Finite with positive area (DI-002, DI-003).</param>
+public sealed record MoveLabelCommand(string Id, Bounds Bounds) : BpmnEditCommand
+{
+    /// <summary>The diagram whose label to move, or all diagrams when omitted.</summary>
+    public string? DiagramId { get; init; }
+
+    /// <inheritdoc />
+    public override string Label => "Move label";
+}
+
+/// <summary>
 /// Resizes one shape, and whatever its geometry is shared with.
 /// </summary>
 /// <remarks>

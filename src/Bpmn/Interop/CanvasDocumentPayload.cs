@@ -70,11 +70,11 @@ internal static class CanvasDocumentPayload
     /// <returns>The JSON the canvas is sent.</returns>
     internal static string Serialize(BpmnDocument document) => JsonSerializer.Serialize(document, TypeInfo);
 
-    private static JsonTypeInfo<BpmnDocument> TypeInfo => (JsonTypeInfo<BpmnDocument>)Options.GetTypeInfo(typeof(BpmnDocument));
+    private static JsonTypeInfo<BpmnDocument> TypeInfo => Options.GetTypeInfo<BpmnDocument>();
 
     internal static JsonElement Project<T>(T value)
     {
-        var typeInfo = (JsonTypeInfo<T>)Options.GetTypeInfo(typeof(T));
+        var typeInfo = Options.GetTypeInfo<T>();
         return JsonSerializer.SerializeToElement(value, typeInfo);
     }
 

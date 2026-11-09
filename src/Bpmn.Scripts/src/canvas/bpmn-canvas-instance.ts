@@ -10,6 +10,7 @@ import { InteractionController } from '../editing/interaction-controller.js';
 import { ExpandControls } from '../editing/expand-controls.js';
 import { LabelEditController } from '../editing/label-edit.js';
 import { LinkEditController } from '../editing/link-tools.js';
+import { LabelDragController } from '../editing/label-drag.js';
 import { SegmentDragController } from '../editing/segment-drag.js';
 import { suppressNativeMenu } from '../editing/native-menu.js';
 import { positionToolbarColors } from '../editing/toolbar-colors.js';
@@ -77,6 +78,7 @@ export class BpmnCanvasInstance {
   readonly #releaseToolbarColors: () => void;
   readonly #linkEdit: LinkEditController | null;
   readonly #segmentDrag: SegmentDragController | null;
+  readonly #labelDrag: LabelDragController | null;
   readonly #snapping: SnapController;
   readonly #accessibility: CanvasAccessibility;
   readonly #contextMenu: ContextMenuController;
@@ -196,6 +198,13 @@ export class BpmnCanvasInstance {
       },
     }, this.#live).attach(this.#paperHost.paper);
 
+    // A connector's label drags freely as a preview; where it is dropped is a DI-only edit.
+    this.#labelDrag = config.isReadOnly ? null : new LabelDragController({
+      moved: (elementId, bounds) => {
+        void bridge.editRequested({ kind: 'moveLabel', diagramId: this.#activeDiagramId, elementId, bounds });
+      },
+    }).attach(this.#paperHost.paper);
+
     /*
      * A file dropped on the canvas is offered, never opened. What it contains and whether it is
      * worth replacing the open document with are the editor's questions, and a drop that silently
@@ -214,7 +223,11 @@ export class BpmnCanvasInstance {
      */
     this.#releaseNativeMenu = suppressNativeMenu(hostElement.closest<HTMLElement>('.bpmn-editor') ?? hostElement);
     this.#releaseToolbarColors = positionToolbarColors(hostElement.closest<HTMLElement>('.bpmn-editor') ?? hostElement);
-    this.#stencilDrag = new StencilDragImage(hostElement.closest('.bpmn-editor') ?? hostElement);
+    this.#stencilDrag = new StencilDragImage(
+      hostElement.closest('.bpmn-editor') ?? hostElement,
+      hostElement,
+      () => !config.isReadOnly && config.editing.highlightDropTarget !== false,
+    );
 
     this.#interaction = new InteractionController(this.#paperHost.paper, config.editing, {
       selectionChanged: (elementIds) => {
@@ -238,6 +251,9 @@ export class BpmnCanvasInstance {
       reparentRequested: (elementId, containerId, laneId, bounds) => {
         void bridge.editRequested({ kind: 'reparent', elementId, containerId, laneId, bounds });
       },
+      // The label editor is drawn by the host over the canvas; a handle popping up under it would
+      // compete with the text for the pointer.
+      hoverSuspended: () => hostElement.querySelector('.bpmn-label-editor') !== null,
     }, !config.isReadOnly, this.#resize, this.#linkEdit, this.#live);
 
     /*
@@ -541,6 +557,9 @@ export class BpmnCanvasInstance {
     this.#activeDiagramId = result.diagramId;
     this.#accessibility.describe(result.diagramId, result.shapeCount, result.edgeCount);
 
+    // A replaced document is new content under a pointer that has not moved onto any of it yet.
+    if (!incremental) this.#interaction.clearHover();
+
     // Re-rendering replaces the cell views the selection outlines were attached to, so the
     // surviving part of the selection has to be drawn again against the new ones.
     this.#interaction.refresh();
@@ -645,6 +664,7 @@ export class BpmnCanvasInstance {
       () => { this.#expandControls.dispose(); },
       () => { this.#linkEdit?.destroy(); },
       () => { this.#segmentDrag?.destroy(); },
+      () => { this.#labelDrag?.dispose(); },
       () => { this.#resize?.destroy(); },
       () => { this.#laneSplitters?.destroy(); },
       () => { this.#releaseNativeMenu(); },

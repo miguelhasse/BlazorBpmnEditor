@@ -1,0 +1,262 @@
+/*
+ * DRD notation presentation, mirroring BpmnShapes.css. Geometry is decided in TypeScript from the
+ * DMN 1.6 notation; this file supplies colour, typography and the presentational attributes that
+ * belong in CSS.
+ */
+.dmn-shape__label,
+.dmn-shape__listed {
+  font-family: var(--dmn-font-family);
+  fill: var(--dmn-label-color);
+  /* Labels are decoration over the diagram: clicking one must hit the shape beneath it. */
+  pointer-events: none;
+  user-select: none;
+}
+
+.dmn-shape__body,
+.dmn-shape__decor,
+.dmn-edge__line,
+.dmn-drill-down__icon {
+  vector-effect: non-scaling-stroke;
+}
+
+.dmn-shape__decor,
+.dmn-shape__arrow,
+.dmn-shape__logic {
+  pointer-events: none;
+}
+
+/* The drill-down affordance on decisions with decision logic. */
+.dmn-drill-down {
+  cursor: pointer;
+}
+
+.dmn-drill-down__hit {
+  rx: 3px;
+}
+
+.dmn-drill-down:hover .dmn-drill-down__hit {
+  fill: color-mix(in srgb, var(--dmn-selection-color) 18%, transparent);
+}
+
+.dmn-drill-down:hover .dmn-drill-down__icon {
+  stroke: var(--dmn-selection-color);
+}
+
+/* The transparent hit target of a requirement keeps a wide grab area; the line itself is not recoloured on selection, the halo shows it. */
+.dmn-edge__hit {
+  cursor: pointer;
+}
+
+.dmn-joint-diagram[data-dmn-readonly='false'] .dmn-is-selected .dmn-edge__hit {
+  cursor: move;
+}
+
+/* Keyboard focus on a DRD element; selection is the mask highlighter drawn by the canvas. */
+.dmn-joint-diagram [data-dmn-key]:focus {
+  outline: none;
+}
+
+/* A selected item already carries the selection halo, as in BPMN; only unselected focus restyles. */
+.dmn-joint-diagram [data-dmn-key]:focus-visible:not(.dmn-is-selected) .dmn-shape__body,
+.dmn-joint-diagram [data-dmn-key]:focus-visible:not(.dmn-is-selected) .dmn-edge__line {
+  stroke: var(--dmn-selection-color);
+  stroke-width: 3;
+}
+
+@media (forced-colors: active) {
+  .dmn-shape__body {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .dmn-shape--decision-service .dmn-shape__body,
+  .dmn-shape--text-annotation .dmn-shape__body {
+    fill: none;
+  }
+
+  .dmn-shape__decor,
+  .dmn-drill-down__icon,
+  .dmn-edge__line {
+    stroke: CanvasText;
+  }
+
+  .dmn-shape__arrow,
+  .dmn-shape__logic,
+  .dmn-shape__label,
+  .dmn-shape__listed {
+    fill: CanvasText;
+  }
+
+  .dmn-edge__hit {
+    forced-color-adjust: none;
+  }
+
+  .dmn-joint-diagram .dmn-is-selected .dmn-shape__body,
+  .dmn-joint-diagram .dmn-is-selected .dmn-edge__line,
+  .dmn-joint-diagram [data-dmn-key]:focus-visible .dmn-shape__body,
+  .dmn-joint-diagram [data-dmn-key]:focus-visible .dmn-edge__line {
+    stroke: Highlight;
+  }
+}
+
+/*
+ * Script-free fallback (DmnDiagramFallback): a static SVG plus lists. It keeps its own
+ * --dmn-diagram-* hooks so a page without scripts follows the host's colours and color-scheme.
+ */
+.dmn-diagram {
+  color: var(--dmn-diagram-stroke, var(--dmn-editor-text, var(--colorNeutralForeground1, inherit)));
+  font-family: var(--dmn-diagram-font, system-ui, sans-serif);
+}
+
+.dmn-diagram__canvas {
+  display: block;
+  width: 100%;
+  min-height: 12rem;
+  overflow: hidden;
+}
+
+.dmn-diagram__shape,
+.dmn-diagram__edge,
+.dmn-diagram__list-item {
+  cursor: pointer;
+  outline: none;
+}
+
+.dmn-diagram__outline {
+  fill: var(--dmn-diagram-fill, var(--dmn-editor-background, var(--colorNeutralBackground1, Canvas)));
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.dmn-diagram__shape--decision-service .dmn-diagram__outline,
+.dmn-diagram__shape--text-annotation .dmn-diagram__outline {
+  fill: none;
+}
+
+.dmn-diagram__shape--decision-service .dmn-diagram__outline {
+  stroke-width: 3;
+}
+
+.dmn-diagram__shape--unknown .dmn-diagram__outline {
+  stroke-dasharray: 6 4;
+}
+
+.dmn-diagram__edge-line,
+.dmn-diagram__decision-service-divider,
+.dmn-diagram__listed-divider,
+.dmn-diagram__input-arrow {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.dmn-diagram__edge--knowledge-requirement .dmn-diagram__edge-line,
+.dmn-diagram__edge--authority-requirement .dmn-diagram__edge-line,
+.dmn-diagram__edge--unknown .dmn-diagram__edge-line {
+  stroke-dasharray: 5 4;
+}
+
+.dmn-diagram__edge--association .dmn-diagram__edge-line {
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+}
+
+.dmn-diagram__text {
+  fill: currentColor;
+  font-size: 12px;
+  pointer-events: none;
+  white-space: pre-wrap;
+}
+
+.dmn-diagram__shape.is-selected .dmn-diagram__outline,
+.dmn-diagram__edge.is-selected .dmn-diagram__edge-line {
+  stroke: var(--dmn-diagram-selection, currentColor);
+  stroke-width: 3;
+}
+
+.dmn-diagram__shape:focus-visible .dmn-diagram__outline,
+.dmn-diagram__edge:focus-visible .dmn-diagram__edge-line {
+  stroke: var(--dmn-diagram-focus, currentColor);
+  stroke-width: 4;
+}
+
+.dmn-diagram__list-item {
+  display: inline-block;
+  padding: 0.2rem 0.4rem;
+}
+
+.dmn-diagram__list-item[aria-pressed="true"] {
+  background: var(--dmn-diagram-selected-background, #dceeff);
+  background: var(--dmn-diagram-selected-background, color-mix(in srgb, currentColor 18%, transparent));
+}
+
+.dmn-diagram__list-item:focus-visible {
+  outline: 2px solid var(--dmn-diagram-focus, currentColor);
+  outline-offset: 2px;
+}
+
+.dmn-diagram__unpositioned h3,
+.dmn-diagram__listed h3 {
+  font-size: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.dmn-diagram__unpositioned ul,
+.dmn-diagram__listed ul,
+.dmn-diagram__issues {
+  margin-top: 0;
+  padding-inline-start: 1.5rem;
+}
+
+.dmn-diagram__reason {
+  font-size: 0.875em;
+  opacity: 0.8;
+}
+
+@media (prefers-color-scheme: dark) {
+  .dmn-diagram {
+    color: var(--dmn-diagram-stroke, var(--dmn-editor-text, var(--colorNeutralForeground1, #f5f5f5)));
+  }
+
+  .dmn-diagram__outline {
+    fill: var(--dmn-diagram-fill, var(--dmn-editor-background, var(--colorNeutralBackground1, #242424)));
+  }
+}
+
+@media (forced-colors: active) {
+  .dmn-diagram {
+    color: CanvasText;
+  }
+
+  .dmn-diagram__outline {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .dmn-diagram__edge-hit {
+    forced-color-adjust: none;
+  }
+
+  .dmn-diagram__text {
+    fill: CanvasText;
+  }
+
+  .dmn-diagram__shape.is-selected .dmn-diagram__outline,
+  .dmn-diagram__edge.is-selected .dmn-diagram__edge-line,
+  .dmn-diagram__shape:focus-visible .dmn-diagram__outline,
+  .dmn-diagram__edge:focus-visible .dmn-diagram__edge-line {
+    stroke: Highlight;
+  }
+
+  .dmn-diagram__list-item[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .dmn-diagram__list-item:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .dmn-diagram__reason {
+    opacity: 1;
+  }
+}

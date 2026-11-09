@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fixture retain="processing instruction"?>
+<!-- This comment belongs before the root. -->
+<dmn:definitions xmlns:dmn="https://www.omg.org/spec/DMN/20240513/MODEL/"
+                 xmlns:types="urn:dmn-fixtures:pricing"
+                 xmlns:v="urn:dmn-fixtures:vendor"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 id="definitions_literal"
+                 name="Literal and vendor content"
+                 namespace="urn:dmn-fixtures:literal"
+                 expressionLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/"
+                 typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/"
+                 xsi:schemaLocation="https://www.omg.org/spec/DMN/20240513/MODEL/ https://example.invalid/never-fetch.xsd"
+                 v:revision="keep exactly">
+  <dmn:description><![CDATA[Original fixture: Unicode café and <markup>.]]></dmn:description>
+  <dmn:extensionElements>
+    <v:metadata v:kind="opaque">
+      <!-- Unknown nested elements and their namespace declarations are intentional. -->
+      <v:payload xmlns:extra="urn:dmn-fixtures:extra" extra:format="custom">α &amp; β</v:payload>
+    </v:metadata>
+  </dmn:extensionElements>
+  <dmn:import id="import_pricing"
+              name="Pricing catalog"
+              namespace="urn:dmn-fixtures:pricing"
+              locationURI="imported-pricing.dmn"
+              importType="https://www.omg.org/spec/DMN/20240513/MODEL/"/>
+  <dmn:import id="import_unavailable"
+              name="Unavailable catalog"
+              namespace="urn:dmn-fixtures:unavailable"
+              locationURI="missing/not-present.dmn"
+              importType="https://www.omg.org/spec/DMN/20240513/MODEL/"/>
+  <dmn:inputData id="input_amount" name="Amount" v:source="operator">
+    <dmn:variable id="variable_amount" name="amount" typeRef="types:Money"/>
+  </dmn:inputData>
+  <dmn:decision id="decision_message" name="Message" v:reviewed="false">
+    <dmn:description>Keep the expression's whitespace and language metadata.</dmn:description>
+    <dmn:extensionElements>
+      <v:decisionSettings enabled="true"><v:unrecognized>preserve me</v:unrecognized></v:decisionSettings>
+    </dmn:extensionElements>
+    <dmn:variable id="variable_message" name="message" typeRef="string"/>
+    <dmn:informationRequirement id="requirement_amount">
+      <dmn:requiredInput href="#input_amount"/>
+    </dmn:informationRequirement>
+    <dmn:informationRequirement id="requirement_imported">
+      <dmn:requiredDecision href="imported-pricing.dmn#decision_external"/>
+    </dmn:informationRequirement>
+    <dmn:informationRequirement id="requirement_unavailable">
+      <dmn:requiredDecision href="missing/not-present.dmn#decision_unavailable"/>
+    </dmn:informationRequirement>
+    <dmn:literalExpression id="expression_message"
+                           typeRef="string"
+                           expressionLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/"
+                           v:dialect="customized FEEL">
+      <dmn:extensionElements><v:expressionMetadata order="1"/></dmn:extensionElements>
+      <!-- Preserve CDATA, line breaks, and the absence of a BPMN-style equals prefix. -->
+      <dmn:text><![CDATA[if amount > 100 then
+  "eligible & reviewed"
+else "pending"]]></dmn:text>
+    </dmn:literalExpression>
+  </dmn:decision>
+</dmn:definitions>

@@ -95,10 +95,17 @@ public partial class BpmnFeelSharpWorkspace : IAsyncDisposable
         };
         if (next < 0) return;
         SelectTab(Tabs[next]);
-        var module = await JS.InvokeAsync<IJSObjectReference>("import",
-            "./_content/Hasseware.AspNetCore.Components.Bpmn.FeelSharp/feelsharp-editor.js");
-        try { await module.InvokeVoidAsync("focusTab", TabId(Tabs[next])); }
-        finally { await module.DisposeAsync(); }
+        try
+        {
+            var module = await JS.InvokeAsync<IJSObjectReference>("import",
+                "./_content/Hasseware.AspNetCore.Components.Bpmn.FeelSharp/feelsharp-editor.js");
+            try { await module.InvokeVoidAsync("focusTab", TabId(Tabs[next])); }
+            finally { await module.DisposeAsync(); }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The tab is selected; there is no browser left to move focus in.
+        }
     }
 
     internal string Text(string key) => Localizer[key];

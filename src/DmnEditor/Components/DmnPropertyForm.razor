@@ -1,0 +1,70 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+@inherits DmnPropertyFormBase
+
+    <section class="@CssClass("dmn-properties__selection")" aria-label="@(string.IsNullOrWhiteSpace(AriaLabel) ? Heading : AriaLabel)" data-dmn-property-form @attributes="AdditionalAttributes">
+        <h2 class="dmn-properties__heading">@Heading</h2>
+        @foreach (var field in Fields)
+        {
+            <div class="dmn-properties__field" data-dmn-field="@field.Key" @key="field.Key">
+                <DmnEditorField Session="@Session" Label="@field.Label" Value="@field.Value"
+                                ReadOnly="@(IsReadOnly || field.IsReadOnly)" Multiline="@field.Multiline"
+                                Options="@field.Options" CanClear="@field.CanClear"
+                                ClearText="@Text("Properties.Clear")"
+                                StaleText="@Text("Editor.StaleDraft")"
+                                Changed="@(change => ApplyAsync(field, change.Value, change.Guard, change.IsStale))" />
+                @if (field.ReadOnlyReason is { } reason)
+                {
+                    <p class="dmn-editor__warning">@reason</p>
+                }
+            </div>
+        }
+
+        @if (PreservedSource is { } preserved)
+        {
+            <details class="dmn-properties__preserved">
+                <summary>@Text("Properties.PreservedContent")</summary>
+                <pre>@preserved</pre>
+            </details>
+        }
+
+        @if (SelectedDecision is { } decision)
+        {
+            <fieldset class="dmn-properties__logic" data-dmn-logic>
+                <legend>@Text("Logic.Label")</legend>
+                @if (decision.Logic is null)
+                {
+                    <p>@Text("Logic.None")</p>
+                    @if (!IsReadOnly)
+                    {
+                        <div class="dmn-editor__actions">
+                            <button type="button" data-dmn-action="create-table" @onclick="@(() => AddLogicAsync(DmnDecisionLogicKind.DecisionTable))">@Text("Logic.AddTable")</button>
+                            <button type="button" data-dmn-action="create-literal" @onclick="@(() => AddLogicAsync(DmnDecisionLogicKind.LiteralExpression))">@Text("Logic.AddLiteral")</button>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <button type="button" data-dmn-action="open-logic" aria-label="@Text("Logic.OpenNamed", Heading)" @onclick="OpenLogicAsync">@Text("Logic.Open")</button>
+                    @if (!IsReadOnly && CanReplaceLogic(decision))
+                    {
+                        <details class="dmn-properties__replace">
+                            <summary>@Text("Logic.Replace")</summary>
+                            <p class="dmn-editor__warning">@Text("Logic.ReplaceWarning")</p>
+                            <div class="dmn-editor__actions">
+                                @if (decision.Logic is not DmnDecisionTable)
+                                {
+                                    <button type="button" data-dmn-action="replace-table" @onclick="@(() => ReplaceLogicAsync(DmnDecisionLogicKind.DecisionTable))">@Text("Logic.ReplaceTable")</button>
+                                }
+                                @if (decision.Logic is not DmnLiteralExpression)
+                                {
+                                    <button type="button" data-dmn-action="replace-literal" @onclick="@(() => ReplaceLogicAsync(DmnDecisionLogicKind.LiteralExpression))">@Text("Logic.ReplaceLiteral")</button>
+                                }
+                            </div>
+                        </details>
+                    }
+                }
+            </fieldset>
+        }
+
+        @ChildContent
+    </section>

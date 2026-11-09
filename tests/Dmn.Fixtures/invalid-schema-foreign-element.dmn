@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             xmlns:v="urn:dmn-fixtures:vendor"
+             name="Foreign child outside extensionElements"
+             namespace="urn:dmn-fixtures:foreign-child">
+  <decision id="decision_foreign" name="Preserve despite schema error">
+    <v:unrecognized v:flag="retain"><v:nested>opaque content</v:nested></v:unrecognized>
+    <literalExpression><text>"unchanged"</text></literalExpression>
+  </decision>
+</definitions>

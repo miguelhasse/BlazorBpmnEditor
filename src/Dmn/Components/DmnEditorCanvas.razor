@@ -1,0 +1,37 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+@inherits DmnEditorComponentBase
+
+<div class="@CssClass("dmn-editor__canvas")" role="region" aria-label="@RegionLabel" data-dmn-view="@(Drilled is null ? "drd" : "logic")" @attributes="AdditionalAttributes">
+    @if (Drilled is { } decision)
+    {
+        <div class="dmn-editor__drill" tabindex="-1" @ref="_drill" @key="decision.Handle">
+            @LogicContent?.Invoke(decision)
+        </div>
+    }
+    else if (Context.Projection is { } projection)
+    {
+        <div class="dmn-diagram-surface">
+            <DmnDiagram Diagram="@FallbackView(projection)" ReadOnly="@IsReadOnly" Class="dmn-diagram-fallback"
+                        AriaLabel="@AriaLabel"
+                        SelectionRequested="Context.SelectFromDiagramAsync"
+                        GestureRequested="Context.GestureAsync" />
+            <DmnJointDiagram @ref="_diagram" Session="@Session" Projection="@projection"
+                             ReadOnly="@IsReadOnly" AriaLabel="@AriaLabel"
+                             Theme="@Theme" Contrast="@Contrast" HighlightDropTarget="@EffectiveHighlightDropTarget" EditingOptions="@EditingOptions"
+                             SelectionRequested="Context.SelectFromDiagramAsync"
+                             GestureRequested="Context.GestureAsync"
+                             OperationCompleted="Context.ReportAsync"
+                             OnViewportChanged="ViewportChanged"
+                             OnContextualActionsChanged="@ActionsChangedCallback"
+                             OnContextMenuRequested="@MenuRequestedCallback"
+                             OnDrillDownRequested="Context.OpenLogicAsync" />
+            @ContextualActions
+            @ContextMenu
+        </div>
+    }
+    else
+    {
+        <p class="dmn-editor__canvas-empty" role="status">@Text("Diagram.Empty")</p>
+    }
+    @ChildContent
+</div>

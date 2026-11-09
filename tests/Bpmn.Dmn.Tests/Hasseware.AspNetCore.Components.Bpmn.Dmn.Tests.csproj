@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="bunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <ProjectReference Include="..\..\src\Bpmn.Dmn\Hasseware.AspNetCore.Components.Bpmn.Dmn.csproj" />
+    <ProjectReference Include="..\..\src\Dmn\Hasseware.AspNetCore.Components.Dmn.csproj" />
+    <ProjectReference Include="..\..\playground\Bpmn.Demo.Shared\Bpmn.Demo.Shared.csproj" />
+    <None Include="..\..\playground\Bpmn.Demo\wwwroot\samples\eligibility.dmn" Link="Samples\eligibility.dmn" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\playground\Bpmn.Demo\wwwroot\samples\eligibility-process.bpmn" Link="Samples\eligibility-process.bpmn" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

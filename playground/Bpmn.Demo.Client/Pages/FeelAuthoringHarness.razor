@@ -1,5 +1,4 @@
 @using Hasseware.AspNetCore.Components.Bpmn.FeelSharp
-@using Hasseware.FluentUI.AspNetCore.Components.Bpmn.FeelSharp
 
 <PageTitle>@Localizer["Home.FeelAuthoring"]</PageTitle>
 
@@ -9,19 +8,17 @@
         <p class="demo-intro">@Localizer["FeelAuthoring.Intro"]</p>
 
         <div data-actions>
-            <FluentButton Id="feel-reset" Type="ButtonType.Button" role="button" OnClick="Reset">
+            <button id="feel-reset" type="button" role="button" @onclick="Reset">
                 @Localizer["FeelAuthoring.Reset"]
-            </FluentButton>
-            <FluentButton Id="feel-readonly" Type="ButtonType.Button" role="button" OnClick="ToggleReadOnly"
+            </button>
+            <button id="feel-readonly" type="button" role="button" @onclick="ToggleReadOnly"
                           aria-pressed="@(_readOnly ? "true" : "false")">
                 @Localizer["FeelAuthoring.ToggleReadOnly"]
-            </FluentButton>
+            </button>
         </div>
-
         <section aria-labelledby="feel-entry-heading">
             <h2 id="feel-entry-heading">@Localizer["FeelAuthoring.Entry"]</h2>
-            @if (Plain)
-            {
+
                 <BpmnEditorScope @ref="_editor" Document="@Document" IsReadOnly="@_readOnly" KitDefaults="@BpmnStandardDefaults.Kit">
                     <div id="native-authoring">
                         <BpmnToolbar ShowZoom="false" ShowUndoRedo="false" ShowShortcuts="false" ShowMessages="false" />
@@ -31,41 +28,21 @@
                         <output aria-label="@Localizer["FeelAuthoring.EntryValue"]">@_native</output>
                     </div>
                 </BpmnEditorScope>
-            }
-            else
-            {
-                <BpmnEditorScope @ref="_editor" Document="@Document" IsReadOnly="@_readOnly" KitDefaults="@FluentBpmnDefaults.Kit">
-                    <div id="fluent-authoring">
-                        <FluentBpmnToolbar ShowZoom="false" ShowUndoRedo="false" ShowShortcuts="false" ShowMessages="false" />
-                        <BpmnPropertyScopeProvider MultilineRows="6" IsReadOnly="@_readOnly">
-                            <FluentBpmnFeelSharpCodeEditor Context="@FluentContext" />
-                        </BpmnPropertyScopeProvider>
-                        <output aria-label="@Localizer["FeelAuthoring.EntryValue"]">@_fluent</output>
-                    </div>
-                </BpmnEditorScope>
-            }
+
         </section>
 
         <section aria-labelledby="feel-workspace-heading">
             <h2 id="feel-workspace-heading">@Localizer["FeelAuthoring.Workspace"]</h2>
-            <FluentCheckbox Id="feel-authorize" @bind-Value="_authorize"
-                            role="checkbox" aria-checked="@(_authorize ? "true" : "false")"
-                            Label="@Localizer["FeelAuthoring.Authorize"]"
-                            AriaLabel="@Localizer["FeelAuthoring.Authorize"]" />
-            @if (Plain)
-            {
+            <label>
+                <input type="checkbox" id="feel-authorize" @bind="_authorize" />
+                @Localizer["FeelAuthoring.Authorize"]
+            </label>
+
                 <BpmnFeelSharpWorkspace Value="@_workspace" Applied="ApplyWorkspace" Cancelled="CancelWorkspace"
                                         ContextKey="demo-workspace" Revision="@_revision" Label="@Localizer["FeelAuthoring.Workspace"]"
                                         ReadOnly="@_readOnly" Variables="@Variables"
                                         Evaluator="@(_authorize ? Evaluator : null)" Actions="@HostActions" />
-            }
-            else
-            {
-                <FluentBpmnFeelSharpWorkspace Value="@_workspace" Applied="ApplyWorkspace" Cancelled="CancelWorkspace"
-                                              ContextKey="demo-workspace" Revision="@_revision" Label="@Localizer["FeelAuthoring.Workspace"]"
-                                              ReadOnly="@_readOnly" Variables="@Variables"
-                                              Evaluator="@(_authorize ? Evaluator : null)" Actions="@HostActions" />
-            }
+
             <p data-result>
                 <strong>@Localizer["FeelAuthoring.WorkspaceValue"]</strong>
                 <output id="feel-workspace-result">@_workspace</output>
@@ -74,4 +51,3 @@
         <p role="status">@_notice</p>
     </div>
 </div>
-<FluentDialogProvider />

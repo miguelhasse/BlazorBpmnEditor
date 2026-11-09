@@ -2,145 +2,136 @@
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 @using Hasseware.AspNetCore.Components.Bpmn.Serialization
 @using Hasseware.AspNetCore.Components.Bpmn.WebMcp
-@using FluentIcons = Microsoft.FluentUI.AspNetCore.Components.Icons
 
 <PageTitle>@Localizer["Editor.Title"]</PageTitle>
-
-<FluentDialogProvider />
 
 <div class="demo-shell">
     <div class="demo-controls demo-editor-controls">
         <div data-controls="actions">
-            <FluentButton @ref="_filesButton" Id="@_filesButtonId" Type="ButtonType.Button"
-                          Title="@Localizer["Editor.Files"]"
-                          IconStart="@(new FluentIcons.Regular.Size20.FolderOpen())"
-                          IconEnd="@(new FluentIcons.Regular.Size16.ChevronDown())"
+            <button @ref="_filesButton" id="@_filesButtonId" type="button"
+                          title="@Localizer["Editor.Files"]"
                           aria-haspopup="dialog" aria-controls="@($"{_filesButtonId}-popover")"
                           aria-expanded="@(_filesOpened ? "true" : "false")"
-                          OnClick="@ToggleFiles">
+                          @onclick="@ToggleFiles">
                 @Localizer["Editor.Files"]
-            </FluentButton>
-            <FluentButton @ref="_settingsButton" Id="@_settingsButtonId" Type="ButtonType.Button"
-                          Title="@Localizer["Editor.Settings"]"
-                          IconStart="@(new FluentIcons.Regular.Size20.Settings())"
-                          IconEnd="@(new FluentIcons.Regular.Size16.ChevronDown())"
+            </button>
+            <button @ref="_settingsButton" id="@_settingsButtonId" type="button"
+                          title="@Localizer["Editor.Settings"]"
                           aria-haspopup="dialog" aria-controls="@($"{_settingsButtonId}-popover")"
                           aria-expanded="@(_settingsOpened ? "true" : "false")"
-                          OnClick="@ToggleSettings">
+                          @onclick="@ToggleSettings">
                 @Localizer["Editor.Settings"]
-            </FluentButton>
-            <FluentSwitch Class="demo-show-properties"
-                          role="switch" aria-checked="@(_showProperties ? "true" : "false")"
-                          Value="@_showProperties" ValueChanged="@OnShowPropertiesChanged"
-                          Label="@Localizer["Editor.Properties"]" />
-            <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Subtle"
-                          Title="@Localizer["Editor.SimulateExternalChange"]"
-                          Class="demo-external-change" Disabled="@(_binding.Key is null)"
-                          OnClick="@SimulateExternalChangeAsync">
+            </button>
+            <label class="demo-show-properties">
+                <input type="checkbox" role="switch" checked="@_showProperties" @onchange="@(args => OnShowPropertiesChanged((bool)args.Value!))" />
+                @Localizer["Editor.Properties"]
+            </label>
+            <button type="button"
+                          title="@Localizer["Editor.SimulateExternalChange"]"
+                          class="demo-external-change" disabled="@(_binding.Key is null)"
+                          @onclick="@SimulateExternalChangeAsync">
                 @Localizer["Editor.SimulateExternalChange"]
-            </FluentButton>
+            </button>
         </div>
 
-        <FluentPopover Id="@($"{_filesButtonId}-popover")" AnchorId="@_filesButtonId"
-                       @bind-Opened="@_filesOpened" Class="demo-control-popover"
-                       @onkeydown="@(args => OnPopoverKeyDown(args, _filesButton))"
-                       Width="min(23rem, calc(100vw - 2rem))" Padding="1rem" OffsetVertical="8"
-                       role="dialog" aria-label="@Localizer["Editor.Files"]">
-            <div data-controls="panel">
-                <h2>@Localizer["Editor.Files"]</h2>
-                <FluentButton @ref="_openFileButton" Id="@($"{_filesButtonId}-open")" Type="ButtonType.Button"
-                              Title="@Localizer["Editor.OpenFile"]"
-                              IconStart="@(new FluentIcons.Regular.Size20.FolderOpen())">
-                    @Localizer["Editor.OpenFile"]
-                </FluentButton>
-                <FluentInputFile AnchorId="@($"{_filesButtonId}-open")" Style="display: none"
-                                 Accept="@BpmnFileFormats.Accept" Multiple="false"
-                                 OnInputFileChange="@OpenFileAsync" />
-                <FluentSelect TOption="string"
-                              TValue="string"
-                              Items="@SampleFiles"
-                              OptionText="@(file => file)"
-                              OptionValue="@(file => file)"
-                              Value="@_selectedSample"
-                              ValueChanged="@LoadSampleAsync"
-                              Label="@Localizer["SampleDiagram"]" />
-                <div data-controls="file-actions">
-                    <FluentButton Type="ButtonType.Button" Class="demo-export"
-                                  Title="@Localizer["Editor.ExportXml"]"
-                                  Disabled="@(_document is null)" OnClick="@ExportXml">
-                        @Localizer["Editor.ExportXml"]
-                    </FluentButton>
-                    <FluentButton Type="ButtonType.Button" Class="demo-export"
-                                  Title="@Localizer["Editor.ExportJson"]"
-                                  Disabled="@(_document is null)" OnClick="@ExportJson">
-                        @Localizer["Editor.ExportJson"]
-                    </FluentButton>
-                </div>
-                <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Primary"
-                              Title="@Localizer["Editor.Save"]"
-                              IconStart="@(new FluentIcons.Regular.Size20.Save())"
-                              Class="demo-save" Disabled="@(!_binding.IsDirty || _readOnly)"
-                              OnClick="@SaveAsync">
-                    @Localizer["Editor.Save"]
-                </FluentButton>
-            </div>
-        </FluentPopover>
+        @if (_filesOpened || _settingsOpened)
+        {
+            <div class="demo-control-backdrop" aria-hidden="true" @onclick="ClosePanels"></div>
+        }
 
-        <FluentPopover Id="@($"{_settingsButtonId}-popover")" AnchorId="@_settingsButtonId"
-                       @bind-Opened="@_settingsOpened" Class="demo-control-popover"
-                       @onkeydown="@(args => OnPopoverKeyDown(args, _settingsButton))"
-                       Width="min(23rem, calc(100vw - 2rem))" Padding="1rem" OffsetVertical="8"
-                       role="dialog" aria-label="@Localizer["Editor.Settings"]">
-            <div data-controls="panel">
-                <h2>@Localizer["Editor.Settings"]</h2>
-                <div data-controls="settings-group">
-                    <FluentSwitch @ref="_contrastSwitch" Class="demo-high-contrast"
-                                  role="switch" aria-checked="@(_highContrast ? "true" : "false")"
-                                  Value="@_highContrast" ValueChanged="@OnContrastChanged"
-                                  Label="@Localizer["Editor.HighContrast"]" />
-                    <FluentSwitch Class="demo-read-only"
-                                  role="switch" aria-checked="@(_readOnly ? "true" : "false")"
-                                  Value="@_readOnly" ValueChanged="@OnReadOnlyChanged"
-                                  Label="@Localizer["Editor.ReadOnly"]" />
-                    <FluentSwitch role="switch" aria-checked="@(_snapToGrid ? "true" : "false")"
-                                  Value="@_snapToGrid" ValueChanged="@ToggleSnap"
-                                  Label="@Localizer["Editor.SnapToGrid"]" />
-                    <FluentSwitch Class="demo-stencil-labels"
-                                  role="switch" aria-checked="@((StencilLabels ?? true) ? "true" : "false")"
-                                  Value="@(StencilLabels ?? true)" ValueChanged="@OnStencilLabelsChanged"
-                                  Label="@Localizer["Editor.ShowStencilLabels"]" />
+        @if (_filesOpened)
+        {
+            <section id="@($"{_filesButtonId}-popover")" class="demo-control-popover" role="dialog" aria-label="@Localizer["Editor.Files"]" @onkeydown="@(args => OnPopoverKeyDown(args, _filesButton))">
+                <div data-controls="panel">
+                    <h2>@Localizer["Editor.Files"]</h2>
+                    <label for="@($"{_filesButtonId}-open")">@Localizer["Editor.OpenFile"]</label>
+                    <InputFile @ref="_openFileButton" id="@($"{_filesButtonId}-open")" accept="@BpmnFileFormats.Accept" OnChange="@OpenFileAsync" />
+                    <label>
+                        @Localizer["SampleDiagram"]
+                        <select value="@_selectedSample" @onchange="@(args => LoadSampleAsync(args.Value?.ToString() ?? string.Empty))">
+                            @foreach (var item in SampleFiles)
+                            {
+                                <option value="@item">@item</option>
+                            }
+                        </select>
+                    </label>
+                    <div data-controls="file-actions">
+                        <button type="button" class="demo-export"
+                                      title="@Localizer["Editor.ExportXml"]"
+                                      disabled="@(_document is null)" @onclick="@ExportXml">
+                            @Localizer["Editor.ExportXml"]
+                        </button>
+                        <button type="button" class="demo-export"
+                                      title="@Localizer["Editor.ExportJson"]"
+                                      disabled="@(_document is null)" @onclick="@ExportJson">
+                            @Localizer["Editor.ExportJson"]
+                        </button>
+                    </div>
+                    <button type="button"
+                                  title="@Localizer["Editor.Save"]"
+                                  class="demo-save" disabled="@(!_binding.IsDirty || _readOnly)"
+                                  @onclick="@SaveAsync">
+                        @Localizer["Editor.Save"]
+                    </button>
                 </div>
-                <div data-controls="settings-group">
-                    <FluentSwitch Class="demo-webmcp"
-                                  role="switch" aria-checked="@(_webMcp ? "true" : "false")"
-                                  Value="@_webMcp" ValueChanged="@OnWebMcpChangedAsync"
-                                  Label="@Localizer["Editor.WebMcp"]" />
-                    @if (_webMcp && _webMcpToolsLoaded)
-                    {
-                        <FluentSwitch Class="demo-webmcp-edit"
-                                      role="switch" aria-checked="@(_webMcpEdit ? "true" : "false")"
-                                      Value="@_webMcpEdit" ValueChanged="@OnWebMcpEditChanged"
-                                      Label="@Localizer["Editor.WebMcpEdit"]" />
-                    }
-                    <span class="demo-webmcp-status" role="status">@_webMcpStatus</span>
+            </section>
+        }
+
+        @if (_settingsOpened)
+        {
+            <section id="@($"{_settingsButtonId}-popover")" class="demo-control-popover" role="dialog" aria-label="@Localizer["Editor.Settings"]" @onkeydown="@(args => OnPopoverKeyDown(args, _settingsButton))">
+                <div data-controls="panel">
+                    <h2>@Localizer["Editor.Settings"]</h2>
+                    <div data-controls="settings-group">
+                        <label class="demo-high-contrast">
+                            <input type="checkbox" role="switch" @ref="_contrastSwitch" checked="@_highContrast" @onchange="@(args => OnContrastChanged((bool)args.Value!))" />
+                            @Localizer["Editor.HighContrast"]
+                        </label>
+                        <label class="demo-read-only">
+                            <input type="checkbox" role="switch" checked="@_readOnly" @onchange="@(args => OnReadOnlyChanged((bool)args.Value!))" />
+                            @Localizer["Editor.ReadOnly"]
+                        </label>
+                        <label>
+                            <input type="checkbox" role="switch" checked="@_snapToGrid" @onchange="@(args => ToggleSnap((bool)args.Value!))" />
+                            @Localizer["Editor.SnapToGrid"]
+                        </label>
+                        <label class="demo-stencil-labels">
+                            <input type="checkbox" role="switch" checked="@(StencilLabels ?? true)" @onchange="@(args => OnStencilLabelsChanged((bool)args.Value!))" />
+                            @Localizer["Editor.ShowStencilLabels"]
+                        </label>
+                    </div>
+                    <div data-controls="settings-group">
+                        <label class="demo-webmcp">
+                            <input type="checkbox" role="switch" checked="@_webMcp" @onchange="@(args => OnWebMcpChangedAsync((bool)args.Value!))" />
+                            @Localizer["Editor.WebMcp"]
+                        </label>
+                        @if (_webMcp && _webMcpToolsLoaded)
+                        {
+                            <label class="demo-webmcp-edit">
+                                <input type="checkbox" role="switch" checked="@_webMcpEdit" @onchange="@(args => OnWebMcpEditChanged((bool)args.Value!))" />
+                                @Localizer["Editor.WebMcpEdit"]
+                            </label>
+                        }
+                    </div>
+                    <div data-controls="settings-group">
+                        <label class="demo-execution">
+                            <input type="checkbox" role="switch" checked="@_showExecution" @onchange="@(args => OnExecutionChangedAsync((bool)args.Value!))" />
+                            @Localizer["Editor.ExecutionState"]
+                        </label>
+                        <label class="demo-execution-animation">
+                            <input type="checkbox" role="switch" checked="@_animateTokens" @onchange="@(args => OnAnimationChanged((bool)args.Value!))" />
+                            @Localizer["Editor.AnimateTokens"]
+                        </label>
+                    </div>
                 </div>
-                <div data-controls="settings-group">
-                    <FluentSwitch Class="demo-execution"
-                                  role="switch" aria-checked="@(_showExecution ? "true" : "false")"
-                                  Value="@_showExecution" ValueChanged="@OnExecutionChangedAsync"
-                                  Label="@Localizer["Editor.ExecutionState"]" />
-                    <FluentSwitch Class="demo-execution-animation"
-                                  role="switch" aria-checked="@(_animateTokens ? "true" : "false")"
-                                  Value="@_animateTokens" ValueChanged="@OnAnimationChanged"
-                                  Label="@Localizer["Editor.AnimateTokens"]" />
-                </div>
-            </div>
-        </FluentPopover>
+            </section>
+        }
 
         <div data-controls="status">
             <span class="demo-status" title="@_status">@_status</span>
             <span class="demo-edit-status" title="@_editStatus">@_editStatus</span>
             <span class="demo-save-status" title="@SaveStatus" role="status">@SaveStatus</span>
+            <span class="demo-webmcp-status" role="status">@_webMcpStatus</span>
         </div>
     </div>
 
@@ -164,10 +155,8 @@
         </nav>
     }
 
-    @if (Plain)
-    {
     <BpmnEditor @ref="_plainEditor"
-                Class="demo-editor"
+                class="demo-editor"
                 Configuration="@_configuration"
                 DocumentBinding="@_binding"
                 IsReadOnly="@_readOnly"
@@ -198,7 +187,7 @@
             <BpmnPropertyPanel />
         </PanelContent>
         <Footer>
-            <BpmnValidationPanel Class="demo-validation" />
+            <BpmnValidationPanel class="demo-validation" />
         </Footer>
         <Dialogs>
             @if (_webMcp && _webMcpToolsLoaded)
@@ -207,58 +196,12 @@
             }
         </Dialogs>
     </BpmnEditor>
-    }
-    else
-    {
-    <FluentBpmnEditor @ref="_fluentEditor"
-                Class="demo-editor"
-                Configuration="@_configuration"
-                DocumentBinding="@_binding"
-                IsReadOnly="@_readOnly"
-                ShowStencil="true"
-                StencilContent="@DemoStencilContent"
-                ShowPanel="@_showProperties"
-                Theming="@_theme"
-                ExecutionAnimation="@(_animateTokens ? BpmnExecutionAnimation.Enabled : BpmnExecutionAnimation.Disabled)"
-                OnDocumentChanged="@OnDocumentChanged"
-                OnSelectionChanged="@OnSelectionChanged"
-                OnDiagramNavigated="@OnDiagramNavigated"
-                OnImported="@OnImported"
-                OnEditRejected="@OnEditRejected"
-                OnCanvasInitialized="@OnCanvasInitialized"
-                OnDocumentLoaded="@OnDocumentLoadedAsync"
-                OnConfigRejected="@OnConfigRejected">
-        <ToolbarContent>
-            <FluentBpmnToolbar ShowColorPicker="true">
-                <FluentBpmnDiagramNavigator />
-            </FluentBpmnToolbar>
-        </ToolbarContent>
-        <PanelContent>
-            @*
-                The property panel lives in the side slot, which is the one surface that stays put
-                while the selection moves. Its width is fixed by the editor's own grid, so a long
-                value cannot narrow the canvas under the pointer.
-            *@
-            <FluentBpmnPropertyPanel />
-        </PanelContent>
-        <Footer>
-            <FluentBpmnValidationPanel Class="demo-validation" />
-        </Footer>
-        <Dialogs>
-            @if (_webMcp && _webMcpToolsLoaded)
-            {
-                <BpmnWebMcp @key="_webMcpEdit" @ref="_webMcpPart" AllowMutations="_webMcpEdit" OnRegistered="OnWebMcpSettled" OnUnavailable="OnWebMcpSettled" />
-            }
-        </Dialogs>
-    </FluentBpmnEditor>
-    }
 
     @*
         Diagnostics below the diagram rather than beside it, which is where a problems list belongs
         and leaves the editor's side slot for the property panel. A docked side panel would also
         take a third of the canvas permanently to say "No problems found".
     *@
-        
 
     @if (_diagnostics.Count > 0)
     {

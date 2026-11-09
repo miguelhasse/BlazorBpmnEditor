@@ -1,0 +1,31 @@
+@namespace Hasseware.FluentUI.AspNetCore.Components.Bpmn.Dmn
+
+<div class="fluent-bpmn-decision-open" data-bpmn-decision-open>
+    <FluentButton Type="ButtonType.Button" role="button" data-decision-action="open"
+                  aria-describedby="@(HasOpenStatus ? _statusId : null)"
+                  Disabled="@(!CanOpen || _isOpening)" OnClick="OpenAsync">
+        @Text["Open.Button"]
+    </FluentButton>
+    @if (!HasSelectedTask)
+    {
+        <p id="@_statusId" role="status" aria-live="polite" data-decision-status data-decision-open-status>@Text["Open.SelectTask"]</p>
+    }
+    else if (Lookup is null || string.IsNullOrWhiteSpace(Lookup.DecisionId))
+    {
+        <p id="@_statusId" role="status" aria-live="polite" data-decision-status data-decision-open-status>@Text["Open.NoBinding"]</p>
+    }
+    else if (!HasNavigationServices || !HasProfile)
+    {
+        <p id="@_statusId" role="status" aria-live="polite" data-decision-status data-decision-open-status>@Text["Open.Unavailable"]</p>
+    }
+    else if (_statusKey is not null)
+    {
+        <p id="@_statusId" role="@(_isError ? "alert" : "status")" aria-live="polite" data-decision-status data-decision-open-status>
+            @StatusText
+            @if (_statusKey != "Open.Failed" && _detail is { Length: > 0 })
+            {
+                <span> @_detail</span>
+            }
+        </p>
+    }
+</div>

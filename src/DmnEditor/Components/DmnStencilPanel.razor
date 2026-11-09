@@ -1,0 +1,48 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+@inherits DmnStencilPanelBase
+@using Hasseware.AspNetCore.Components.Dmn.DiagramEvents
+
+<div class="@StencilClass" role="listbox" aria-label="@EffectiveAriaLabel" aria-orientation="vertical" @attributes="AdditionalAttributes">
+    @if (Groups.Count == 0)
+    {
+        <p class="dmn-stencil__empty">@EffectiveEmptyMessage</p>
+    }
+
+    @foreach (var group in Groups)
+    {
+        <div class="dmn-stencil__group" role="group" aria-label="@group.Title" @key="group.Title">
+            <h3 class="dmn-stencil__title">@group.Title</h3>
+
+            @foreach (var entry in group.Entries)
+            {
+                <div class="dmn-stencil__tool @ModifierFor(entry)"
+                     role="option"
+                     tabindex="@TabIndexOf(entry)"
+                     aria-selected="@(entry.Kind == Armed ? "true" : "false")"
+                     aria-disabled="@(entry.IsEnabled ? null : "true")"
+                     title="@TitleOf(entry)"
+                     draggable="@(entry.IsEnabled ? "true" : "false")"
+                     data-dmn-stencil="@((int)entry.Kind)"
+                     @key="entry.Kind"
+                     @ref="ToolRefs[entry.Kind]"
+                     @onclick="@(() => Activate(entry))"
+                     @ondragstart="@(() => BeginDrag(entry))"
+                     @ondragend="EndDrag"
+                     @onfocus="@(() => HandleFocus(entry))"
+                     @ondmndiagramkeydown="@(args => HandleKeyDown(args, entry))">
+                    <svg class="dmn-stencil__icon" viewBox="@IconViewBox" aria-hidden="true" focusable="false">
+                        @if (entry.Icon is { } icon)
+                        {
+                            <path class="dmn-stencil__glyph" d="@icon.PathData" fill="@GlyphFill(icon)" stroke="@GlyphStroke(icon)"
+                                  stroke-width="@GlyphStrokeWidth(icon)" stroke-dasharray="@icon.StrokeDasharray" />
+                        }
+                    </svg>
+                    @if (ShowLabels)
+                    {
+                        <span class="dmn-stencil__label">@entry.Label</span>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -11,14 +11,15 @@
         </p>
 
         <div class="demo-controls">
-            <FluentSelect TOption="string"
-                          TValue="string"
-                          Items="@SampleFiles"
-                          OptionText="@(file => file)"
-                          OptionValue="@(file => file)"
-                          Value="@_selectedSample"
-                          ValueChanged="@RunAsync"
-                          Label="@Localizer["SampleDiagram"]" />
+            <label>
+                @Localizer["SampleDiagram"]
+                <select value="@_selectedSample" @onchange="@(args => RunAsync(args.Value?.ToString() ?? string.Empty))">
+                    @foreach (var item in SampleFiles)
+                    {
+                        <option value="@item">@item</option>
+                    }
+                </select>
+            </label>
 
             <span class="demo-status">@_status</span>
         </div>

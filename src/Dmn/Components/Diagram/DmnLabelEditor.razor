@@ -1,0 +1,23 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+@using Microsoft.AspNetCore.Components.Web
+
+@*
+    Label editing stays in place, as in BPMN: a textarea over the label it replaces, at the label's
+    own box and in its own font at the canvas scale. The canvas measured that and keeps the box
+    current while the viewport moves; this seeds the placement.
+*@
+@if (Request is not null)
+{
+    <div class="dmn-label-editor" data-dmn-label-edit="@Request.Key" style="@BoxStyle">
+        <textarea class="dmn-label-editor__input"
+                  style="@TextStyle"
+                  aria-label="@AriaLabel"
+                  spellcheck="false"
+                  @ref="_input"
+                  @bind="EditText"
+                  @bind:event="oninput"
+                  @onkeydown="HandleKeyDownAsync"
+                  @onkeydown:stopPropagation="true"
+                  @onblur="CommitAsync"></textarea>
+    </div>
+}

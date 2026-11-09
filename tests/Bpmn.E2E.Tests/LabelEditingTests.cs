@@ -194,8 +194,7 @@ public class LabelEditingTests(DemoAppFixture app) : PageTest, IClassFixture<Dem
         await Page.GotoAsync(app.Url(this));
         await Expect(Page.Locator(".bpmn-canvas__paper > svg")).ToBeVisibleAsync(new() { Timeout = 30_000 });
         await Page.OpenDemoFilesAsync();
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }).ClickAsync();
-        await Page.Locator("fluent-option", new() { HasTextString = "order-process.bpmn" }).ClickAsync();
+        await Page.PickAsync(Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }), "order-process.bpmn");
         await Page.Keyboard.PressAsync("Escape");
         await Expect(Page.Locator(".joint-cell[model-id='Task_ValidateOrder']")).ToBeVisibleAsync();
     }

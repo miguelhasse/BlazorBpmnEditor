@@ -1,0 +1,11 @@
+<linker>
+  <!-- Reflection-based DMN icon and JS interop contracts used by both demo clients. -->
+  <assembly fullname="Hasseware.AspNetCore.Components.Dmn">
+    <type fullname="Hasseware.AspNetCore.Components.Dmn.DmnSessionGuard" preserve="all" />
+    <type fullname="Hasseware.AspNetCore.Components.Dmn.DmnEditorSelection" preserve="all" />
+    <type fullname="Hasseware.AspNetCore.Components.Dmn.Model.DmnElementHandle" preserve="all" />
+    <type fullname="Hasseware.AspNetCore.Components.Dmn.Icons.DmnIconRegistry/ManifestData" preserve="all" />
+    <type fullname="Hasseware.AspNetCore.Components.Dmn.Icons.DmnIconRegistry/IconData" preserve="all" />
+    <type fullname="Hasseware.AspNetCore.Components.Dmn.Icons.DmnIconAssignment" preserve="all" />
+  </assembly>
+</linker>

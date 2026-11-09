@@ -102,7 +102,7 @@ public sealed class ConnectorEditTests(DemoAppFixture app) : PageTest, IClassFix
     [Fact]
     public async Task ReadOnlyOffersNoConnectorTools()
     {
-        await Page.GotoAsync($"{app.BaseUrl}/editor");
+        await Page.GotoAsync(app.Url(this));
         await Expect(Page.Locator(".bpmn-canvas .joint-cell").First).ToBeVisibleAsync(new() { Timeout = 30_000 });
 
         // The gallery is the read-only surface, but its sheets are shape matrices; the editor's
@@ -111,7 +111,7 @@ public sealed class ConnectorEditTests(DemoAppFixture app) : PageTest, IClassFix
         await SelectLinkAsync(await FirstLinkAsync());
         Assert.True(await Page.Locator(".joint-tools > .joint-tool").CountAsync() > 0, "the editor offered no tools");
 
-        await Page.GotoAsync($"{app.BaseUrl}/gallery");
+        await Page.GotoAsync($"{app.Origin(KitRoute.For(this) == KitRoute.Plain)}/gallery");
         await Expect(Page.Locator(".bpmn-canvas .joint-cell").First).ToBeVisibleAsync(new() { Timeout = 30_000 });
         await Page.Locator(".bpmn-canvas").FocusAsync();
         await Page.Keyboard.PressAsync("Control+a");
@@ -373,14 +373,13 @@ public sealed class ConnectorEditTests(DemoAppFixture app) : PageTest, IClassFix
     private async Task SelectSampleAsync(string fileName)
     {
         await Page.OpenDemoFilesAsync();
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }).ClickAsync();
-        await Page.Locator("fluent-option", new() { HasTextString = fileName }).ClickAsync();
+        await Page.PickAsync(Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }), fileName);
         await Page.WaitForTimeoutAsync(1500);
     }
 
     private async Task GoToEditorAsync()
     {
-        await Page.GotoAsync($"{app.BaseUrl}/editor");
+        await Page.GotoAsync(app.Url(this));
 
         await Expect(Page.Locator(".bpmn-canvas__paper > svg")).ToBeVisibleAsync(new() { Timeout = 30_000 });
         await Expect(Page.Locator(".bpmn-canvas .joint-cell").First).ToBeVisibleAsync();

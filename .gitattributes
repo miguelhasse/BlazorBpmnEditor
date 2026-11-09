@@ -7,3 +7,8 @@
 # Match .editorconfig (end_of_line = crlf) so checkouts never drift
 *.cs text eol=crlf
 *.razor text eol=crlf
+
+# Preserve upstream bytes checked by the icon generator.
+icons/.source/dmn/dmn.svg -text
+icons/.source/dmn/dmn-font-OFL.txt -text
+icons/dmn-icons.json text eol=lf

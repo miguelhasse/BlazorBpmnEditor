@@ -1,7 +1,8 @@
 # Bpmn.Demo.Client
 
-The WebAssembly client for the playground. This is the project that references the component
-library, so its static web assets flow to the host transitively.
+Plain HTML WebAssembly playground client. References only standard editor chrome; no Fluent UI
+packages enter its dependency graph. Its static web assets flow to `Bpmn.Demo` transitively.
+Matching Fluent pages live in [Bpmn.Fluent.Demo.Client](../Bpmn.Fluent.Demo.Client/README.md).
 
 Run it through the host:
 
@@ -18,7 +19,9 @@ this library is verified as the test projects are.
 |---|---|
 | `/` | Home page and entry point to the playground |
 | `/editor` | XML/JSON file preview, semantic model → interop → JointJS paper → command edits; sample chooser, zoom/pan/fit, properties, templates and export text |
-| `/feel-authoring` | Managed FEEL property editor, toolbar manager and standalone workspace; Fluent by default, standard HTML with `?plain=true` |
+| `/dmn` | Standard DMN 1.6 editing with sample chooser, file open, save/export, read-only and contrast settings |
+| `/dmn/integration` | BPMN Business Rule Task linking to the shared DMN decision catalog |
+| `/feel-authoring` | Standard managed FEEL property editor, toolbar manager and standalone workspace |
 | `/gallery` | The §4 notation matrix across five sheets — spec-valid event trigger/context cells, every gateway, every activity marker combination, connectors, swimlanes. Unsupported event cells are blank; non-interrupting starts belong to Event Sub-Processes, Boundary Events sit on real hosts, and white-box Pools own distinct Processes |
 | `/icons` | Every glyph in the shared manifest, rendered through the **C#** registry. The review surface for a font bump or a regenerated manifest, and proof both languages read the same file |
 | `/interchange` | Import → export → import in both modes, with per-measure comparison, export diagnostics and the XML each mode produced |
@@ -31,6 +34,8 @@ baking a colour.
 **Every component is `.razor` + `.razor.cs`.** No inline `@code` blocks, in the playground as much
 as in the library.
 
+Both hosts expose identical routes; `?plain=` never changes the kit.
+Non-UI hosting, gallery factories, configuration and localization live in `Bpmn.Demo.Shared`.
 The sample list is declared per page rather than discovered, so adding a fixture to
 `playground/Bpmn.Demo/wwwroot/samples/` means adding its name to the pages that should offer it.
 
@@ -45,12 +50,10 @@ The sample list is declared per page rather than discovered, so adding a fixture
 - **Properties** toggles the panel. Its property and template callbacks feed the editor's command
   path, so edits participate in undo/redo instead of mutating a second document.
 - The demo opts into the optional FEEL code-editor package with
-  `AddFluentBpmnEditor().AddFluentBpmnFeelSharpEditor()` in `Program.cs`. FEEL-capable property entries use that
+  `AddBpmnEditor().AddBpmnFeelSharpEditor()` in `Program.cs`. FEEL-capable property entries use that
   editor; this is demo configuration, not a dependency required by the core RCL.
   Highlighting/completion are managed, with a small native-textarea DOM bridge and no JavaScript
-  editor plugins. The Fluent extension supplies FluentTextArea and Fluent chrome.
-  Expanded editing requires `FluentDialogProvider`, rendered in each editor page's
-  interactive WebAssembly scope rather than the host's static layout.
+  editor plugins. Expanded editing uses standard editor overlays.
   Evaluation remains separately authorized: property editors do not receive an evaluator;
   `/feel-authoring` enables Run only after explicit sample-interpreter authorization.
   Both authoring hosts defer initial/reset syntax diagnostics until after DOM attachment
@@ -58,8 +61,8 @@ The sample list is declared per page rather than discovered, so adding a fixture
   field render; commits still flush diagnostics. Compare cold and cached startup
   separately, and use a trimmed Release publish rather than development asset sizes
   when investigating WebAssembly download costs.
-- `Program.cs` registers Zeebe and Camunda 7 extension schemas, disables always-offered schemas,
-  sets the Camunda engine context to `8.6.0`, and loads embedded `.templates.*.json` resources.
+- `AddDemoBpmnConfiguration()` registers Zeebe and Camunda 7 extension schemas, disables always-offered schemas,
+  sets the Camunda engine context to `8.6.0`, and loads shared embedded `.templates.*.json` resources.
   Template choices, defaults, conditional fields, apply/unlink actions and template stencil items
   can therefore be exercised against real configuration.
 
@@ -67,3 +70,10 @@ The `/interchange` page remains the **XML** comparison surface: it compares fide
 exports and offers explicit lossy-canonical consent. JSON file opening and text export live on
 `/editor`. See [JSON interchange](../../docs/json-interchange.md) and
 [Editing](../../docs/editing.md) for the underlying contracts.
+
+On `/dmn`, samples and opened files use a page-lifetime in-memory host. Save checks an opaque
+revision; opening another sample or file asks before discarding unsaved changes. On
+`/dmn/integration`, the linked BPMN and DMN samples use the same kind of host. Save checks an
+opaque revision; Reload and file import ask before replacing the draft. Export offers the
+loss-aware XML bytes as a `.dmn` download. BPMN and DMN changes do not persist across a browser
+page reload. See [DMN integration](../../docs/dmn.md) for host and validation contracts.

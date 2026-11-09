@@ -4,8 +4,8 @@ import { TableFontMetrics, type LabelFontStyle } from '../../src/labels/font-met
 import { wrapText } from '../../src/labels/word-wrap.js';
 
 /**
- * Specification section 4.5: wrapping must be deterministic, break at word boundaries, split
- * overlong tokens at grapheme clusters, honour explicit newlines, and never truncate.
+ * Specification section 4.5: wrapping must be deterministic, break only between words, keep an
+ * overlong word whole on its own line, honour explicit newlines, and never truncate.
  *
  * The table metrics provider makes every character exactly 6px wide at the 10px font size used
  * here, so expected line breaks are arithmetic rather than dependent on a font rasteriser.
@@ -43,12 +43,21 @@ describe('wrapText', () => {
     expect(wrapText('one\n\ntwo', 600, style, metrics)).toEqual(['one', '', 'two']);
   });
 
-  it('splits a single token that is wider than the line', () => {
-    // Nothing is dropped: the pieces reassemble to the original token.
-    const lines = wrapText('abcdefghijklmnopqrstuvwxy', TEN_CHARACTERS, style, metrics);
+  it('keeps a single word that is wider than the line whole on its own line', () => {
+    const lines = wrapText('go abcdefghijklmnopqrstuvwxy now', TEN_CHARACTERS, style, metrics);
 
-    expect(lines).toEqual(['abcdefghij', 'klmnopqrst', 'uvwxy']);
-    expect(lines.join('')).toBe('abcdefghijklmnopqrstuvwxy');
+    expect(lines).toEqual(['go', 'abcdefghijklmnopqrstuvwxy', 'now']);
+  });
+
+  it('does not break a hyphenated word at the hyphen', () => {
+    expect(wrapText('risk-category', TEN_CHARACTERS, style, metrics)).toEqual(['risk-category']);
+  });
+
+  it('still wraps CJK text, which has no spaces, at word boundaries', () => {
+    const lines = wrapText('\u4ed8\u6b3e\u5ba1\u6279\u6d41\u7a0b\u7ba1\u7406\u7cfb\u7edf\u8bbe\u7f6e', 6 * 4, style, metrics);
+
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.join('')).toBe('\u4ed8\u6b3e\u5ba1\u6279\u6d41\u7a0b\u7ba1\u7406\u7cfb\u7edf\u8bbe\u7f6e');
   });
 
   it('never truncates: every character survives wrapping', () => {
@@ -56,13 +65,6 @@ describe('wrapText', () => {
     const lines = wrapText(text, TEN_CHARACTERS, style, metrics);
 
     expect(lines.join(' ')).toBe(text);
-  });
-
-  it('keeps an astral character intact when splitting an overlong token', () => {
-    // Emoji are surrogate pairs; a UTF-16 split would produce two replacement characters.
-    const lines = wrapText('AAAAAAAAAA\u{1F600}', TEN_CHARACTERS, style, metrics);
-
-    expect(lines).toEqual(['AAAAAAAAAA', '\u{1F600}']);
   });
 
   it('emits a single line for an empty string rather than nothing', () => {

@@ -1,7 +1,7 @@
 # ![Blazor BPMN Editor](assets/blazor-bpmn-editor-banner.svg)
 
-A BPMN 2.0 diagram editor component library for Blazor. Blazor owns the chrome; a TypeScript module
-owns an SVG canvas rendered by JointJS (`@joint/core`, open source only).
+BPMN 2.0 and DMN 1.6 authoring components for Blazor. Blazor owns the chrome; a TypeScript module
+owns the BPMN SVG canvas rendered by JointJS (`@joint/core`, open source only).
 
 Built against two documents in `assets/`: a 1389-line notation and behaviour
 [specification](assets/BPMN-2.0-Editor-Specification.md), and the
@@ -28,6 +28,12 @@ Existing third-party license files and attribution remain applicable.
 | [`Hasseware.AspNetCore.Components.Bpmn`](src/Bpmn/README.md) | Core model, session/state, canvas, base contracts and intrinsic overlays; no Fluent dependency | None |
 | [`Hasseware.AspNetCore.Components.BpmnEditor`](src/BpmnEditor/README.md) | Standard HTML editor composition and chrome | Core only |
 | [`Hasseware.FluentUI.AspNetCore.Components.BpmnEditor`](src/FluentUI.BpmnEditor/README.md) | Fluent UI v5 editor composition and chrome | Core only; also Fluent UI and Icons |
+| [`Hasseware.AspNetCore.Components.Dmn`](src/Dmn/README.md) | DMN 1.6 model, XML interchange, validation and shared diagram foundation | None |
+| [`Hasseware.AspNetCore.Components.DmnEditor`](src/DmnEditor/README.md) | Standard HTML DMN editor | DMN Core only |
+| [`Hasseware.FluentUI.AspNetCore.Components.DmnEditor`](src/FluentUI.DmnEditor/README.md) | Fluent UI DMN editor | DMN Core and Fluent UI |
+| [`Hasseware.AspNetCore.Components.Bpmn.Dmn`](src/Bpmn.Dmn/README.md) | Optional BPMN Business Rule Task decision-binding bridge | Core only |
+| [`Hasseware.AspNetCore.Components.BpmnEditor.Dmn`](src/BpmnEditor.Dmn/README.md) | Optional standard BPMN decision picker and navigation | Core, standard kit and decision bridge |
+| [`Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Dmn`](src/FluentUI.BpmnEditor.Dmn/README.md) | Optional Fluent BPMN decision picker and navigation | Core, Fluent kit and decision bridge |
 | [`Hasseware.AspNetCore.Components.Bpmn.CamundaFeel`](src/Bpmn.CamundaFeel/README.md) | Optional rich FEEL expression editor | Core only |
 | [`Hasseware.AspNetCore.Components.Bpmn.FeelSharp`](src/Bpmn.FeelSharp/README.md) | Managed rich FEEL editor and opt-in server evaluation | Core + FeelSharp |
 | [`Hasseware.FluentUI.AspNetCore.Components.Bpmn.FeelSharp`](src/FluentUI.Bpmn.FeelSharp/README.md) | Fluent UI rendering of the managed FEEL editor | FeelSharp extension + Fluent UI |
@@ -45,7 +51,7 @@ Existing third-party license files and attribution remain applicable.
 | [`Hasseware.AspNetCore.Components.Bpmn.Storage.FileSystem`](src/Bpmn.Storage.FileSystem/README.md) | Preview: a document store over a folder of files | Core only |
 | [`Hasseware.AspNetCore.Components.Bpmn.Storage.Testing`](tests/Bpmn.Storage.Testing/README.md) | Preview: the contract suite every document store must pass; test-only | Core and xUnit v3 |
 
-Package consumers need .NET 10, not Node.js. Register `AddBpmnEditor()` for the standard kit,
+Package consumers need .NET 11, not Node.js. Register `AddBpmnEditor()` for the standard kit,
 `AddFluentBpmnEditor()` for the Fluent kit, or `AddBpmnComponents()` for Core alone. The Fluent host
 must also register `AddFluentUIComponents()` itself. Each kit's README lists its stylesheet setup.
 
@@ -54,6 +60,14 @@ flowchart LR
     Standard["BpmnEditor: standard kit"] --> Core["Bpmn: Core"]
     Fluent["FluentUI.BpmnEditor: Fluent kit"] --> Core
     Fluent --> FluentUI["Fluent UI + Icons"]
+    DmnStandard["DmnEditor: standard DMN kit"] --> DmnCore["Dmn: independent DMN Core"]
+    DmnFluent["FluentUI.DmnEditor: Fluent DMN kit"] --> DmnCore
+    DmnFluent --> FluentUI
+    DecisionBridge["Bpmn.Dmn: optional decision bridge"] --> Core
+    StandardDecision["BpmnEditor.Dmn: standard BPMN decision UI"] --> Standard
+    StandardDecision --> DecisionBridge
+    FluentDecision["FluentUI.BpmnEditor.Dmn: Fluent BPMN decision UI"] --> Fluent
+    FluentDecision --> DecisionBridge
     Feel["Bpmn.CamundaFeel: optional rich editor"] --> Core
     FeelSharp["Bpmn.FeelSharp: managed editor and opt-in evaluation"] --> Core
     FluentFeelSharp["FluentUI.Bpmn.FeelSharp: Fluent FEEL editor"] --> FeelSharp
@@ -83,6 +97,10 @@ its own defaults, with host overrides taking precedence.
 | [`src/Bpmn`](src/Bpmn/README.md) | Core model, headless editor, canvas and intrinsic overlays; no Fluent dependency |
 | [`src/BpmnEditor`](src/BpmnEditor/README.md) | `Hasseware.AspNetCore.Components.BpmnEditor`: standard HTML composition and chrome; depends only on Core |
 | [`src/FluentUI.BpmnEditor`](src/FluentUI.BpmnEditor/README.md) | Fluent UI v5 composition and chrome; independent of Standard |
+| [`src/Dmn`](src/Dmn/README.md) | Independent DMN 1.6 model, XML interchange, validation and shared components |
+| [`src/DmnEditor`](src/DmnEditor/README.md), [`src/FluentUI.DmnEditor`](src/FluentUI.DmnEditor/README.md) | Standalone standard HTML and Fluent UI DMN editors |
+| [`src/Bpmn.Dmn`](src/Bpmn.Dmn/README.md) | Optional headless Business Rule Task decision-binding bridge |
+| [`src/BpmnEditor.Dmn`](src/BpmnEditor.Dmn/README.md), [`src/FluentUI.BpmnEditor.Dmn`](src/FluentUI.BpmnEditor.Dmn/README.md) | Optional BPMN decision pickers and navigation for each kit |
 | [`src/Bpmn.Scripts`](src/Bpmn.Scripts/README.md) | The TypeScript canvas, bundled by esbuild into the library's static web assets |
 | [`src/Bpmn.CamundaFeel`](src/Bpmn.CamundaFeel/README.md) | Optional rich FEEL editor Razor class library |
 | [`src/Bpmn.CamundaFeel.Scripts`](src/Bpmn.CamundaFeel.Scripts/README.md) | esbuild bundle of `@bpmn-io/feel-editor` and CodeMirror for the optional package |
@@ -113,10 +131,15 @@ its own defaults, with host overrides taking precedence.
 | [`tests/Bpmn.Storage.FileSystem.Tests`](tests/Bpmn.Storage.FileSystem.Tests) | The file store against the store contract, plus links, case, locking and layout |
 | [`tests/Bpmn.Editor.Tests`](tests/Bpmn.Editor.Tests) | Standard chrome, property entry, composition and package-boundary tests |
 | [`tests/Bpmn.FluentEditor.Tests`](tests/Bpmn.FluentEditor.Tests) | Fluent chrome, package-boundary and shared kit parity tests |
+| [`tests/Dmn.Tests`](tests/Dmn.Tests), [`tests/Dmn.Fixtures`](tests/Dmn.Fixtures) | DMN interchange, validation, editing and original fixture corpus |
+| [`tests/Dmn.Editor.Tests`](tests/Dmn.Editor.Tests), [`tests/Dmn.FluentEditor.Tests`](tests/Dmn.FluentEditor.Tests) | Standard and Fluent DMN component and kit tests |
+| [`tests/Bpmn.Dmn.Tests`](tests/Bpmn.Dmn.Tests), [`tests/BpmnEditor.Dmn.Tests`](tests/BpmnEditor.Dmn.Tests), [`tests/FluentUI.BpmnEditor.Dmn.Tests`](tests/FluentUI.BpmnEditor.Dmn.Tests) | Decision binding, catalog and BPMN picker tests |
 | [`tests/Bpmn.E2E.Tests`](tests/Bpmn.E2E.Tests/README.md) | Playwright tests against the running playground |
 | [`tests/Bpmn.Benchmarks`](tests/Bpmn.Benchmarks) | BenchmarkDotNet measurements for XML I/O, edits and the accessible graph |
-| [`playground/Bpmn.Demo`](playground/Bpmn.Demo/README.md) | Host app and the sample BPMN corpus |
-| [`playground/Bpmn.Demo.Client`](playground/Bpmn.Demo.Client/README.md) | The WebAssembly client and the review pages |
+| [`playground/Bpmn.Demo`](playground/Bpmn.Demo/README.md) | Plain HTML host and the canonical sample corpus |
+| [`playground/Bpmn.Demo.Client`](playground/Bpmn.Demo.Client/README.md) | Plain HTML WebAssembly review pages |
+| [`playground/Bpmn.Fluent.Demo`](playground/Bpmn.Fluent.Demo/README.md), [`Bpmn.Fluent.Demo.Client`](playground/Bpmn.Fluent.Demo.Client/README.md) | Fluent UI host and matching WebAssembly pages |
+| [`playground/Bpmn.Demo.Shared`](playground/Bpmn.Demo.Shared/README.md) | Shared document hosting, gallery, templates, configuration and localization |
 
 Shared inputs live at the root: [`rules/`](rules/README.md) holds the declarative connection-rule
 table both runtimes read, and the case table both evaluate it against, and [`icons/`](icons/README.md) holds the generated glyph manifest and the
@@ -133,11 +156,14 @@ vendored font it derives from.
   constraints; FEEL/JUEL syntax warnings are advisory, not expression execution.
 - **Interchange:** BPMN XML with canonical/fidelity export and versioned JSON model interchange;
   unknown vendor extensions remain preserved rather than silently discarded.
+- **DMN 1.6:** independent model, source-preserving `.dmn` interchange and standard or Fluent
+  authoring; optional BPMN Business Rule Task links. Hosts own persistence, imports and access.
+  Decision execution and deployment are outside these packages. See [DMN integration](docs/dmn.md).
 - **Properties and templates:** opt-in Camunda 7 and Zeebe schemas/templates, grouped properties,
   template icons, and templated Blazor groups/entries with a plug-in editor registry.
 - **FEEL editing:** JavaScript-free standard control, optional Camunda/CodeMirror editor, or
   FeelSharp editor with managed highlighting/completion and minimal DOM interop (no editor plugins).
-  A separate Fluent FeelSharp extension supplies Fluent controls and is used by both demos.
+  A separate Fluent FeelSharp extension supplies Fluent controls in the Fluent demo.
   FeelSharp server evaluation is separately opt-in; editing never evaluates expressions.
 - **Accessibility:** configurable keyboard navigation, accessible graph/names and live summaries,
   associated property errors, and forced-colors support.
@@ -203,10 +229,12 @@ colored arrows consistent across views; keep relationships aligned with the comp
 
 ## Build and check
 
-Source builds require .NET 10 and Node.js/npm. C# stays at version 14 even when a newer SDK
-is installed, so analyzer fixes cannot introduce syntax unsupported by the .NET 10 SDK.
+Source builds require .NET 11 and Node.js/npm. C# stays at version 15 even when a newer SDK
+is installed, so analyzer fixes cannot introduce syntax unsupported by the .NET 11 SDK.
 XML documentation output is enabled for C# projects because build-time unused-import
 analysis requires it; tests and playground projects remain exempt from missing-comment warnings.
+Root `Directory.Build.props` owns shared .NET defaults; folder props scope packaging, testing and
+playground policy. Both Roslyn generators retain explicit `netstandard2.0` targets.
 JavaScript SDK projects need npm packages: `Bpmn.Scripts` for the canvas,
 `Bpmn.CamundaFeel.Scripts` for the optional Camunda editor, and `Bpmn.FeelSharp.Scripts`
 for the managed editor's DOM bridge (build-time dependencies only).
@@ -218,11 +246,15 @@ cd src\Bpmn.Scripts && npm ci && npm run check && npm run build
 cd ..\Bpmn.CamundaFeel.Scripts && npm ci && npm run build
 cd ..\Bpmn.FeelSharp.Scripts && npm ci && npm test
 cd ..\.. && dotnet build BlazorBpmnEditor.slnx -c Release
-& tests\Bpmn.Tests\bin\Release\net10.0\Hasseware.AspNetCore.Components.Bpmn.Tests.exe
-& tests\Bpmn.Editor.Tests\bin\Release\net10.0\Hasseware.AspNetCore.Components.BpmnEditor.Tests.exe
-& tests\Bpmn.FluentEditor.Tests\bin\Release\net10.0\Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Tests.exe
+& tests\Bpmn.Tests\bin\Release\net11.0\Hasseware.AspNetCore.Components.Bpmn.Tests.exe
+& tests\Bpmn.Editor.Tests\bin\Release\net11.0\Hasseware.AspNetCore.Components.BpmnEditor.Tests.exe
+& tests\Bpmn.FluentEditor.Tests\bin\Release\net11.0\Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Tests.exe
 dotnet run --project playground/Bpmn.Demo --urls http://localhost:5400
+dotnet run --project playground/Bpmn.Fluent.Demo --urls http://localhost:5401
 ```
+
+The first host uses plain HTML controls; the second uses Fluent UI. Routes match on separate
+origins, and `?plain=` cannot switch kits.
 
 The unit suites use xUnit executable runners; `dotnet test` currently reports zero tests.
 

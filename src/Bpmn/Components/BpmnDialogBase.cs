@@ -83,6 +83,10 @@ public abstract class BpmnDialogBase : ComponentBase, IAsyncDisposable
                 await OnClosed.InvokeAsync();
             }
         }
+        catch (JSDisconnectedException)
+        {
+            // The circuit no longer has a browser to show or close the modal in.
+        }
         finally
         {
             _transitioning = false;

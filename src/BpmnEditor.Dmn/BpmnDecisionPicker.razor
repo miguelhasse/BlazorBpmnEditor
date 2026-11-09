@@ -1,0 +1,167 @@
+@inherits BpmnPropertyEntryComponent
+
+<div class="@(Block + "__property")" title="@Entry.Tooltip" data-bpmn-decision-picker>
+    <label class="@(Block + "__label")" for="@_referenceId">@Entry.Label</label>
+    <input id="@_referenceId" class="@(Block + "__text")" type="text" value="@Entry.Value" readonly
+           aria-invalid="@(Entry.Error is { Length: > 0 } ? "true" : null)"
+           aria-describedby="@(Entry.Error is { Length: > 0 } ? ErrorId : null)" data-decision-field="current" />
+    <BpmnPropertyEntryHelp Context="@(Context with { ErrorId = ErrorId })" />
+
+    @if (IsEnabled && ProfileId is { Length: > 0 } profileId)
+    {
+        <p data-decision-profile>@ProfileLabel(profileId)</p>
+        <BpmnDecisionOpen ProfileId="@profileId" ExpectedElementId="@Context.ElementId" />
+        @if (CanEdit)
+        {
+            @if (!_choosing)
+            {
+                <button type="button" disabled="@_committing" data-decision-action="choose" @onclick="StartChoosingAsync">@Text("Decision.Choose")</button>
+                <button type="button" disabled="@_committing" data-decision-action="edit-binding" @onclick="StartEditingBinding">@Text("Decision.EditBinding")</button>
+                @if (_statusKey is not null)
+                {
+                    <p id="@_statusId" role="@(_statusIsError ? "alert" : "status")" data-decision-status>@StatusText</p>
+                }
+            }
+            else
+            {
+                <section class="bpmn-decision-picker" role="region" aria-label="@Text("Decision.Title")">
+                    @if (!_manual)
+                    {
+                        <label for="@_searchId">@Text("Decision.SearchLabel")</label>
+                        <input id="@_searchId" type="search" value="@_searchText" disabled="@_saving"
+                               data-decision-field="search" @oninput="SearchTextChanged" />
+                        <button type="button" disabled="@(_saving || _searching || _committing)" data-decision-action="search" @onclick="SearchAsync">@Text("Decision.Search")</button>
+                    }
+                    <button type="button" disabled="@_committing" data-decision-action="cancel" @onclick="CancelChoosing">@Text("Decision.Cancel")</button>
+
+                    @if (_statusKey is not null)
+                    {
+                        <p id="@_statusId" role="@(_statusIsError ? "alert" : "status")" data-decision-status>@StatusText</p>
+                    }
+
+                    @if (_results.Count > 0)
+                    {
+                        <ul aria-label="@Text("Decision.Results")" data-decision-results>
+                            @foreach (var decision in _results)
+                            {
+                                <li>
+                                    <button type="button" disabled="@_saving" aria-label="@DecisionLabel(decision)"
+                                            data-decision-action="select"
+                                            aria-pressed="@(_selected == decision ? "true" : "false")"
+                                            @onclick="@(() => SelectDecision(decision))">
+                                        @(decision.DisplayName ?? decision.DecisionId)
+                                    </button>
+                                    <span>@decision.DecisionId · @decision.ModelNamespace · @decision.DocumentId</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+
+                    @if (_draft is { } draft && (_manual || _selected is not null))
+                    {
+                        @if (_selected is { } selected)
+                        {
+                            <p data-decision-selected><strong>@Text("Decision.Selected"):</strong> @DecisionLabel(selected)</p>
+                        }
+                        <fieldset disabled="@_saving">
+                            <legend>@Text("Decision.BindingFields")</legend>
+                            @if (_manual && IntegrationContext?.BindingEditor is null && draft is Camunda7DecisionBinding referenceCamunda)
+                            {
+                                <label for="@(_fieldsId + "-reference")">@Text("Decision.Reference")</label>
+                                <input id="@(_fieldsId + "-reference")" type="text" required value="@referenceCamunda.DecisionRef"
+                                       aria-invalid="@Invalid("decisionRef")" aria-describedby="@DescribedBy("decisionRef")"
+                                       data-decision-field="reference"
+                                       @oninput="@(args => UpdateCamunda(d => d with { DecisionRef = Value(args) }))" />
+                            }
+                            else if (_manual && IntegrationContext?.BindingEditor is null && draft is ZeebeDecisionBinding referenceZeebe)
+                            {
+                                <label for="@(_fieldsId + "-reference")">@Text("Decision.Reference")</label>
+                                <input id="@(_fieldsId + "-reference")" type="text" required value="@referenceZeebe.DecisionId"
+                                       aria-invalid="@Invalid("decisionId")" aria-describedby="@DescribedBy("decisionId")"
+                                       data-decision-field="reference"
+                                       @oninput="@(args => UpdateZeebe(d => d with { DecisionId = Value(args) }))" />
+                            }
+                            @if (_manual && draft.IsDynamicReference)
+                            {
+                                <p role="status">@Text("Decision.DynamicWarning")</p>
+                            }
+                            @if (IntegrationContext?.BindingEditor is { } hostEditor)
+                            {
+                                @hostEditor(DraftEditorContext(_selected, draft))
+                            }
+                            else if (draft is Camunda7DecisionBinding camunda)
+                            {
+                                <label for="@(_fieldsId + "-binding")">@Text("Decision.Binding")</label>
+                                <input id="@(_fieldsId + "-binding")" type="text" value="@camunda.DecisionRefBinding"
+                                       aria-invalid="@Invalid("decisionRefBinding")"
+                                       aria-describedby="@DescribedBy("decisionRefBinding", _fieldsId + "-binding-help")"
+                                       data-decision-field="binding"
+                                       @oninput="@(args => UpdateCamunda(d => d with { DecisionRefBinding = Value(args) }))" />
+                                <small id="@(_fieldsId + "-binding-help")">@Text("Decision.CamundaBindingHelp")</small>
+                                <label for="@(_fieldsId + "-version")">@Text("Decision.Version")</label>
+                                <input id="@(_fieldsId + "-version")" type="text" value="@camunda.DecisionRefVersion"
+                                       required="@(camunda.EffectiveBinding == "version")"
+                                       aria-invalid="@Invalid("decisionRefVersion")" aria-describedby="@DescribedBy("decisionRefVersion")"
+                                       data-decision-field="version"
+                                       @oninput="@(args => UpdateCamunda(d => d with { DecisionRefVersion = Value(args) }))" />
+                                <label for="@(_fieldsId + "-tag")">@Text("Decision.VersionTag")</label>
+                                <input id="@(_fieldsId + "-tag")" type="text" value="@camunda.DecisionRefVersionTag"
+                                       required="@(camunda.EffectiveBinding == "versionTag")"
+                                       aria-invalid="@Invalid("decisionRefVersionTag")" aria-describedby="@DescribedBy("decisionRefVersionTag")"
+                                       data-decision-field="version-tag"
+                                       @oninput="@(args => UpdateCamunda(d => d with { DecisionRefVersionTag = Value(args) }))" />
+                                <label for="@(_fieldsId + "-mapping")">@Text("Decision.ResultMapping")</label>
+                                <input id="@(_fieldsId + "-mapping")" type="text" value="@camunda.MapDecisionResult"
+                                       aria-invalid="@Invalid("mapDecisionResult")"
+                                       aria-describedby="@DescribedBy("mapDecisionResult", _fieldsId + "-mapping-help")"
+                                       data-decision-field="mapper"
+                                       @oninput="@(args => UpdateCamunda(d => d with { MapDecisionResult = Value(args) }))" />
+                                <small id="@(_fieldsId + "-mapping-help")">@Text("Decision.ResultMappingHelp")</small>
+                                <label for="@(_fieldsId + "-result")">@Text("Decision.ResultVariable")</label>
+                                <input id="@(_fieldsId + "-result")" type="text" value="@camunda.ResultVariable"
+                                       aria-invalid="@Invalid("resultVariable")" aria-describedby="@DescribedBy("resultVariable")"
+                                       data-decision-field="result-variable"
+                                       @oninput="@(args => UpdateCamunda(d => d with { ResultVariable = Value(args) }))" />
+                                <label for="@(_fieldsId + "-tenant")">@Text("Decision.Tenant")</label>
+                                <input id="@(_fieldsId + "-tenant")" type="text" value="@camunda.DecisionRefTenantId"
+                                       aria-invalid="@Invalid("decisionRefTenantId")" aria-describedby="@DescribedBy("decisionRefTenantId")"
+                                       data-decision-field="tenant"
+                                       @oninput="@(args => UpdateCamunda(d => d with { DecisionRefTenantId = Value(args) }))" />
+                            }
+                            else if (draft is ZeebeDecisionBinding zeebe)
+                            {
+                                <label for="@(_fieldsId + "-result")">@Text("Decision.ResultVariable")</label>
+                                <input id="@(_fieldsId + "-result")" type="text" required value="@zeebe.ResultVariable"
+                                       aria-invalid="@Invalid("resultVariable")" aria-describedby="@DescribedBy("resultVariable")"
+                                       data-decision-field="result-variable"
+                                       @oninput="@(args => UpdateZeebe(d => d with { ResultVariable = Value(args) }))" />
+                                <label for="@(_fieldsId + "-binding")">@Text("Decision.Binding")</label>
+                                <input id="@(_fieldsId + "-binding")" type="text" value="@zeebe.BindingType"
+                                       aria-invalid="@Invalid("bindingType")"
+                                       aria-describedby="@DescribedBy("bindingType", _fieldsId + "-binding-help")"
+                                       data-decision-field="binding"
+                                       @oninput="@(args => UpdateZeebe(d => d with { BindingType = Value(args) }))" />
+                                <small id="@(_fieldsId + "-binding-help")">@Text("Decision.ZeebeBindingHelp")</small>
+                                <label for="@(_fieldsId + "-tag")">@Text("Decision.VersionTag")</label>
+                                <input id="@(_fieldsId + "-tag")" type="text" value="@zeebe.VersionTag"
+                                       required="@(zeebe.EffectiveBinding == "versionTag")"
+                                       aria-invalid="@Invalid("versionTag")" aria-describedby="@DescribedBy("versionTag")"
+                                       data-decision-field="version-tag"
+                                       @oninput="@(args => UpdateZeebe(d => d with { VersionTag = Value(args) }))" />
+                            }
+                            else
+                            {
+                                <p>@Text("Decision.HostFields")</p>
+                            }
+                            <button type="button" data-decision-action="apply" @onclick="ApplyAsync">@Text("Decision.Apply")</button>
+                        </fieldset>
+                    }
+                </section>
+            }
+        }
+    }
+    else if (IsEnabled)
+    {
+        <p role="status" data-decision-status>@Text("Decision.Unavailable")</p>
+    }
+</div>

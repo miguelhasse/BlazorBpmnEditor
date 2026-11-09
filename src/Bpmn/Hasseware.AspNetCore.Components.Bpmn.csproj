@@ -1,16 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <EnableXlfLocalization>true</EnableXlfLocalization>
     <PackageId>Hasseware.AspNetCore.Components.Bpmn</PackageId>
     <Description>Core BPMN 2.0 model, headless editor sessions, extensible component bases and SVG canvas for Blazor. No UI kit dependency.</Description>
     <PackageTags>bpmn;blazor;diagram;editor;svg;workflow</PackageTags>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-	<EmbedUntrackedSources>true</EmbedUntrackedSources>
-    <DebugType>embedded</DebugType>
 	<!-- Disable the auto-generated CSS Bundle, to use the Components.Scripts project -->
     <DisableScopedCssBundling>true</DisableScopedCssBundling>
     <ScopedCssEnabled>false</ScopedCssEnabled>

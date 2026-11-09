@@ -14,7 +14,10 @@ public partial class BpmnPropertyEntryView
     [CascadingParameter]
     private BpmnPropertyScope? Scope { get; set; }
 
-    private BpmnPropertyEditorRegistry EffectiveRegistry => Registry ?? Scope?.Editors ?? Options.Value.Properties.Editors;
+    [CascadingParameter]
+    private BpmnEditorSession? Session { get; set; }
+
+    private BpmnPropertyEditorRegistry EffectiveRegistry => Registry ?? Scope?.Editors ?? Session?.Editors ?? Options.Value.Properties.Editors;
     private readonly Dictionary<string, object> _editorParameters = [];
     private IDictionary<string, object> EditorParameters => _editorParameters;
 

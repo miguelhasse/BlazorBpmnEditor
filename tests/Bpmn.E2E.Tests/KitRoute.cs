@@ -8,21 +8,20 @@ namespace Hasseware.AspNetCore.Components.Bpmn.E2E.Tests;
 /// Chooses the demo page a test drives, so one body of tests covers both component kits.
 /// </summary>
 /// <remarks>
-/// The Fluent kit is the demo's <c>/editor</c>; the standard kit is <c>/editor?plain=true</c>. A test
-/// class runs against the standard kit through a subclass whose name starts with
+/// Both hosts expose <c>/editor</c>. A test class runs against the standard host through a subclass whose name starts with
 /// <c>Plain</c> (see <c>PlainKitTests.cs</c>); the inherited tests are discovered again there.
 /// </remarks>
 internal static class KitRoute
 {
-    internal const string Fluent = "/editor";
-    internal const string Plain = "/editor?plain=true";
+    internal const string Fluent = "fluent";
+    internal const string Plain = "plain";
 
     /// <summary>The editor route for the kit the given test class represents.</summary>
     internal static string For(object test) =>
         test.GetType().Name.StartsWith("Plain", StringComparison.Ordinal) ? Plain : Fluent;
 
     /// <summary>The editor URL for the kit the given test class represents.</summary>
-    internal static string Url(this DemoAppFixture app, object test) => $"{app.BaseUrl}{For(test)}";
+    internal static string Url(this DemoAppFixture app, object test) => app.EditorUrl(For(test));
 
     /// <summary>The diagram navigator's select, identical in class and accessible name in both kits.</summary>
     internal static ILocator DiagramSelect(this IPage page) => page.Locator(".bpmn-diagrams__select");
@@ -54,7 +53,7 @@ internal static class KitRoute
     /// <summary>
     /// Picks an option by its text from a native <c>select</c> or a Fluent select, as a user would.
     /// </summary>
-    internal static async Task PickAsync(this IPage _, ILocator select, string optionText)
+    internal static async Task PickAsync(this IPage page, ILocator select, string optionText)
     {
         if (await IsNativeAsync(select))
         {
@@ -62,12 +61,18 @@ internal static class KitRoute
             return;
         }
 
-        await select.Locator("fluent-dropdown").ClickAsync();
-        await select.Locator("fluent-option", new() { HasTextString = optionText }).ClickAsync();
+        var dropdown = await DropdownAsync(select);
+        await dropdown.ClickAsync();
+        var options = await DropdownOptionsAsync(page, dropdown);
+        await options.Filter(new()
+        {
+            HasTextRegex = new System.Text.RegularExpressions.Regex(
+                $"^\\s*{System.Text.RegularExpressions.Regex.Escape(optionText)}\\s*$"),
+        }).ClickAsync();
     }
 
     /// <summary>Picks an option by its position from a native <c>select</c> or a Fluent select.</summary>
-    internal static async Task PickAsync(this IPage _, ILocator select, int index)
+    internal static async Task PickAsync(this IPage page, ILocator select, int index)
     {
         if (await IsNativeAsync(select))
         {
@@ -75,12 +80,25 @@ internal static class KitRoute
             return;
         }
 
-        await select.Locator("fluent-dropdown").ClickAsync();
-        await select.Locator("fluent-option").Nth(index).ClickAsync();
+        var dropdown = await DropdownAsync(select);
+        await dropdown.ClickAsync();
+        var options = await DropdownOptionsAsync(page, dropdown);
+        await options.Nth(index).ClickAsync();
     }
 
     private static async Task<bool> IsNativeAsync(ILocator select) =>
         await select.EvaluateAsync<string>("element => element.tagName") == "SELECT";
+
+    private static async Task<ILocator> DropdownAsync(ILocator select) =>
+        await select.GetAttributeAsync("role") == "combobox"
+            ? select : select.GetByRole(AriaRole.Combobox);
+
+    private static async Task<ILocator> DropdownOptionsAsync(IPage page, ILocator dropdown)
+    {
+        var listboxId = await dropdown.GetAttributeAsync("aria-controls")
+            ?? throw new InvalidOperationException("The Fluent combobox must identify its listbox.");
+        return page.Locator($"[id='{listboxId}'] fluent-option");
+    }
 
     /// <summary>The import offer's accept button, found by role inside the offer.</summary>
     internal static ILocator ImportAccept(this IPage page) => page.Locator(".bpmn-import__accept");

@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.5581896">
+  <PropertyGroup>
+    <DebugAssetsDirectory>dist\</DebugAssetsDirectory>
+    <StaticWebAssetSourceId>Hasseware.AspNetCore.Components.Dmn</StaticWebAssetSourceId>
+    <IsPackable>false</IsPackable>
+    <ShouldRunNpmAudit>false</ShouldRunNpmAudit>
+    <CleanCommand>npm run clean</CleanCommand>
+    <!--
+      The SDK runs its build command unconditionally on every build and again on publish. The bundle is built by
+      BuildDmnScripts below instead, which MSBuild skips while dist\ is newer than every input.
+    -->
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+    <DmnScriptsBuildMode Condition="'$(Configuration)' == 'Release'">Release</DmnScriptsBuildMode>
+    <DmnScriptsBuildMode Condition="'$(Configuration)' != 'Release'">Debug</DmnScriptsBuildMode>
+    <DmnScriptsBuildCommand>npm run build -- --build-mode=$(DmnScriptsBuildMode)</DmnScriptsBuildCommand>
+    <DmnScriptsManifest>$(MSBuildProjectDirectory)\dist\bundle-manifest.json</DmnScriptsManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Folder Include="dist\" />
+  </ItemGroup>
+  <ItemGroup>
+    <DmnScriptsInput Include="src\**\*" />
+    <DmnScriptsInput Include="..\..\icons\dmn-icons.json;..\..\rules\dmn-rules.json" />
+    <DmnScriptsInput Include="package.json;package-lock.json;esbuild.config.mjs;tsconfig.json;eslint.config.mjs" />
+    <DmnScriptsInput Include="$(MSBuildProjectFullPath)" />
+  </ItemGroup>
+
+  <!-- dist\ holds one build mode at a time; a manifest from the other mode is stale whatever its timestamp. -->
+  <Target Name="InvalidateDmnScriptsOnBuildModeChange" Condition="Exists('$(DmnScriptsManifest)')">
+    <ReadLinesFromFile File="$(DmnScriptsManifest)">
+      <Output TaskParameter="Lines" ItemName="_DmnScriptsManifestLine" />
+    </ReadLinesFromFile>
+    <PropertyGroup>
+      <_DmnScriptsManifestText>@(_DmnScriptsManifestLine)</_DmnScriptsManifestText>
+    </PropertyGroup>
+    <Delete Files="$(DmnScriptsManifest)" Condition="!$(_DmnScriptsManifestText.Contains('&quot;buildMode&quot;: &quot;$(DmnScriptsBuildMode)&quot;'))" />
+  </Target>
+
+  <!-- esbuild.config.mjs publishes the bundle by rename and writes the manifest last, so its timestamp marks a complete build. -->
+  <Target Name="BuildDmnScripts"
+          AfterTargets="CoreCompile"
+          BeforeTargets="_RunNpmCommandForPublishAssets"
+          DependsOnTargets="RunNpmInstall;InvalidateDmnScriptsOnBuildModeChange"
+          Inputs="@(DmnScriptsInput)"
+          Outputs="$(DmnScriptsManifest);$(MSBuildProjectDirectory)\dist\Hasseware.AspNetCore.Components.Dmn.lib.module.js">
+    <Exec Command="$(DmnScriptsBuildCommand)" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
+  <!-- Publish would otherwise run the SDK's build command again regardless of BuildDmnScripts. -->
+  <Target Name="SuppressSdkPublishBuildCommand" BeforeTargets="_RunNpmCommandForPublishAssets" DependsOnTargets="BuildDmnScripts">
+    <PropertyGroup>
+      <BuildCommand></BuildCommand>
+      <PublishCommand></PublishCommand>
+    </PropertyGroup>
+  </Target>
+</Project>

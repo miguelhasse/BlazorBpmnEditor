@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -78,7 +78,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - uses: actions/setup-node@v4
         with:
@@ -87,6 +87,7 @@ jobs:
           cache-dependency-path: |
             src/Bpmn.Scripts/package-lock.json
             src/Bpmn.WebMcp.Scripts/package-lock.json
+            src/Dmn.Scripts/package-lock.json
 
       - name: Restore .NET dependencies
         run: dotnet restore BlazorBpmnEditor.slnx
@@ -115,6 +116,17 @@ jobs:
         working-directory: src/Bpmn.WebMcp.Scripts
         run: npm run check
 
+      - name: Install DMN module dependencies
+        working-directory: src/Dmn.Scripts
+        run: npm ci
+
+      - name: Check DMN module
+        working-directory: src/Dmn.Scripts
+        run: npm run check
+
+      - name: Check DMN fixture corpus
+        run: pwsh -NoProfile -File tests/Dmn.Fixtures/Validate-Fixtures.ps1
+
       - name: Check all owned-source trimming and AOT diagnostics
         shell: pwsh
         run: ./tests/Bpmn.AotSmoke/Verify-CompatibilityAnalysis.ps1
@@ -125,6 +137,15 @@ jobs:
 
       - name: Unit and component tests
         run: dotnet test tests/Bpmn.Tests/Hasseware.AspNetCore.Components.Bpmn.Tests.csproj -c Release --no-build
+
+      - name: DMN and BPMN decision integration tests
+        run: |
+          dotnet run --project tests/Dmn.Tests -c Release --no-build
+          dotnet run --project tests/Dmn.Editor.Tests -c Release --no-build
+          dotnet run --project tests/Dmn.FluentEditor.Tests -c Release --no-build
+          dotnet run --project tests/Bpmn.Dmn.Tests -c Release --no-build
+          dotnet run --project tests/BpmnEditor.Dmn.Tests -c Release --no-build
+          dotnet run --project tests/FluentUI.BpmnEditor.Dmn.Tests -c Release --no-build
 
       - name: Agent tool tests
         run: dotnet test tests/Bpmn.Tools.Tests/Hasseware.AspNetCore.Components.Bpmn.Tools.Tests.csproj -c Release --no-build
@@ -153,7 +174,14 @@ jobs:
           dotnet test tests/Bpmn.Samples.Tests/Bpmn.Samples.Tests.csproj -c Release --no-build
 
       - name: Install Playwright browsers
-        run: pwsh tests/Bpmn.E2E.Tests/bin/Release/net10.0/playwright.ps1 install chromium --with-deps
+        run: pwsh tests/Bpmn.E2E.Tests/bin/Release/net11.0/playwright.ps1 install chromium --with-deps
+
+      - name: Fluent BPMN decision picker accessibility tests
+        run: dotnet run --project tests/FluentUI.BpmnEditor.Dmn.Tests/Browser -c Release --no-build -- -maxThreads 2 -noColor
+
+      - name: DMN module browser tests
+        working-directory: src/Dmn.Scripts
+        run: npm run test:browser
 
       - name: End-to-end tests
         run: dotnet test --project tests/Bpmn.E2E.Tests/Hasseware.AspNetCore.Components.Bpmn.E2E.Tests.csproj -c Release --no-build
@@ -161,6 +189,14 @@ jobs:
       - name: Pack
         run: |
           dotnet pack src/Bpmn/Hasseware.AspNetCore.Components.Bpmn.csproj -c Release --no-build -o artifacts
+          dotnet pack src/BpmnEditor/Hasseware.AspNetCore.Components.BpmnEditor.csproj -c Release --no-build -o artifacts
+          dotnet pack src/FluentUI.BpmnEditor/Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.csproj -c Release --no-build -o artifacts
+          dotnet pack src/Dmn/Hasseware.AspNetCore.Components.Dmn.csproj -c Release --no-build -o artifacts
+          dotnet pack src/DmnEditor/Hasseware.AspNetCore.Components.DmnEditor.csproj -c Release --no-build -o artifacts
+          dotnet pack src/FluentUI.DmnEditor/Hasseware.FluentUI.AspNetCore.Components.DmnEditor.csproj -c Release --no-build -o artifacts
+          dotnet pack src/Bpmn.Dmn/Hasseware.AspNetCore.Components.Bpmn.Dmn.csproj -c Release --no-build -o artifacts
+          dotnet pack src/BpmnEditor.Dmn/Hasseware.AspNetCore.Components.BpmnEditor.Dmn.csproj -c Release --no-build -o artifacts
+          dotnet pack src/FluentUI.BpmnEditor.Dmn/Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Dmn.csproj -c Release --no-build -o artifacts
           dotnet pack src/Bpmn.Tools/Hasseware.AspNetCore.Components.Bpmn.Tools.csproj -c Release --no-build -o artifacts
           dotnet pack src/Bpmn.WebMcp/Hasseware.AspNetCore.Components.Bpmn.WebMcp.csproj -c Release --no-build -o artifacts
           dotnet pack src/Bpmn.Storage.FileSystem/Hasseware.AspNetCore.Components.Bpmn.Storage.FileSystem.csproj -c Release --no-build -o artifacts
@@ -179,15 +215,19 @@ jobs:
         run: |
           dotnet publish playground/Bpmn.Demo/Bpmn.Demo.csproj -c Release -p:TrimMode=full -o artifacts/publish-demo
           node src/Bpmn.Scripts/tools/publish-size.mjs artifacts/publish-demo/wwwroot
+          dotnet publish playground/Bpmn.Fluent.Demo/Bpmn.Fluent.Demo.csproj -c Release -p:TrimMode=full -o artifacts/publish-fluent-demo
+          node src/Bpmn.Scripts/tools/publish-size.mjs artifacts/publish-fluent-demo/wwwroot
 
       - name: Verify linked browser components and interop
         env:
           BPMN_E2E_PUBLISHED_DIRECTORY: ${{ github.workspace }}/artifacts/publish-demo
+          BPMN_E2E_FLUENT_PUBLISHED_DIRECTORY: ${{ github.workspace }}/artifacts/publish-fluent-demo
         run: >-
           dotnet run --project tests/Bpmn.E2E.Tests -c Release --no-build --
           -class '*CompatibilityTests' -class '*CanvasSmokeTests'
           -class '*FeelAuthoringTests' -class '*WebMcpTests'
-          -class '*ExecutionOverlayTests' -maxThreads 2 -noColor
+          -class '*ExecutionOverlayTests' -class '*DmnDemoTests' -maxThreads 2 -noColor
+          -class '*StandardPackageTests' -class '*DmnIntegrationDemoTests' -class '*DemoControlsTests'
 
       - uses: actions/upload-artifact@v4
         if: always()

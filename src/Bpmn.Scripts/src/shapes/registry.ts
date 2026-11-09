@@ -811,6 +811,8 @@ function edgeLabels(
 
   return [
     {
+      // The box the text was laid out in, so a drag can commit bounds of the size it was drawn at.
+      bpmnBox: { width: box.width, height: box.height },
       position: placed
         ? {
             distance: placed.distance,

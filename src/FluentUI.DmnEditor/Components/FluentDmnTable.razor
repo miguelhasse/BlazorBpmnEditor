@@ -1,0 +1,240 @@
+@namespace Hasseware.FluentUI.AspNetCore.Components.Dmn
+
+<section class="fluent-dmn-table" aria-label="@Text("DecisionTable")" data-dmn-table>
+    <h3>@Text("DecisionTable")</h3>
+    <p>@Text("OrientationNotice")</p>
+    <p>@Text("PolicyHint")</p>
+    <p data-dmn-policy-help role="status">@PolicyHelpText()</p>
+    @if (Table.HitPolicy == "COLLECT")
+    {
+        <p data-dmn-aggregation-help role="status">@AggregationHelpText()</p>
+    }
+    <div class="fluent-dmn-editor__fields">
+        @foreach (var field in TableFields())
+        {
+            <FluentDmnField @key="field.Key" Session="@Session" ReadOnly="@ReadOnly"
+                            Identifier="@field.Key" Label="@field.Label" Value="@field.Value"
+                            Command="@field.Command" CanClear="@field.CanClear" Multiline="@field.Multiline"
+                            Result="@Result" />
+        }
+    </div>
+
+    <h4>@Text("Columns")</h4>
+    @if (!ReadOnly)
+    {
+        <div class="fluent-dmn-editor__actions">
+            <FluentButton role="button" Type="ButtonType.Button" OnClick="@(() => AddColumnAsync(DmnTableColumnKind.Input))" data-dmn-action="add-input">@Text("AddInput")</FluentButton>
+            <FluentButton role="button" Type="ButtonType.Button" OnClick="@(() => AddColumnAsync(DmnTableColumnKind.Output))" data-dmn-action="add-output">@Text("AddOutput")</FluentButton>
+            <FluentButton role="button" Type="ButtonType.Button" OnClick="@(() => AddColumnAsync(DmnTableColumnKind.Annotation))" data-dmn-action="add-annotation">@Text("AddAnnotation")</FluentButton>
+        </div>
+    }
+
+    @for (var index = 0; index < Table.Inputs.Length; index++)
+    {
+        var position = index;
+        var input = Table.Inputs[position];
+        <details @key="input.Handle">
+            <summary>@Text("InputNumber", position + 1) @input.Label</summary>
+            @if (input.InputExpression?.ImportedValues is { } imported)
+            {
+                <p role="status">@Text("ImportedValuesReadOnly")</p>
+                <pre>@imported.SourceXml</pre>
+            }
+            <div class="fluent-dmn-editor__fields">
+                @foreach (var field in InputFields(input, position))
+                {
+                    <FluentDmnField @key="field.Key" Session="@Session" ReadOnly="@(ReadOnly || field.IsReadOnly)"
+                                    Identifier="@field.Key" Label="@field.Label" Value="@field.Value"
+                                    Command="@field.Command" CanClear="@field.CanClear" Multiline="@field.Multiline"
+                                    Result="@Result" />
+                }
+            </div>
+            @if (!ReadOnly)
+            {
+                <div class="fluent-dmn-editor__actions">
+                    <FluentButton role="button" Type="ButtonType.Button" Disabled="@(position == 0)" aria-disabled="@(position == 0 ? "true" : null)" OnClick="@(() => MoveColumnAsync(DmnTableColumnKind.Input, input.Handle, position - 1))" aria-label="@Text("MoveInputEarlier", position + 1)">@Text("MoveEarlier")</FluentButton>
+                    <FluentButton role="button" Type="ButtonType.Button" Disabled="@(position == Table.Inputs.Length - 1)" aria-disabled="@(position == Table.Inputs.Length - 1 ? "true" : null)" OnClick="@(() => MoveColumnAsync(DmnTableColumnKind.Input, input.Handle, position + 1))" aria-label="@Text("MoveInputLater", position + 1)">@Text("MoveLater")</FluentButton>
+                    <FluentButton role="button" Type="ButtonType.Button" OnClick="@(() => RemoveColumnAsync(DmnTableColumnKind.Input, input.Handle))" aria-label="@Text("RemoveInput", position + 1)">@Text("Remove")</FluentButton>
+                </div>
+            }
+        </details>
+    }
+    @for (var index = 0; index < Table.Outputs.Length; index++)
+    {
+        var position = index;
+        var output = Table.Outputs[position];
+        <details @key="output.Handle">
+            <summary>@Text("OutputNumber", position + 1) @output.Name</summary>
+            @if (output.DefaultOutputEntry?.ImportedValues is { } imported)
+            {
+                <p role="status">@Text("ImportedValuesReadOnly")</p>
+                <pre>@imported.SourceXml</pre>
+            }
+            <div class="fluent-dmn-editor__fields">
+                @foreach (var field in OutputFields(output, position))
+                {
+                    <FluentDmnField @key="field.Key" Session="@Session" ReadOnly="@(ReadOnly || field.IsReadOnly)"
+                                    Identifier="@field.Key" Label="@field.Label" Value="@field.Value"
+                                    Command="@field.Command" CanClear="@field.CanClear" Multiline="@field.Multiline"
+                                    Result="@Result" />
+                }
+            </div>
+            @if (!ReadOnly)
+            {
+                <div class="fluent-dmn-editor__actions">
+                    <FluentButton role="button" Type="ButtonType.Button" Disabled="@(position == 0)" aria-disabled="@(position == 0 ? "true" : null)" OnClick="@(() => MoveColumnAsync(DmnTableColumnKind.Output, output.Handle, position - 1))" aria-label="@Text("MoveOutputEarlier", position + 1)">@Text("MoveEarlier")</FluentButton>
+                    <FluentButton role="button" Type="ButtonType.Button" Disabled="@(position == Table.Outputs.Length - 1)" aria-disabled="@(position == Table.Outputs.Length - 1 ? "true" : null)" OnClick="@(() => MoveColumnAsync(DmnTableColumnKind.Output, output.Handle, position + 1))" aria-label="@Text("MoveOutputLater", position + 1)">@Text("MoveLater")</FluentButton>
+                    <FluentButton role="button" Type="ButtonType.Button" OnClick="@(() => RemoveColumnAsync(DmnTableColumnKind.Output, output.Handle))" aria-label="@Text("RemoveOutput", position + 1)">@Text("Remove")</FluentButton>
+                </div>
+            }
+        </details>
+    }
+    @for (var index = 0; index < Table.Annotations.Length; index++)
+    {
+        var position = index;
+        var annotation = Table.Annotations[position];
+        <details @key="annotation.Handle">
+            <summary>@Text("AnnotationNumber", position + 1) @annotation.Name</summary>
+            <FluentDmnField Session="@Session" ReadOnly="@ReadOnly" Identifier="@FieldKey(annotation.Handle, "name")"
+                            Label="@Text("AnnotationName", position + 1)" Value="@annotation.Name"
+                            Command="@(value => new DmnSetTableColumnPropertyCommand(Table.Handle, annotation.Handle, DmnTableColumnProperty.Name, value))"
+                            CanClear="true" Result="@Result" />
+            @if (!ReadOnly)
+            {
+                <div class="fluent-dmn-editor__actions">
+                    <FluentButton role="button" Type="ButtonType.Button" Disabled="@(position == 0)" aria-disabled="@(position == 0 ? "true" : null)" OnClick="@(() => MoveColumnAsync(DmnTableColumnKind.Annotation, annotation.Handle, position - 1))" aria-label="@Text("MoveAnnotationEarlier", position + 1)">@Text("MoveEarlier")</FluentButton>
+                    <FluentButton role="button" Type="ButtonType.Button" Disabled="@(position == Table.Annotations.Length - 1)" aria-disabled="@(position == Table.Annotations.Length - 1 ? "true" : null)" OnClick="@(() => MoveColumnAsync(DmnTableColumnKind.Annotation, annotation.Handle, position + 1))" aria-label="@Text("MoveAnnotationLater", position + 1)">@Text("MoveLater")</FluentButton>
+                    <FluentButton role="button" Type="ButtonType.Button" OnClick="@(() => RemoveColumnAsync(DmnTableColumnKind.Annotation, annotation.Handle))" aria-label="@Text("RemoveAnnotation", position + 1)">@Text("Remove")</FluentButton>
+                </div>
+            }
+        </details>
+    }
+
+    <h4>@Text("Rules")</h4>
+    @if (!HasConsistentDimensions)
+    {
+        <p role="alert">@Text("MalformedTable")</p>
+    }
+    @if (!ReadOnly)
+    {
+        <FluentButton role="button" Type="ButtonType.Button" OnClick="AddRuleAsync" data-dmn-action="add-rule">@Text("AddRule")</FluentButton>
+    }
+    <div class="fluent-dmn-table__scroll">
+        <table>
+            <caption>@Text("Rules")</caption>
+            <thead>
+                <tr>
+                    <th scope="col">@Text("Rule")</th>
+                    @for (var index = 0; index < InputCellCount; index++)
+                    {
+                        <th scope="col">@Text("InputNumber", index + 1)</th>
+                    }
+                    @for (var index = 0; index < OutputCellCount; index++)
+                    {
+                        <th scope="col">@Text("OutputNumber", index + 1)</th>
+                    }
+                    @for (var index = 0; index < AnnotationCellCount; index++)
+                    {
+                        <th scope="col">@Text("AnnotationNumber", index + 1)</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @for (var index = 0; index < Table.Rules.Length; index++)
+                {
+                    var position = index;
+                    var rule = Table.Rules[position];
+                    <tr @key="rule.Handle">
+                        <th scope="row">
+                            @Text("RuleNumber", position + 1)
+                            @if (!ReadOnly)
+                            {
+                                <div class="fluent-dmn-editor__actions">
+                                    <FluentButton role="button" Type="ButtonType.Button" Disabled="@(position == 0)" aria-disabled="@(position == 0 ? "true" : null)" OnClick="@(() => MoveRuleAsync(rule.Handle, position - 1))" aria-label="@Text("MoveRuleEarlier", position + 1)">@Text("MoveEarlier")</FluentButton>
+                                    <FluentButton role="button" Type="ButtonType.Button" Disabled="@(position == Table.Rules.Length - 1)" aria-disabled="@(position == Table.Rules.Length - 1 ? "true" : null)" OnClick="@(() => MoveRuleAsync(rule.Handle, position + 1))" aria-label="@Text("MoveRuleLater", position + 1)">@Text("MoveLater")</FluentButton>
+                                    <details data-dmn-rule-actions="@rule.Handle">
+                                        <summary>@Text("RuleActions", position + 1)</summary>
+                                        <div role="group" aria-label="@Text("RuleActions", position + 1)">
+                                            <FluentButton role="button" Type="ButtonType.Button" OnClick="@(() => InsertRuleAsync(position))" aria-label="@Text("InsertRuleBefore", position + 1)" data-dmn-action="insert-rule-before">@Text("InsertBefore")</FluentButton>
+                                            <FluentButton role="button" Type="ButtonType.Button" OnClick="@(() => InsertRuleAsync(position + 1))" aria-label="@Text("InsertRuleAfter", position + 1)" data-dmn-action="insert-rule-after">@Text("InsertAfter")</FluentButton>
+                                            <FluentButton role="button" Type="ButtonType.Button" OnClick="@(() => DuplicateRuleAsync(rule.Handle, position + 1))" aria-label="@Text("DuplicateRule", position + 1)" data-dmn-action="duplicate-rule">@Text("Duplicate")</FluentButton>
+                                            <FluentButton role="button" Type="ButtonType.Button" OnClick="@(() => RemoveRuleAsync(rule.Handle))" aria-label="@Text("RemoveRule", position + 1)" data-dmn-action="remove-rule">@Text("Remove")</FluentButton>
+                                        </div>
+                                    </details>
+                                </div>
+                            }
+                        </th>
+                        @for (var column = 0; column < InputCellCount; column++)
+                        {
+                            var cellIndex = column;
+                            <td data-dmn-cell-kind="input" data-dmn-rule="@rule.Handle" data-dmn-column="@cellIndex">
+                                @if (cellIndex < rule.InputEntries.Length)
+                                {
+                                    var entry = rule.InputEntries[cellIndex];
+                                    @foreach (var field in ExpressionFields(entry, Text("InputCell", position + 1, cellIndex + 1)))
+                                    {
+                                        <FluentDmnField @key="field.Key" Session="@Session" ReadOnly="@ReadOnly"
+                                                        Identifier="@field.Key" Label="@field.Label" Value="@field.Value"
+                                                        Command="@field.Command" CanClear="@field.CanClear" Multiline="@field.Multiline"
+                                                        Result="@Result" />
+                                    }
+                                }
+                                else
+                                {
+                                    <span>@Text("MissingCell")</span>
+                                }
+                            </td>
+                        }
+                        @for (var column = 0; column < OutputCellCount; column++)
+                        {
+                            var cellIndex = column;
+                            <td data-dmn-cell-kind="output" data-dmn-rule="@rule.Handle" data-dmn-column="@cellIndex">
+                                @if (cellIndex < rule.OutputEntries.Length)
+                                {
+                                    var entry = rule.OutputEntries[cellIndex];
+                                    @if (entry.ImportedValues is { } imported)
+                                    {
+                                        <p>@Text("ImportedValuesReadOnly")</p>
+                                        <pre>@imported.SourceXml</pre>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var field in ExpressionFields(entry, Text("OutputCell", position + 1, cellIndex + 1)))
+                                        {
+                                            <FluentDmnField @key="field.Key" Session="@Session" ReadOnly="@ReadOnly"
+                                                            Identifier="@field.Key" Label="@field.Label" Value="@field.Value"
+                                                            Command="@field.Command" CanClear="@field.CanClear" Multiline="@field.Multiline"
+                                                            Result="@Result" />
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    <span>@Text("MissingCell")</span>
+                                }
+                            </td>
+                        }
+                        @for (var column = 0; column < AnnotationCellCount; column++)
+                        {
+                            var cellIndex = column;
+                            <td data-dmn-cell-kind="annotation" data-dmn-rule="@rule.Handle" data-dmn-column="@cellIndex">
+                                @if (cellIndex < rule.AnnotationEntries.Length)
+                                {
+                                    var entry = rule.AnnotationEntries[cellIndex];
+                                    <FluentDmnField Session="@Session" ReadOnly="@ReadOnly" Identifier="@FieldKey(entry.Handle, "text")"
+                                                    Label="@Text("AnnotationCell", position + 1, cellIndex + 1)" Value="@entry.Text"
+                                                    Command="@(value => new DmnSetTableAnnotationCommand(Table.Handle, entry.Handle, value))"
+                                                    Multiline="true" Result="@Result" />
+                                }
+                                else
+                                {
+                                    <span>@Text("MissingCell")</span>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

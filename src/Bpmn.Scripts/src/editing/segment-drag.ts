@@ -102,8 +102,10 @@ export class SegmentDragController {
     const paper = this.#paper;
     const target = event.target as Element | null;
 
-    // The tools have their own gestures: the end handles drag an end, the button deletes.
+    // The tools have their own gestures: the end handles drag an end, the button deletes. A label
+    // is dragged on its own, by JointJS, and committed by the label-drag controller.
     if (paper === null || this.#gesture !== null || target?.closest('.joint-tools') != null) return;
+    if (target?.closest('[label-idx]') != null) return;
     if ((event.originalEvent as MouseEvent | undefined)?.button !== undefined
       && (event.originalEvent as MouseEvent).button !== 0) return;
 

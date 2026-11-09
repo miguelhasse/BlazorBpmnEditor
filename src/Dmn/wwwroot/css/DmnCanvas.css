@@ -1,0 +1,468 @@
+/*
+ * DRD canvas host, mirroring BpmnCanvas.css. JointJS owns everything inside .dmn-joint-paper;
+ * Blazor only sizes the host and renders the delete confirmation next to it.
+ *
+ * The host is hidden until the TypeScript module marks it mounted, so a page without scripts keeps
+ * the accessible fallback (DmnDiagramFallback) instead of an empty box.
+ */
+
+/* The history shortcut scope only listens for keys; it must not become a layout box between an editor and its host. */
+[data-dmn-history-scope] {
+  display: contents;
+}
+
+.dmn-diagram-surface {
+  position: relative;
+}
+
+.dmn-joint-diagram {
+  position: relative;
+  display: none;
+  inline-size: 100%;
+  block-size: var(--dmn-canvas-height, 28rem);
+  min-inline-size: 0;
+  min-block-size: 12rem;
+  overflow: hidden;
+  color: var(--dmn-stroke);
+  background: var(--dmn-canvas-background);
+  font-family: var(--dmn-font-family);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.dmn-joint-diagram[data-dmn-mounted='true'] {
+  display: block;
+}
+
+.dmn-joint-diagram:focus-visible {
+  outline: 2px solid Highlight;
+  outline-offset: -2px;
+}
+
+.dmn-diagram-surface[data-dmn-joint-mounted='true'] .dmn-diagram-fallback > :is(.dmn-diagram__canvas, .dmn-diagram__message) {
+  display: none;
+}
+
+.dmn-joint-paper {
+  position: absolute;
+  inset: 0;
+}
+
+/* JointJS renders its root SVG as a direct child of the mount element. */
+.dmn-joint-paper > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.dmn-canvas--panning,
+.dmn-canvas--panning .joint-cell {
+  cursor: grabbing;
+}
+
+.dmn-joint-diagram[data-dmn-readonly='false'] .dmn-shape {
+  cursor: move;
+}
+
+.dmn-joint-diagram .dmn-edge {
+  cursor: pointer;
+}
+
+/* Status announcements for assistive technology: visually hidden, never display:none. */
+.dmn-canvas-status,
+.dmn-canvas-summary {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Alignment guides; the stroke width is set in paper units so a guide stays one pixel wide. */
+.dmn-snapline {
+  stroke: var(--dmn-guide-color);
+  stroke-dasharray: 4 3;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
+
+/* The tools layer: resize, label, reconnect and connect handles (the context pad). */
+.dmn-canvas-tools {
+  pointer-events: none;
+}
+
+.dmn-handle {
+  pointer-events: all;
+  fill: var(--dmn-fill);
+  stroke: var(--dmn-selection-color);
+  cursor: pointer;
+}
+
+/* BPMN's resize tool: square handles on the eight anchors of a resizable container. */
+.dmn-resize-tool {
+  fill: var(--dmn-selection-color);
+  stroke: var(--dmn-fill);
+  stroke-width: 1.5;
+}
+
+.dmn-handle--label {
+  cursor: move;
+}
+
+.dmn-handle--divider {
+  rx: 3px;
+  cursor: ns-resize;
+}
+
+.dmn-canvas--invalid-drop {
+  cursor: not-allowed;
+}
+
+/* As in BPMN, a connector's label is dragged by the label itself; read-only, a press selects it. */
+.dmn-label__hit {
+  pointer-events: none;
+}
+
+[data-dmn-edge-label] .dmn-label__hit {
+  pointer-events: all;
+}
+
+.dmn-joint-diagram[data-dmn-readonly='false'] [data-dmn-edge-label] .dmn-label__hit {
+  cursor: move;
+}
+
+/* BPMN's connector ends: an invisible grab area, so only the line's own end shows. */
+.dmn-endpoint-handle {
+  fill: none;
+  stroke: transparent;
+  cursor: move;
+}
+
+.dmn-handle:focus-visible {
+  outline: none;
+  stroke: Highlight;
+  stroke-width: 3px;
+}
+
+/* BPMN's connector remove tool: a red disc with a cross. */
+.dmn-remove-tool {
+  cursor: pointer;
+}
+
+.dmn-remove-tool__button {
+  fill: var(--dmn-error-color);
+  stroke: none;
+}
+
+.dmn-remove-tool__glyph {
+  fill: none;
+  stroke: var(--dmn-fill);
+  stroke-width: 2;
+}
+
+.dmn-remove-tool:focus-visible .dmn-remove-tool__button {
+  stroke: Highlight;
+  stroke-width: 3px;
+}
+
+/* BPMN's connect tool: a disc with a plus glyph beside a hovered or selected shape. */
+.dmn-connect-tool {
+  cursor: crosshair;
+}
+
+.dmn-connect-tool__button {
+  fill: var(--dmn-selection-color);
+  stroke: var(--dmn-fill);
+  stroke-width: 1.5;
+  transition: r 100ms ease-out;
+}
+
+.dmn-connect-tool:hover .dmn-connect-tool__button {
+  r: 9;
+}
+
+.dmn-connect-tool__glyph {
+  fill: none;
+  stroke: var(--dmn-fill);
+  stroke-width: 1.5;
+}
+
+.dmn-connect-tool:focus-visible .dmn-connect-tool__button {
+  stroke: Highlight;
+  stroke-width: 3px;
+}
+
+/* Shapes the live rules reject while a requirement is being drawn, dimmed as on the BPMN canvas. */
+.joint-paper.dmn-connecting .joint-element:not(.dmn-connect-available):not(.dmn-connect-source) {
+  opacity: 0.3;
+}
+
+/* The provisional requirement drawn while connecting or reconnecting. */
+.dmn-connect-preview {
+  fill: none;
+  stroke: var(--dmn-selection-color);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dmn-connect-tool__button {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .dmn-handle,
+  .dmn-resize-tool,
+  .dmn-connect-tool__button {
+    fill: Highlight;
+    stroke: Canvas;
+  }
+
+  .dmn-connect-tool__glyph {
+    stroke: Canvas;
+  }
+
+  .dmn-endpoint-handle {
+    fill: none;
+    stroke: transparent;
+  }
+
+  .dmn-remove-tool__button {
+    fill: Mark;
+  }
+
+  .dmn-remove-tool__glyph {
+    stroke: MarkText;
+  }
+
+  .dmn-connect-preview {
+    stroke: Highlight;
+  }
+}
+/* The rectangular-selection band, drawn in the tools layer. */
+.dmn-rubber-band {
+  pointer-events: none;
+  stroke: var(--dmn-selection-color);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  fill: var(--dmn-selection-color);
+  fill-opacity: 0.12;
+}
+
+/* A stencil item dragged over the canvas. */
+.dmn-canvas--drop-target::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: 15;
+  pointer-events: none;
+  border: 2px dashed var(--dmn-selection-color);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--dmn-selection-color) 8%, transparent);
+}
+
+.dmn-menu {
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 30;
+  inline-size: max-content;
+  min-inline-size: min(13rem, calc(100% - 0.5rem));
+  max-inline-size: min(20rem, calc(100% - 0.5rem));
+  max-block-size: 70%;
+  overflow: auto;
+  padding: 0.25rem;
+  border: 1px solid var(--dmn-surface-border);
+  border-radius: 6px;
+  background: var(--dmn-surface-background);
+  color: var(--dmn-surface-foreground);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+  font-family: var(--dmn-font-family);
+  font-size: 0.8125rem;
+}
+
+.dmn-menu:focus-visible {
+  outline: 2px solid var(--dmn-selection-color);
+  outline-offset: 1px;
+}
+
+.dmn-menu__title {
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dmn-menu__heading {
+  margin: 0;
+  padding: 0.3rem 0.5rem 0.15rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.dmn-menu__group {
+  border-block-start: 1px solid var(--dmn-chrome-border);
+  padding-block: 0.15rem;
+}
+
+.dmn-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  inline-size: 100%;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dmn-menu__item:hover:not(:disabled) {
+  background: var(--dmn-surface-hover);
+}
+
+.dmn-menu__item:focus-visible {
+  outline: 2px solid var(--dmn-selection-color);
+  outline-offset: -2px;
+}
+
+.dmn-menu__item:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.dmn-menu .dmn-properties__fields {
+  min-inline-size: 0;
+  padding: 0.3rem 0.5rem;
+}
+
+.dmn-menu :is(input, textarea, select) {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+}
+
+/* The standalone canvas fallback (Shift+F10, context-menu key or right click). */
+.dmn-canvas-context-menu {
+  position: absolute;
+  z-index: 30;
+  display: grid;
+  min-inline-size: 10rem;
+  padding: 4px;
+  font: 13px/1.4 var(--dmn-font-family);
+  color: var(--dmn-surface-foreground);
+  background: var(--dmn-surface-background);
+  border: 1px solid var(--dmn-surface-border);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
+  cursor: default;
+}
+
+.dmn-canvas-context-menu button {
+  padding: 4px 10px;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.dmn-canvas-context-menu button:hover:not(:disabled),
+.dmn-canvas-context-menu button:focus-visible {
+  background: var(--dmn-surface-hover);
+  outline: none;
+}
+
+.dmn-canvas-context-menu button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--dmn-selection-color);
+}
+
+.dmn-canvas-context-menu button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dmn-canvas-context-menu__empty,
+.dmn-menu__empty {
+  margin: 0;
+  padding: 4px 10px;
+  opacity: 0.6;
+}
+
+/* The staged delete confirmation, a native modal dialog. */
+.dmn-canvas-confirmation {
+  padding: 1rem;
+  font-family: var(--dmn-font-family);
+  color: var(--dmn-surface-foreground);
+  background: var(--dmn-surface-background);
+  border: 1px solid var(--dmn-surface-border);
+  border-radius: 6px;
+}
+
+.dmn-canvas-confirmation::backdrop {
+  background: var(--dmn-overlay-scrim);
+}
+
+/*
+ * Stencil panel (palette) defaults.
+ *
+ * The editor kits own the stencil markup (.dmn-stencil, __group, __title, __tool, __tool--armed,
+ * __tool--disabled, __icon, __glyph, __label, __empty) and style it in their own stylesheets. These
+ * low-specificity defaults only make a bare stencil usable and give the kits the same tokens the
+ * canvas uses. The canvas reads drags from [data-dmn-stencil] inside [data-dmn-editor].
+ */
+:where(.dmn-stencil) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+:where(.dmn-stencil [data-dmn-stencil]) {
+  cursor: grab;
+}
+
+:where(.dmn-stencil__glyph, .dmn-stencil__icon) {
+  flex: none;
+  vertical-align: middle;
+  color: var(--dmn-stroke, currentColor);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dmn-connect-handle {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .dmn-joint-diagram {
+    color: CanvasText;
+    background: Canvas;
+  }
+
+  .dmn-handle:not(.dmn-endpoint-handle),
+  .dmn-connect-preview,
+  .dmn-rubber-band,
+  .dmn-snapline {
+    stroke: Highlight;
+  }
+
+  .dmn-canvas-context-menu,
+  .dmn-canvas-confirmation {
+    border-color: CanvasText;
+  }
+}

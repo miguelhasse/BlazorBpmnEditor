@@ -17,18 +17,55 @@
  */
 export class StencilDragImage {
   readonly #root: Element;
+  readonly #canvas: HTMLElement | null;
+  readonly #highlight: () => boolean;
   readonly #abort = new AbortController();
+  #toolDragActive = false;
 
   /**
    * @param root The element to listen on; the whole editor, since the stencil is not in the canvas.
+   * @param canvas The canvas host that is highlighted while a tool is dragged over it.
+   * @param highlightDropTarget Whether the drop-region highlight is wanted; read per drag so a
+   *   configuration change applies without rebuilding the listener.
    */
-  public constructor(root: Element) {
+  public constructor(root: Element, canvas: HTMLElement | null = null, highlightDropTarget: () => boolean = () => true) {
     this.#root = root;
-    this.#root.addEventListener('dragstart', this.#handleDragStart, { signal: this.#abort.signal });
+    this.#canvas = canvas;
+    this.#highlight = highlightDropTarget;
+    const signal = this.#abort.signal;
+    this.#root.addEventListener('dragstart', this.#handleDragStart, { signal });
+    this.#root.addEventListener('dragend', this.#endToolDrag, { signal });
+    if (canvas !== null) {
+      canvas.addEventListener('dragover', this.#handleCanvasDragOver, { signal });
+      canvas.addEventListener('dragleave', this.#handleCanvasDragLeave, { signal });
+      canvas.addEventListener('drop', this.#endToolDrag, { signal });
+    }
   }
 
   public destroy(): void {
     this.#abort.abort();
+    this.#clearHighlight();
+  }
+
+  readonly #handleCanvasDragOver = (): void => {
+    if (!this.#toolDragActive || this.#canvas === null) return;
+    this.#canvas.classList.toggle('bpmn-canvas--drop-target', this.#highlight());
+  };
+
+  readonly #handleCanvasDragLeave = (event: Event): void => {
+    // dragleave also fires when crossing into a child; only a move off the canvas clears it.
+    const related = (event as DragEvent).relatedTarget;
+    if (related instanceof Node && this.#canvas?.contains(related) === true) return;
+    this.#clearHighlight();
+  };
+
+  readonly #endToolDrag = (): void => {
+    this.#toolDragActive = false;
+    this.#clearHighlight();
+  };
+
+  #clearHighlight(): void {
+    this.#canvas?.classList.remove('bpmn-canvas--drop-target');
   }
 
   /**
@@ -45,6 +82,7 @@ export class StencilDragImage {
       if (!(target instanceof Element)) return;
 
       const tool = target.closest('.bpmn-stencil__tool');
+      this.#toolDragActive = tool !== null;
       const icon = tool?.querySelector('.bpmn-stencil__icon');
       if (icon === null || icon === undefined) return;
 

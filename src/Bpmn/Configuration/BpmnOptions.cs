@@ -1,13 +1,12 @@
 namespace Hasseware.AspNetCore.Components.Bpmn.Configuration;
 
 /// <summary>
-/// Application-wide editor defaults, registered through
-/// <see cref="BpmnServiceCollectionExtensions.AddBpmnComponents"/>.
+/// Editor options, registered application-wide through
+/// <see cref="BpmnServiceCollectionExtensions.AddBpmnComponents"/> or supplied per editor.
 /// </summary>
 /// <remarks>
-/// Resolution order is library defaults, then these options, then component parameters. That
-/// gives an application one place to set house style without repeating it on every editor
-/// instance, while still allowing a single instance to differ.
+/// Resolution order is library defaults, effective options, then component parameters. A
+/// per-editor options instance replaces the registered one rather than merging with it.
 /// </remarks>
 public sealed class BpmnOptions
 {
@@ -19,7 +18,7 @@ public sealed class BpmnOptions
         Properties.BindingCommandFactories.Add(new Editing.BpmnTemplateBindingCommandFactory(Templates.Registry));
     }
 
-    /// <summary>The components that render the editor's parts, app-wide.</summary>
+    /// <summary>The components that render the editor's parts.</summary>
     public BpmnEditorComponentOptions Components =>
         LazyInitializer.EnsureInitialized(ref _components, BpmnCoreDefaults.CreateComponents);
 
@@ -50,7 +49,8 @@ public sealed class BpmnOptions
     /// <summary>Execution overlay options applied to every editor unless overridden.</summary>
     public ExecutionOptions Execution { get; set; } = ExecutionOptions.Default;
 
-    /// <summary>Document storage behaviour, such as the response to external changes.</summary>
+    /// <summary>Storage behaviour used when creating a document binding, such as the response to external changes.</summary>
+    /// <remarks>An editor's options do not reconfigure a binding that the host has already created.</remarks>
     public StorageOptions Storage { get; set; } = StorageOptions.Default;
 
     /// <summary>Element-template registry and loading options.</summary>
@@ -58,5 +58,3 @@ public sealed class BpmnOptions
     /// <summary>Opt-in extension schemas used by extension editors.</summary>
     public BpmnExtensionOptions Extensions { get; } = new();
 }
-
-

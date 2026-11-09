@@ -24,7 +24,7 @@ public sealed class RenderDiagnosticsTests(DemoAppFixture app) : PageTest, IClas
         Page.PageError += (_, error) => log.Add($"[pageerror] {error}");
         Page.RequestFailed += (_, request) => log.Add($"[requestfailed] {request.Url} {request.Failure}");
 
-        await Page.GotoAsync($"{app.BaseUrl}/editor");
+        await Page.GotoAsync(app.Url(this));
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
         var appeared = await Page.Locator(".demo-shell").IsVisibleAsync();

@@ -104,7 +104,7 @@ public static class BpmnJsonWriter
 
     private static JsonTypeInfo<BpmnJsonEnvelope> TypeInfo(
         JsonSerializerOptions options) =>
-        (JsonTypeInfo<BpmnJsonEnvelope>)options.GetTypeInfo(typeof(BpmnJsonEnvelope));
+        options.GetTypeInfo<BpmnJsonEnvelope>();
 
     private static BpmnJsonException Failure(JsonException exception) =>
         new($"The document could not be written as BPMN JSON: {exception.Message}", exception);

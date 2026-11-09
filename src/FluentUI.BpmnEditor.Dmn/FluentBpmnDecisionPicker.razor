@@ -1,0 +1,218 @@
+@namespace Hasseware.FluentUI.AspNetCore.Components.Bpmn.Dmn
+@inherits BpmnPropertyEntryComponent
+
+<div class="@(Block + "__decision") fluent-bpmn-decision" data-bpmn-decision-picker>
+    <label class="fluent-bpmn-decision__field">
+        <span>@Entry.Label</span>
+        <input value="@Entry.Value" readonly title="@Entry.Tooltip"
+               aria-invalid="@(Entry.Error is not null ? "true" : null)"
+               aria-describedby="@(Entry.Error is not null ? ErrorId : null)" data-decision-field="current" />
+    </label>
+    <FluentBpmnPropertyEntryHelp Context="@(Context with { ErrorId = ErrorId })" />
+    @if (IsEnabled && ProfileId is { } profileId)
+    {
+        <p data-decision-profile>@L["Picker.Profile", profileId]</p>
+    }
+    @if (IsEnabled)
+    {
+        <FluentBpmnDecisionOpen Lookup="@LinkedLookup" TargetElementId="@Context.ElementId" />
+    }
+
+    @if (IsEnabled && !ReadOnly)
+    {
+        <FluentButton Type="ButtonType.Button" role="button" data-decision-action="choose"
+                      Disabled="@_isApplying" OnClick="BeginAsync">@L["Picker.Choose"]</FluentButton>
+    }
+
+    @if (IsEnabled && _actionStatusKey is not null)
+    {
+        <div id="@_actionStatusId" role="@(_actionIsError ? "alert" : "status")" aria-live="polite"
+             data-decision-status data-decision-edit-status>
+            <p>@ActionStatusText</p>
+            @if (_actionStatusKey != "Picker.Failed" && _actionDetail is { Length: > 0 })
+            {
+                <p>@_actionDetail</p>
+            }
+            @if (_diagnostics.Count > 0)
+            {
+                <ul>
+                    @foreach (var diagnostic in _diagnostics)
+                    {
+                        <li>@diagnostic</li>
+                    }
+                </ul>
+            }
+        </div>
+    }
+    @if (IsEnabled && _bindingFailure is { Length: > 0 })
+    {
+        <p role="alert" data-decision-status>@L["Picker.Failed", _bindingFailure]</p>
+    }
+    else if (IsEnabled && !HasProfile)
+    {
+        <p role="status" data-decision-status>@L["Picker.Unavailable"]</p>
+    }
+
+    @if (IsEnabled && _isOpen && _pickerRequest is { } request && _draft is { } draft)
+    {
+        <section class="fluent-bpmn-decision-picker" role="region" aria-label="@L["Picker.Title"]">
+            @if (DecisionContext?.CustomDraftEditor is { } customEditor)
+            {
+                @customEditor(CustomDraftContext(request, draft))
+            }
+            else if (draft is Camunda7DecisionBinding camunda)
+            {
+                <label class="fluent-bpmn-decision__field">
+                    <span>@L["Picker.Reference"] @if (_selectedDecision is null) { <span aria-hidden="true" class="fluent-bpmn-decision__required">*</span> }</span>
+                    <input value="@camunda.DecisionRef" required="@(_selectedDecision is null)" disabled="@_isApplying"
+                           data-decision-field="reference" aria-invalid="@Invalid("decisionRef")"
+                           aria-describedby="@DescribedBy("decisionRef")"
+                           @oninput="@(args => SetCamundaReferenceAsync(request, args.Value as string))" />
+                </label>
+                <label class="fluent-bpmn-decision__field">
+                    <span>@L["Picker.Binding"]</span>
+                    <select @bind:get="@(camunda.DecisionRefBinding ?? string.Empty)"
+                            @bind:set="@(value => SetCamundaBindingAsync(request, value))" disabled="@_isApplying"
+                            data-decision-field="binding" aria-invalid="@Invalid("decisionRefBinding")"
+                            aria-describedby="@DescribedBy("decisionRefBinding")">
+                        @foreach (var value in ChoicesWithCurrent(CamundaBindings, camunda.DecisionRefBinding))
+                        {
+                            <option value="@value">@BindingLabel(value)</option>
+                        }
+                    </select>
+                </label>
+                <label class="fluent-bpmn-decision__field">
+                    <span>@L["Picker.Version"] @if (camunda.EffectiveBinding == "version") { <span aria-hidden="true" class="fluent-bpmn-decision__required">*</span> }</span>
+                    <input value="@camunda.DecisionRefVersion" required="@(camunda.EffectiveBinding == "version")"
+                           disabled="@_isApplying" data-decision-field="version" aria-invalid="@Invalid("decisionRefVersion")"
+                           aria-describedby="@DescribedBy("decisionRefVersion")"
+                           @oninput="@(args => SetCamundaVersionAsync(request, args.Value as string))" />
+                </label>
+                <label class="fluent-bpmn-decision__field">
+                    <span>@L["Picker.VersionTag"] @if (camunda.EffectiveBinding == "versionTag") { <span aria-hidden="true" class="fluent-bpmn-decision__required">*</span> }</span>
+                    <input value="@camunda.DecisionRefVersionTag" required="@(camunda.EffectiveBinding == "versionTag")"
+                           disabled="@_isApplying" data-decision-field="version-tag" aria-invalid="@Invalid("decisionRefVersionTag")"
+                           aria-describedby="@DescribedBy("decisionRefVersionTag")"
+                           @oninput="@(args => SetCamundaVersionTagAsync(request, args.Value as string))" />
+                </label>
+                <label class="fluent-bpmn-decision__field">
+                    <span>@L["Picker.Mapper"]</span>
+                    <select @bind:get="@(camunda.MapDecisionResult ?? string.Empty)"
+                            @bind:set="@(value => SetCamundaMapperAsync(request, value))" disabled="@_isApplying"
+                            data-decision-field="mapper" aria-invalid="@Invalid("mapDecisionResult")"
+                            aria-describedby="@DescribedBy("mapDecisionResult")">
+                        @foreach (var value in ChoicesWithCurrent(CamundaMappers, camunda.MapDecisionResult))
+                        {
+                            <option value="@value">@MapperLabel(value)</option>
+                        }
+                    </select>
+                </label>
+                <label class="fluent-bpmn-decision__field">
+                    <span>@L["Picker.ResultVariable"]</span>
+                    <input value="@camunda.ResultVariable" disabled="@_isApplying" data-decision-field="result-variable"
+                           aria-invalid="@Invalid("resultVariable")" aria-describedby="@DescribedBy("resultVariable")"
+                           @oninput="@(args => SetCamundaResultVariableAsync(request, args.Value as string))" />
+                </label>
+                <label class="fluent-bpmn-decision__field">
+                    <span>@L["Picker.Tenant"]</span>
+                    <input value="@camunda.DecisionRefTenantId" disabled="@_isApplying" data-decision-field="tenant"
+                           aria-invalid="@Invalid("decisionRefTenantId")" aria-describedby="@DescribedBy("decisionRefTenantId")"
+                           @oninput="@(args => SetCamundaTenantAsync(request, args.Value as string))" />
+                </label>
+            }
+            else if (draft is ZeebeDecisionBinding zeebe)
+            {
+                <label class="fluent-bpmn-decision__field">
+                    <span>@L["Picker.Reference"] @if (_selectedDecision is null) { <span aria-hidden="true" class="fluent-bpmn-decision__required">*</span> }</span>
+                    <input value="@zeebe.DecisionId" required="@(_selectedDecision is null)" disabled="@_isApplying"
+                           data-decision-field="reference" aria-invalid="@Invalid("decisionId")"
+                           aria-describedby="@DescribedBy("decisionId")"
+                           @oninput="@(args => SetZeebeReferenceAsync(request, args.Value as string))" />
+                </label>
+                <label class="fluent-bpmn-decision__field">
+                    <span>@L["Picker.ResultVariable"] <span aria-hidden="true" class="fluent-bpmn-decision__required">*</span></span>
+                    <input value="@zeebe.ResultVariable" required disabled="@_isApplying" data-decision-field="result-variable"
+                           aria-invalid="@Invalid("resultVariable")" aria-describedby="@DescribedBy("resultVariable")"
+                           @oninput="@(args => SetZeebeResultVariableAsync(request, args.Value as string))" />
+                </label>
+                <label class="fluent-bpmn-decision__field">
+                    <span>@L["Picker.Binding"]</span>
+                    <select @bind:get="@(zeebe.BindingType ?? string.Empty)"
+                            @bind:set="@(value => SetZeebeBindingAsync(request, value))" disabled="@_isApplying"
+                            data-decision-field="binding" aria-invalid="@Invalid("bindingType")"
+                            aria-describedby="@DescribedBy("bindingType")">
+                        @foreach (var value in ChoicesWithCurrent(ZeebeBindings, zeebe.BindingType))
+                        {
+                            <option value="@value">@BindingLabel(value)</option>
+                        }
+                    </select>
+                </label>
+                <label class="fluent-bpmn-decision__field">
+                    <span>@L["Picker.VersionTag"] @if (zeebe.EffectiveBinding == "versionTag") { <span aria-hidden="true" class="fluent-bpmn-decision__required">*</span> }</span>
+                    <input value="@zeebe.VersionTag" required="@(zeebe.EffectiveBinding == "versionTag")"
+                           disabled="@_isApplying" data-decision-field="version-tag" aria-invalid="@Invalid("versionTag")"
+                           aria-describedby="@DescribedBy("versionTag")"
+                           @oninput="@(args => SetZeebeVersionTagAsync(request, args.Value as string))" />
+                </label>
+            }
+            else
+            {
+                <p>@L["Picker.CustomDraft"]</p>
+            }
+
+            @if (_selectedDecision is { } selected)
+            {
+                <p role="status" aria-live="polite" data-decision-selected>@L["Picker.Selected"]: @DecisionLabel(selected)</p>
+            }
+            else if (draft.IsDynamicReference)
+            {
+                <p role="status">@L["Picker.DynamicReference"]</p>
+            }
+            <FluentButton Type="ButtonType.Button" role="button" data-decision-action="apply"
+                          Disabled="@_isApplying" OnClick="@(() => ApplyAsync(request, _selectedDecision))">@L["Picker.Apply"]</FluentButton>
+
+            <div class="fluent-bpmn-decision-picker__search">
+                <FluentTextInput Label="@L["Picker.SearchLabel"]" Value="@_searchText" Immediate="true"
+                                 TextInputType="TextInputType.Search" Disabled="@_isApplying" data-decision-field="search"
+                                 ValueChanged="@(value => SetSearchTextAsync(request, value))" />
+                <FluentButton Type="ButtonType.Button" role="button" data-decision-action="search"
+                              Disabled="@(_isSearching || _isApplying)" OnClick="@(() => SearchAsync(request))">@L["Picker.Search"]</FluentButton>
+            </div>
+
+            @if (_searchStatusKey is not null)
+            {
+                <p role="@(_searchIsError ? "alert" : "status")" aria-live="polite" data-decision-status data-decision-search-status>
+                    @SearchStatusText
+                    @if (_searchStatusKey != "Picker.Failed" && _searchDetail is { Length: > 0 })
+                    {
+                        <span> @_searchDetail</span>
+                    }
+                </p>
+            }
+            @if (_decisions.Count > 0)
+            {
+                <ul aria-label="@L["Picker.Results"]" data-decision-results>
+                    @foreach (var decision in _decisions)
+                    {
+                        <li>
+                            <FluentButton Type="ButtonType.Button" role="button" data-decision-action="select"
+                                          aria-label="@DecisionLabel(decision)" aria-pressed="@(_selectedDecision == decision ? "true" : "false")"
+                                          Disabled="@_isApplying" OnClick="@(() => SelectDecision(request, decision))">
+                                <span>@(decision.DisplayName ?? decision.DecisionId)</span>
+                                <span> (@decision.DecisionId)</span>
+                                <span>@L["Picker.Document", decision.DocumentId]</span>
+                                <span>@L["Picker.Namespace", decision.ModelNamespace]</span>
+                                @if (decision.AuthoringRevision is { } revision)
+                                {
+                                    <span>@L["Picker.Revision", revision]</span>
+                                }
+                            </FluentButton>
+                        </li>
+                    }
+                </ul>
+            }
+            <FluentButton Type="ButtonType.Button" role="button" data-decision-action="cancel"
+                          Disabled="@_isCommitting" OnClick="Cancel">@L["Picker.Cancel"]</FluentButton>
+        </section>
+    }
+</div>

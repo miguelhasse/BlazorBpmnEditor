@@ -1,14 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Hasseware.AspNetCore.Components.Bpmn.CamundaFeel</AssemblyName>
     <RootNamespace>Hasseware.AspNetCore.Components.Bpmn.CamundaFeel</RootNamespace>
     <PackageId>Hasseware.AspNetCore.Components.Bpmn.CamundaFeel</PackageId>
     <Description>Optional rich FEEL expression editor for Hasseware Blazor BPMN components.</Description>
     <PackageTags>bpmn;blazor;feel;editor;codemirror</PackageTags>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-    <DebugType>embedded</DebugType>
     <DisableScopedCssBundling>true</DisableScopedCssBundling>
     <ScopedCssEnabled>false</ScopedCssEnabled>
   </PropertyGroup>

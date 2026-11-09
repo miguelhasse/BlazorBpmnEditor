@@ -2,6 +2,7 @@ import { dia, g } from '@joint/core';
 
 import type { AcceptedConfig } from '../config/accepted-config.js';
 import { endpointStrategy } from '../editing/endpoint-anchor.js';
+import { isProvisional } from '../editing/provisional.js';
 import { isLane } from './lane.js';
 import { connectorNamespace } from '../routing/connector.js';
 import { routerNamespace } from '../routing/live-router.js';
@@ -73,7 +74,7 @@ export class PaperHost {
        *
        * `linkMove` stays off: dragging a whole connector sideways moves both ends without
        * touching either shape, which BPMNDI can express but no BPMN reader would draw the same
-       * way. Label dragging waits for the label command.
+       * way. A connector's label drags freely; the label-drag controller commits where it lands.
        */
       interactive: config.isReadOnly
         ? false
@@ -86,7 +87,8 @@ export class PaperHost {
           elementMove: !isLane(view.model),
           addLinkFromMagnet: false,
           linkMove: false,
-          labelMove: false,
+          // Not the connector a gesture is still drawing: it is scaffolding, with nothing to store.
+          labelMove: !isProvisional(view.model),
         }),
 
       /*

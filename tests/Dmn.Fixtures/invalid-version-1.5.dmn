@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/"
+             name="Unsupported older model"
+             namespace="urn:dmn-fixtures:unsupported-version"/>

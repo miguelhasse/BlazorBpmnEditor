@@ -1,0 +1,48 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+
+<label class="dmn-editor__field">
+    <span>@Label</span>
+    @if (Options is { } options)
+    {
+        <select value="@_draft" disabled="@EffectiveReadOnly" @onfocus="BeginDraft"
+                @onchange="CommitAsync" @onkeydown="Revert">
+            @if (_draft is null || !options.Any(option => option.Value == _draft))
+            {
+                <option value="@(_draft ?? string.Empty)" disabled>@_draft</option>
+            }
+            @foreach (var option in options)
+            {
+                <option value="@option.Value">@option.Label</option>
+            }
+        </select>
+    }
+    else if (Multiline)
+    {
+        <textarea value="@_draft"
+                  readonly="@EffectiveReadOnly"
+                  rows="@Rows"
+                  @onfocus="BeginDraft"
+                  @oninput="UpdateDraft"
+                  @onchange="CommitAsync"
+                  @onkeydown="Revert"></textarea>
+    }
+    else
+    {
+        <input type="text"
+               value="@_draft"
+               readonly="@EffectiveReadOnly"
+               @onfocus="BeginDraft"
+               @oninput="UpdateDraft"
+               @onchange="CommitAsync"
+               @onkeydown="Revert" />
+    }
+    @if (CanClear && !EffectiveReadOnly)
+    {
+        <button type="button" data-dmn-action="clear-field" aria-label="@($"{ClearText}: {Label}")"
+                @onclick="ClearAsync">@ClearText</button>
+    }
+    @if (DraftIsStale)
+    {
+        <span class="dmn-editor__warning" role="status">@StaleText</span>
+    }
+</label>

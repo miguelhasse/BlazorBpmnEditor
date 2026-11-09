@@ -1,0 +1,10 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+
+@if (!ReadOnly)
+{
+    <div class="dmn-editor__actions">
+        <button type="button" disabled="@(Position == 0)" @onclick="MoveEarlierAsync">@Text("Table.MoveColumnLeft", Label)</button>
+        <button type="button" disabled="@(Position >= Count - 1)" @onclick="MoveLaterAsync">@Text("Table.MoveColumnRight", Label)</button>
+        <button type="button" @onclick="RemoveAsync">@Text("Table.RemoveColumn", Label)</button>
+    </div>
+}

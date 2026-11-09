@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             xmlns:v="urn:dmn-fixtures:vendor"
+             name="Draft without identifiers or diagrams"
+             namespace="urn:dmn-fixtures:missing-ids"
+             v:state="draft">
+  <!-- Import must not synthesize IDs, a diagram, bounds, or waypoints. -->
+  <inputData name="Request">
+    <variable name="request" typeRef="string"/>
+  </inputData>
+  <decision name="Greeting">
+    <variable name="greeting" typeRef="string"/>
+    <literalExpression typeRef="string">
+      <text>"Hello " + request</text>
+    </literalExpression>
+  </decision>
+  <decision name="Unfinished decision">
+    <variable name="unfinished" typeRef="number"/>
+  </decision>
+  <decision name="Unfinished table">
+    <decisionTable>
+      <output name="result" typeRef="string"/>
+    </decisionTable>
+  </decision>
+</definitions>

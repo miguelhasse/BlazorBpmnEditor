@@ -1,0 +1,111 @@
+@page "/dmn/integration"
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+@using Hasseware.AspNetCore.Components.Bpmn.Dmn
+@using Hasseware.AspNetCore.Components.Dmn
+@using Hasseware.FluentUI.AspNetCore.Components.Bpmn.Dmn
+@using Hasseware.FluentUI.AspNetCore.Components.Dmn
+@using FluentIcons = Microsoft.FluentUI.AspNetCore.Components.Icons
+
+<PageTitle>@Localizer["Dmn.IntegrationTitle"]</PageTitle>
+<FluentDialogProvider />
+
+<div class="demo-shell demo-dmn-integration">
+    <div class="demo-controls demo-editor-controls">
+        <div data-controls="actions">
+            @if (_workspace is not null)
+            {
+                <FluentSwitch Id="dmn-readonly" Class="demo-read-only"
+                              role="switch" aria-checked="@(_readOnly ? "true" : "false")"
+                              Value="@_readOnly" ValueChanged="@ChangeReadOnly"
+                              Label="@Localizer["Dmn.ReadOnly"]" />
+                <FluentButton Id="dmn-save" Type="ButtonType.Button" Appearance="ButtonAppearance.Primary"
+                              IconStart="@(new FluentIcons.Regular.Size20.Save())"
+                              Disabled="@(_readOnly || _busy || !_workspace.IsDirty)"
+                              aria-disabled="@(_readOnly || _busy || !_workspace.IsDirty ? "true" : null)"
+                              OnClick="@SaveAsync">@Localizer["Dmn.Save"]</FluentButton>
+                <FluentButton @ref="_reloadButton" Id="dmn-reload" Type="ButtonType.Button"
+                              IconStart="@(new FluentIcons.Regular.Size20.ArrowClockwise())"
+                              Disabled="@_busy" aria-disabled="@(_busy ? "true" : null)"
+                              OnClick="@OfferReload">@Localizer["Dmn.Reload"]</FluentButton>
+                @if (_downloadUrl is not null)
+                {
+                    <FluentAnchorButton Id="dmn-download" Href="@_downloadUrl" Appearance="ButtonAppearance.Subtle"
+                                        IconStart="@(new FluentIcons.Regular.Size20.ArrowDownload())"
+                                        download="decision.dmn" Label="@Localizer["Dmn.Download"]"
+                                        role="link" aria-label="@Localizer["Dmn.Download"]" />
+                }
+            }
+        </div>
+        <div data-controls="status">
+            <span role="@(_hasError ? "alert" : "status")" data-dmn-status title="@StatusText">@StatusText</span>
+            @if (_workspace is not null)
+            {
+                <span data-dmn-dirty>@(_workspace.IsDirty ? Localizer["Dmn.Unsaved"] : Localizer["Dmn.Clean"])</span>
+            }
+        </div>
+    </div>
+
+    @if (_offerReload)
+    {
+        <div class="demo-dmn-integration__offer" role="group" aria-label="@Localizer["Dmn.ReloadWarning"]">
+            <p>@Localizer["Dmn.ReloadWarning"]</p>
+            <FluentButton Id="dmn-confirm-reload" Type="ButtonType.Button" Appearance="ButtonAppearance.Primary" Disabled="@_busy"
+                          OnClick="@ReloadAsync">@Localizer["Dmn.ConfirmReload"]</FluentButton>
+            <FluentButton Id="dmn-cancel-reload" Type="ButtonType.Button" Disabled="@_busy"
+                          OnClick="@CancelReloadAsync">@Localizer["Dmn.CancelReload"]</FluentButton>
+        </div>
+    }
+
+    @if (_workspace is not null && _bpmnDocument is not null && _catalog is not null)
+    {
+        <div class="demo-dmn-integration__editors">
+            <section class="demo-dmn-integration__pane" aria-labelledby="dmn-bpmn-heading">
+                <h2 id="dmn-bpmn-heading">@Localizer["Dmn.BpmnHeading"]</h2>
+                <CascadingValue Value="@_fluentDecisionContext">
+                    <FluentBpmnEditor @ref="_fluentEditor" Options="@_decisionOptions" Document="@_bpmnDocument"
+                                      IsReadOnly="@_readOnly" OnDocumentChanged="@BpmnChanged"
+                                      Class="demo-editor" />
+                </CascadingValue>
+            </section>
+
+            <section class="demo-dmn-integration__pane" aria-labelledby="dmn-model-heading">
+                <h2 id="dmn-model-heading" tabindex="-1" @ref="_modelHeading">@Localizer["Dmn.EditorHeading"]</h2>
+                @if (_showImport)
+                {
+                    <section class="demo-dmn-integration__offer" aria-labelledby="dmn-import-heading">
+                        <h3 id="dmn-import-heading" tabindex="-1" @ref="_importHeading">@Localizer["Dmn.OpenFile"]</h3>
+                        <FluentButton Id="dmn-file-open" Type="ButtonType.Button" Disabled="@(_readOnly || _busy)"
+                                      IconStart="@(new FluentIcons.Regular.Size20.FolderOpen())">@Localizer["Dmn.OpenFile"]</FluentButton>
+                        <FluentInputFile Id="dmn-file" AnchorId="dmn-file-open" Style="display: none"
+                                         Accept=".dmn,application/xml,text/xml" Multiple="false"
+                                         MaximumFileSize="@Hasseware.AspNetCore.Components.Dmn.Serialization.DmnXmlReader.MaximumBytes"
+                                         OnInputFileChange="@ReadImportAsync" />
+                        @if (_importOffer is not null)
+                        {
+                            <p>@Localizer["Dmn.ImportOffer", _importFileName ?? string.Empty]</p>
+                            <FluentButton Id="dmn-confirm-import" Type="ButtonType.Button" Appearance="ButtonAppearance.Primary"
+                                          Disabled="@(_readOnly || _busy)" OnClick="@AcceptImportAsync">@Localizer["Dmn.AcceptImport"]</FluentButton>
+                        }
+                        <FluentButton Type="ButtonType.Button" OnClick="@CancelImportFromButtonAsync">@Localizer["Dmn.CancelImport"]</FluentButton>
+                    </section>
+                }
+                <FluentDmnEditor Class="demo-editor" Session="@_workspace.Session" ReadOnly="@_readOnly" ShowStencil="false"
+                                 XmlImportRequested="@ShowImport" XmlExported="@ReceiveExport"
+                                 DocumentChanged="@DmnChanged" />
+            </section>
+        </div>
+    }
+
+    @if (_diagnostics.Count > 0)
+    {
+        <details class="demo-diagnostics">
+            <summary>@Localizer["Dmn.Diagnostics"]</summary>
+            <ul>
+                @foreach (var diagnostic in _diagnostics)
+                {
+                    <li><strong>@diagnostic.Severity</strong> @diagnostic.Code — @diagnostic.Message</li>
+                }
+            </ul>
+        </details>
+    }
+</div>

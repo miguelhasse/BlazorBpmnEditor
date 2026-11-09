@@ -6,11 +6,17 @@
   <PropertyGroup Condition="'$(MSBuildProjectExtension)' != '.esproj'">
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <WarningsNotAsErrors></WarningsNotAsErrors>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsPackable>true</IsPackable>
     <VersionPrefix>2.0.0</VersionPrefix>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <!-- Build-host generators are not shipping packages. Projects with separate PDBs override these defaults. -->
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj' and !$(MSBuildProjectName.EndsWith('.RulesGenerator'))">
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <DebugType>embedded</DebugType>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(BpmnCompatibilityAnalysis)' == 'true' and '$(MSBuildProjectExtension)' == '.csproj' and '$(MSBuildProjectName)' != 'Hasseware.AspNetCore.Components.Bpmn.RulesGenerator'">

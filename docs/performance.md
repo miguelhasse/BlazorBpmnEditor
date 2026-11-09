@@ -1652,3 +1652,68 @@ isolation, read-only return values and concurrent readers/registration.
 Native AOT smoke exercises warmed query results and late-trait invalidation.
 No dependency, public API, wire-format, unsafe-code or broad cleanup change.
 See [benchmark commands and exact scope](../tests/Bpmn.Benchmarks/README.md#descriptor-reuse-and-registry-caches).
+
+## DMN diagram rendering
+
+Synthetic DRDs (`src\Dmn.Scripts\test\perf\synthetic.ts`,
+`tests\Dmn.Benchmarks\SyntheticDrd.cs`) with 500 shapes. Node/happy-dom medians
+from `npm run perf` in `src\Dmn.Scripts`; timings are noisy on a shared machine.
+
+| Canvas operation, 500 shapes | Before | After |
+|---|---:|---:|
+| Drag frame (move + project + render) | 9.5 ms | ~1.1 ms |
+| Equal authoritative update (fresh JSON) | 8.5 ms | ~3.6 ms |
+| Initial render | ~150-165 ms | unchanged (~130-190 ms) |
+
+What changed in `Dmn.Scripts`:
+
+- `ViewProjector` caches projected shapes/edges by structural equality, so an
+  equal update reuses cells; outlines and boundary geometry are cached per shape.
+- Drag preview coalesces pointer moves into one `requestAnimationFrame` and only
+  re-routes edges attached to moved shapes.
+- Selection, handles and accessibility decorate incrementally instead of
+  re-walking the graph.
+- The paper renders asynchronously. Above 300 shapes viewport culling is on;
+  the selected, hovered and keyboard-current cells stay pinned so focus and
+  `aria-activedescendant` targets always exist. Off-screen cells are not in the
+  DOM until scrolled into view, a deliberate trade-off for large DRDs.
+
+### Incremental view patches
+
+`DmnJointDiagram` keeps the last sent view and a revision. On re-render it sends
+`patchDmnJointDiagram` with only changed shapes/edges (`DmnCanvasViewPatch`).
+JS refuses the patch (returns `false`, canvas untouched) when its revision differs
+or a key is unknown; Blazor then sends the full view through
+`updateDmnJointDiagram`. Patches are skipped when keys are duplicated or more than
+half the items changed. An unchanged render sends nothing. Full canvas payloads:
+50 decisions 125.5 KiB, 250 decisions 633.7 KiB, 500 decisions 1270 KiB; a single
+move now sends one shape plus its edges.
+
+### Export and commit allocations
+
+`DmnFidelityWriter` rewrite returns `null` for unchanged subtrees, so the
+original source slice is reused instead of rebuilt at every depth. The
+original-source projection is cached per immutable `DmnSourceDocument`
+(`ConditionalWeakTable`). The post-write validation re-read is kept as a safety
+check and remains the largest export cost.
+
+BenchmarkDotNet, `--job short --inProcess`:
+
+| Benchmark | Allocation before | Allocation after |
+|---|---:|---:|
+| Export, 250 decisions | 40 MB | 27.5 MB |
+| Export, 500 decisions | 80 MB | 55 MB |
+| Move commit, 250 decisions | 40 MB | 30.5 MB |
+| Move commit, 500 decisions | 81 MB | 61 MB |
+
+Direct stopwatch export: 500 decisions 318 → 248 ms, 1000 decisions
+716 → 502 ms. BenchmarkDotNet time deltas were within noise.
+
+Reproduce:
+
+```powershell
+dotnet run -c Release --project tests\Dmn.Benchmarks -- --filter "*" --job short --inProcess
+dotnet run -c Release --project tests\Dmn.Benchmarks -- payload
+```
+
+`--inProcess` is required on .NET 11 previews.

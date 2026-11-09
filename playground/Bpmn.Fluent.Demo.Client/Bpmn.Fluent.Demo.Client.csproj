@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
+    <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
+    <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components" />
+    <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components.Icons" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\Bpmn.Demo.Client\wwwroot\templates\**\*" Link="wwwroot\templates\%(RecursiveDir)%(Filename)%(Extension)" ContentRoot="$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', 'Bpmn.Demo.Client', 'wwwroot'))" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <TrimmerRootDescriptor Include="TrimmerRoots.xml" />
+    <BlazorWebAssemblyLazyLoad Include="Hasseware.AspNetCore.Components.Bpmn.Tools.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bpmn.Demo.Shared\Bpmn.Demo.Shared.csproj" />
+    <ProjectReference Include="..\..\src\Bpmn\Hasseware.AspNetCore.Components.Bpmn.csproj" />
+    <ProjectReference Include="..\..\src\Bpmn.Dmn\Hasseware.AspNetCore.Components.Bpmn.Dmn.csproj" />
+    <ProjectReference Include="..\..\src\Dmn\Hasseware.AspNetCore.Components.Dmn.csproj" />
+    <ProjectReference Include="..\..\src\FluentUI.BpmnEditor\Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.csproj" />
+    <ProjectReference Include="..\..\src\FluentUI.BpmnEditor.Dmn\Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Dmn.csproj" />
+    <ProjectReference Include="..\..\src\FluentUI.DmnEditor\Hasseware.FluentUI.AspNetCore.Components.DmnEditor.csproj" />
+    <ProjectReference Include="..\..\src\FluentUI.Bpmn.FeelSharp\Hasseware.FluentUI.AspNetCore.Components.Bpmn.FeelSharp.csproj" />
+    <ProjectReference Include="..\..\src\Bpmn.WebMcp\Hasseware.AspNetCore.Components.Bpmn.WebMcp.csproj" />
+    <ProjectReference Include="..\..\src\Bpmn.Storage.ServerSentEvents.Client\Hasseware.AspNetCore.Components.Bpmn.Storage.ServerSentEvents.Client.csproj" />
+  </ItemGroup>
+
+</Project>

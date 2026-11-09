@@ -2,8 +2,7 @@
 //
 // Specification section 4.5 requires the shipped package to contain normalized path data and a
 // licence attribution only: no webfont, no bpmn-io dependency, no network access at application
-// build or run time. So this runs by hand, its output is committed, and scripts/verify-icons.mjs
-// fails the build if the two ever disagree.
+// build or run time. Its output is committed, and --check fails if the two ever disagree.
 //
 // SVG fonts are Y-up with the baseline at y=0; SVG rendering is Y-down. Every glyph is therefore
 // reflected and scaled into a 0 0 24 24 box, with the transform baked into the path data so a
@@ -11,11 +10,12 @@
 //
 // Usage: node tools/generate-icons.mjs [--check]
 
-import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { iconGlyph, serializeIconManifest } from '../../../icons/tools/icon-manifest.mjs';
+import { parseFontFace, parseGlyphs, round, transformPath } from '../../../icons/tools/svg-font.mjs';
 
 const scriptsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = path.resolve(scriptsRoot, '..', '..');
@@ -116,163 +116,6 @@ const TRIGGER_NAMES = {
 // ---------------------------------------------------------------------------
 // SVG font parsing
 // ---------------------------------------------------------------------------
-
-function parseFontFace(svg) {
-  const match = /<font-face\b([^>]*)\/?>/.exec(svg);
-  if (match === null) throw new Error('No <font-face> element in the vendored font.');
-
-  const attribute = (name) => {
-    const found = new RegExp(`${name}="([^"]*)"`).exec(match[1]);
-    return found === null ? null : Number(found[1]);
-  };
-
-  const unitsPerEm = attribute('units-per-em');
-  const ascent = attribute('ascent');
-  const descent = attribute('descent');
-
-  if (unitsPerEm === null || ascent === null || descent === null) {
-    throw new Error('<font-face> is missing units-per-em, ascent or descent.');
-  }
-
-  return { unitsPerEm, ascent, descent };
-}
-
-function parseGlyphs(svg) {
-  const glyphs = new Map();
-
-  for (const match of svg.matchAll(/<glyph\b([^>]*?)\/?>/g)) {
-    const attributes = match[1];
-    const name = /glyph-name="([^"]*)"/.exec(attributes)?.[1];
-    const data = /\sd="([^"]*)"/.exec(attributes)?.[1];
-    const unicode = /unicode="([^"]*)"/.exec(attributes)?.[1] ?? null;
-
-    if (name === undefined || data === undefined) continue;
-    glyphs.set(name, { name, data, unicode });
-  }
-
-  return glyphs;
-}
-
-// ---------------------------------------------------------------------------
-// Path transformation
-// ---------------------------------------------------------------------------
-
-/** Rounds to a fixed precision so regeneration is byte-identical across platforms. */
-const round = (value) => {
-  const rounded = Number(value.toFixed(3));
-  // Avoid emitting "-0", which differs textually from "0" while being numerically equal.
-  return Object.is(rounded, -0) ? 0 : rounded;
-};
-
-/**
- * Bakes a reflection and uniform scale into path data.
- *
- * The font is Y-up about the baseline; SVG is Y-down. Absolute coordinates therefore become
- * `(x*s, (ascent - y)*s)` and relative deltas `(dx*s, -dy*s)`. The reflection also inverts an
- * arc's sweep direction and negates its x-axis rotation — quietly skipping that would mirror
- * every curved glyph.
- */
-function transformPath(data, scale, ascent) {
-  const tokens = data.match(/[A-Za-z]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi) ?? [];
-  const out = [];
-
-  let index = 0;
-  let command = '';
-
-  const next = () => Number(tokens[index++]);
-  const emit = (...values) => out.push(...values.map(round));
-
-  while (index < tokens.length) {
-    const token = tokens[index];
-
-    if (/^[A-Za-z]$/.test(token)) {
-      command = token;
-      index += 1;
-      out.push(command);
-    } else if (command === '') {
-      throw new Error(`Path data starts with a number rather than a command: ${data.slice(0, 40)}`);
-    } else {
-      // A repeated parameter group implies the previous command (and moveto implies lineto).
-      out.push(command === 'M' ? 'L' : command === 'm' ? 'l' : command);
-    }
-
-    switch (command) {
-      case 'M':
-        emit(next() * scale, (ascent - next()) * scale);
-        break;
-      case 'm':
-      case 'l':
-      case 't':
-        emit(next() * scale, -next() * scale);
-        break;
-      case 'L':
-      case 'T':
-        emit(next() * scale, (ascent - next()) * scale);
-        break;
-      case 'h':
-        emit(next() * scale);
-        break;
-      case 'H':
-        emit(next() * scale);
-        break;
-      case 'v':
-        emit(-next() * scale);
-        break;
-      case 'V':
-        emit((ascent - next()) * scale);
-        break;
-      case 'c':
-        emit(next() * scale, -next() * scale, next() * scale, -next() * scale, next() * scale, -next() * scale);
-        break;
-      case 'C':
-        emit(
-          next() * scale, (ascent - next()) * scale,
-          next() * scale, (ascent - next()) * scale,
-          next() * scale, (ascent - next()) * scale,
-        );
-        break;
-      case 's':
-      case 'q':
-        emit(next() * scale, -next() * scale, next() * scale, -next() * scale);
-        break;
-      case 'S':
-      case 'Q':
-        emit(next() * scale, (ascent - next()) * scale, next() * scale, (ascent - next()) * scale);
-        break;
-      case 'a':
-      case 'A': {
-        const rx = next() * scale;
-        const ry = next() * scale;
-        const rotation = -next();
-        const largeArc = next();
-        // The reflection reverses the direction of travel around the ellipse.
-        const sweep = next() === 1 ? 0 : 1;
-        const x = next();
-        const y = next();
-        emit(rx, ry, rotation);
-        out.push(largeArc, sweep);
-        emit(command === 'a' ? x * scale : x * scale, command === 'a' ? -y * scale : (ascent - y) * scale);
-        break;
-      }
-      case 'z':
-      case 'Z':
-        break;
-      default:
-        throw new Error(`Unsupported path command '${command}' in the vendored font.`);
-    }
-  }
-
-  // Join numbers with spaces but keep commands tight, producing stable, readable output.
-  return out
-    .map((value, position) => {
-      const previous = out[position - 1];
-      const needsSpace = position > 0 && typeof value === 'number' && typeof previous === 'number';
-      return (needsSpace ? ' ' : '') + String(value);
-    })
-    .join('')
-    .replace(/([A-Za-z])/g, ' $1')
-    .trim();
-}
 
 // ---------------------------------------------------------------------------
 // Inner-symbol extraction
@@ -540,13 +383,6 @@ const EXTRACT_INNER_SYMBOL = new Set(['gateway', 'eventTrigger']);
 // Manifest assembly
 // ---------------------------------------------------------------------------
 
-function accessibilityLabel(iconId) {
-  return iconId
-    .split('-')
-    .map((word, position) => (position === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word))
-    .join(' ');
-}
-
 function buildEventAssignments(glyphs, missing) {
   const assignments = [];
 
@@ -571,7 +407,8 @@ async function build() {
   const svg = await readFile(sourceSvg, 'utf8');
   const provenance = JSON.parse(await readFile(provenanceFile, 'utf8'));
 
-  const { unitsPerEm, ascent, descent } = parseFontFace(svg);
+  const fontMetrics = parseFontFace(svg);
+  const { unitsPerEm, ascent } = fontMetrics;
   const glyphs = parseGlyphs(svg);
   if (glyphs.size === 0) throw new Error('The vendored font contains no glyphs.');
 
@@ -603,52 +440,29 @@ async function build() {
     .map((iconId) => {
       const glyph = glyphs.get(iconId);
       const isInnerSymbol = extracted.has(iconId);
-      return {
+      return iconGlyph({
         iconId,
         upstreamName: glyph.name,
-        // True when the outer ring or diamond was stripped, so a consumer knows the editor is
-        // still responsible for drawing it.
         isInnerSymbol,
         codePoint: glyph.unicode === null ? null : `U+${glyph.unicode.codePointAt(0).toString(16).toUpperCase()}`,
         pathData: isInnerSymbol
           ? extractInnerSymbol(iconId, transformPath(glyph.data, scale, ascent))
           : transformPath(glyph.data, scale, ascent),
-        viewBox: `0 0 ${VIEW_BOX_SIZE} ${VIEW_BOX_SIZE}`,
-        // The baseline in the normalized box, kept so a consumer can align a glyph with text.
-        baseline: round(ascent * scale),
-        alignment: 'middle',
-        accessibilityLabel: accessibilityLabel(iconId),
-      };
+      }, VIEW_BOX_SIZE, fontMetrics);
     });
 
-  const manifest = {
-    $comment:
+  return serializeIconManifest({
+    comment:
       'Generated by src/Bpmn.Scripts/tools/generate-icons.mjs from the vendored bpmn-font in '
       + 'icons/.source. Do not edit by hand: run "npm run icons:generate" in src/Bpmn.Scripts.',
-    manifestVersion: '1.0.0',
-    source: {
-      repository: 'https://github.com/bpmn-io/bpmn-font',
-      package: provenance.package,
-      version: provenance.version,
-      sourceFile: provenance.sourceFile,
-      sourceSha256: provenance.sourceSha256,
-      license: provenance.license,
-      licenseHolder: provenance.licenseHolder,
-      attribution:
-        'BPMN icons derived from bpmn-font (c) Camunda Services GmbH, SIL Open Font License 1.1. '
-        + 'The full licence text is vendored at icons/.source/LICENSE.',
-    },
-    fontMetrics: { unitsPerEm, ascent, descent },
+    source: { ...provenance, repository: 'https://github.com/bpmn-io/bpmn-font' },
+    attribution:
+      'BPMN icons derived from bpmn-font (c) Camunda Services GmbH, SIL Open Font License 1.1. '
+      + 'The full licence text is vendored at icons/.source/LICENSE.',
+    fontMetrics,
     icons,
     assignments,
-  };
-
-  // A digest over the meaningful content, so a consumer can prove which manifest it loaded.
-  manifest.contentHash = createHash('sha256')
-    .update(JSON.stringify({ icons: manifest.icons, assignments: manifest.assignments }))
-    .digest('hex');
-
-  return `${JSON.stringify(manifest, null, 2)}\n`;
+  });
 }
 
 // --inspect <glyph> reports each subpath's radial profile, which is how the ring-detection

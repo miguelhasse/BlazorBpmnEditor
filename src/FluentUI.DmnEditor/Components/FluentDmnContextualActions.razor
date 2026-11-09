@@ -1,0 +1,34 @@
+@namespace Hasseware.FluentUI.AspNetCore.Components.Dmn
+@inherits DmnContextualActionsBase
+
+@if (IsOpen)
+{
+    <div class="@CssClass("dmn-actions")" role="toolbar" aria-orientation="vertical"
+         aria-label="@EffectiveAriaLabel" data-dmn-element="@Selected?.Key"
+         style="@PositionStyle" @attributes="AdditionalAttributes">
+        @foreach (var kind in Offered)
+        {
+            <FluentButton role="button" Type="ButtonType.Button" Class="dmn-actions__button" Title="@LabelFor(kind)" aria-label="@LabelFor(kind)"
+                          data-dmn-append="@((int)kind)" @key="kind" OnClick="@(() => ChooseAsync(kind))">
+                @if (IconFor(kind) is { } icon)
+                {
+                    <svg viewBox="@IconViewBox" aria-hidden="true" focusable="false">
+                        <path d="@icon.PathData" />
+                    </svg>
+                }
+            </FluentButton>
+        }
+        <FluentButton Type="ButtonType.Button" Class="dmn-actions__button" Title="@ActionLabel("rename")" aria-label="@ActionLabel("rename")"
+                      data-dmn-action="rename" OnClick="@(() => ActAsync("rename"))">
+            <FluentIcon Value="@(new Icons.Regular.Size20.Edit())" />
+        </FluentButton>
+        <FluentButton Type="ButtonType.Button" Class="dmn-actions__button" Title="@ActionLabel("delete")" aria-label="@ActionLabel("delete")"
+                      data-dmn-action="delete" OnClick="@(() => ActAsync("delete"))">
+            <FluentIcon Value="@(new Icons.Regular.Size20.Delete())" />
+        </FluentButton>
+        <FluentButton Type="ButtonType.Button" Class="dmn-actions__button" Title="@ActionLabel("more")" aria-label="@ActionLabel("more")"
+                      data-dmn-action="more" OnClick="@(() => ActAsync("more"))" aria-haspopup="menu">
+            <FluentIcon Value="@(new Icons.Regular.Size20.MoreHorizontal())" />
+        </FluentButton>
+    </div>
+}

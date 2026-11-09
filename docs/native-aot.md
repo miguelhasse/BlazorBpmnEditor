@@ -4,14 +4,14 @@ Native AOT support is a **feature-and-host contract**, not an unconditional clai
 every assembly in this repository. A successful managed build, or a native application
 that never calls an unsupported feature, does not certify the entire package.
 
-.NET 10 Blazor Server does not support Native AOT. Blazor WebAssembly trimming and
+.NET 11 Blazor Server does not support Native AOT. Blazor WebAssembly trimming and
 WebAssembly AOT are different deployment models; neither makes a Blazor Server host
 Native AOT compatible. See Microsoft's
 [ASP.NET Core Native AOT support table](https://learn.microsoft.com/aspnet/core/fundamentals/native-aot?view=aspnetcore-10.0).
 
 ## Current qualification
 
-The native verification hosts target .NET 10, disable reflection-based JSON, treat
+The native verification hosts target .NET 11, disable reflection-based JSON, treat
 warnings as errors, and execute their published artifacts. The paths below have been
 published and executed on Windows x64. CI repeats the supported probes on Linux x64;
 a Linux qualification depends on that job passing.
@@ -43,19 +43,19 @@ warning suppressions are used to conceal the remaining boundaries.
 
 ## Repeatable verification
 
-Use the .NET 10 SDK and the platform's native compiler/linker prerequisites. Windows
+Use the .NET 11 SDK and the platform's native compiler/linker prerequisites. Windows
 needs Visual Studio C++ build tools; Linux needs clang and zlib development headers.
 The canvas build also needs Node.js/npm, as for any source build.
 
 ```powershell
 dotnet publish tests\Bpmn.AotSmoke\Bpmn.AotSmoke.csproj -c Release -r win-x64
-& tests\Bpmn.AotSmoke\bin\Release\net10.0\win-x64\publish\Bpmn.AotSmoke.exe
+& tests\Bpmn.AotSmoke\bin\Release\net11.0\win-x64\publish\Bpmn.AotSmoke.exe
 
 dotnet publish tests\Bpmn.AotHttpSmoke\Bpmn.AotHttpSmoke.csproj -c Release -r win-x64 -p:BpmnSmokeMcp=true
-& tests\Bpmn.AotHttpSmoke\bin\Release\net10.0\win-x64\publish\Bpmn.AotHttpSmoke.exe
+& tests\Bpmn.AotHttpSmoke\bin\Release\net11.0\win-x64\publish\Bpmn.AotHttpSmoke.exe
 
 dotnet publish tests\Bpmn.AotHttpSmoke\Bpmn.AotHttpSmoke.csproj -c Release -r win-x64 -p:BpmnSmokeSignalR=true
-& tests\Bpmn.AotHttpSmoke\bin\Release\net10.0\win-x64\publish\Bpmn.AotHttpSmoke.exe
+& tests\Bpmn.AotHttpSmoke\bin\Release\net11.0\win-x64\publish\Bpmn.AotHttpSmoke.exe
 ```
 
 The HTTP host binds an ephemeral loopback port, makes its own requests and shuts
@@ -114,7 +114,7 @@ dotnet build tests\Bpmn.E2E.Tests -c Release
 dotnet publish playground\Bpmn.Demo\Bpmn.Demo.csproj -c Release -p:TrimMode=full -o artifacts\publish-demo
 $env:BPMN_E2E_PUBLISHED_DIRECTORY = (Resolve-Path artifacts\publish-demo).Path
 try {
-    & tests\Bpmn.E2E.Tests\bin\Release\net10.0\Hasseware.AspNetCore.Components.Bpmn.E2E.Tests.exe `
+    & tests\Bpmn.E2E.Tests\bin\Release\net11.0\Hasseware.AspNetCore.Components.Bpmn.E2E.Tests.exe `
         -class '*CompatibilityTests' -class '*CanvasSmokeTests' `
         -class '*FeelAuthoringTests' -class '*WebMcpTests' `
         -class '*ExecutionOverlayTests' -maxThreads 2 -noColor

@@ -1,6 +1,6 @@
 # Hasseware.FluentUI.AspNetCore.Components.BpmnEditor
 
-Fluent UI **5.0.0** BPMN editor chrome for .NET 10 Blazor. Depends on Core, Fluent UI and
+Fluent UI **5.0.0** BPMN editor chrome for .NET 11 Blazor. Depends on Core, Fluent UI and
 Fluent UI Icons only. No dependency on the standard HTML editor package; no kit-owned JavaScript modules.
 Components use namespace `Hasseware.FluentUI.AspNetCore.Components.Bpmn`.
 
@@ -93,6 +93,12 @@ post-configures `FluentBpmnDefaults`. Every `BpmnEditorPart` has a default; Core
 property editor overrides win regardless of registration order. `AddBpmnFeelEditor()` replaces
 this kit's default FEEL editor in either registration order.
 
+Set `<FluentBpmnEditor Options="@editorOptions" />` for a single editor. Construct and configure
+a `BpmnOptions` instance before rendering; it replaces the injected options, not merges with them.
+Fluent kit defaults remain available. Keep the effective options instance for the editor's
+lifetime and do not mutate an override during that lifetime; recreate the editor (for example
+with `@key`) to change it.
+
 ## CSS and themes
 
 `FluentBpmnEditor.css` is a plain static web asset, entirely scoped to `.fluent-bpmn-editor`.
@@ -137,7 +143,7 @@ native input elements exist outside their browser shadow roots.
 Run the xUnit executable directly; this repository's `dotnet test` runner discovers no tests:
 
 ```powershell
-& tests\Bpmn.FluentEditor.Tests\bin\Release\net10.0\Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Tests.exe
+& tests\Bpmn.FluentEditor.Tests\bin\Release\net11.0\Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Tests.exe
 ```
 
 ## Guides

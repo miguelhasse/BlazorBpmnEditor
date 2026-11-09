@@ -1,0 +1,34 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+@inherits DmnContextualActionsBase
+
+@if (IsOpen)
+{
+    <div class="@CssClass("dmn-actions")" role="toolbar" aria-orientation="vertical"
+         aria-label="@EffectiveAriaLabel" data-dmn-element="@Selected?.Key"
+         style="@PositionStyle" @attributes="AdditionalAttributes">
+        @foreach (var kind in Offered)
+        {
+            <button type="button" class="dmn-actions__button" title="@LabelFor(kind)" aria-label="@LabelFor(kind)"
+                    data-dmn-append="@((int)kind)" @key="kind" @onclick="@(() => ChooseAsync(kind))">
+                @if (IconFor(kind) is { } icon)
+                {
+                    <svg viewBox="@IconViewBox" aria-hidden="true" focusable="false">
+                        <path d="@icon.PathData" />
+                    </svg>
+                }
+            </button>
+        }
+        <button type="button" class="dmn-actions__button" title="@ActionLabel("rename")" aria-label="@ActionLabel("rename")"
+                data-dmn-action="rename" @onclick="@(() => ActAsync("rename"))">
+            <span class="dmn-actions__glyph" aria-hidden="true">&#x270e;</span>
+        </button>
+        <button type="button" class="dmn-actions__button" title="@ActionLabel("delete")" aria-label="@ActionLabel("delete")"
+                data-dmn-action="delete" @onclick="@(() => ActAsync("delete"))">
+            <span class="dmn-actions__glyph" aria-hidden="true">&#x2715;</span>
+        </button>
+        <button type="button" class="dmn-actions__button" title="@ActionLabel("more")" aria-label="@ActionLabel("more")"
+                data-dmn-action="more" @onclick="@(() => ActAsync("more"))" aria-haspopup="menu">
+            <span class="dmn-actions__glyph" aria-hidden="true">&#x22ef;</span>
+        </button>
+    </div>
+}

@@ -99,6 +99,12 @@ export interface EditingOptionsContract {
    * constant. Zero turns it off, which is what a host with its own touch gestures wants.
    */
   readonly longPressMilliseconds: number;
+
+  /**
+   * Whether a stencil tool dragged over the canvas highlights it as the drop region. Optional so
+   * an older host that predates the setting keeps the default (on).
+   */
+  readonly highlightDropTarget?: boolean;
 }
 
 /**
@@ -471,6 +477,8 @@ export type EditRequest = { readonly diagramId?: string | null } & (
     readonly waypoints: readonly PointContract[];
   }
   | { readonly kind: 'reroute'; readonly elementId: string; readonly waypoints: readonly PointContract[] }
+  /** A connector's label was dragged; `bounds` is the label's new box in diagram coordinates. */
+  | { readonly kind: 'moveLabel'; readonly elementId: string; readonly bounds: GeometryBounds }
 
   /**
     * A Sub-Process should be drawn expanded, or collapsed again (section 1.2.1).

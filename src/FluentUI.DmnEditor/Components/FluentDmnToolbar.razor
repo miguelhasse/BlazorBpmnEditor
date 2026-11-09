@@ -1,0 +1,60 @@
+@namespace Hasseware.FluentUI.AspNetCore.Components.Dmn
+@inherits DmnToolbarBase
+
+<div class="@CssClass("dmn-toolbar")" role="toolbar" aria-label="@EffectiveAriaLabel" @attributes="AdditionalAttributes">
+    @if (ShowZoom)
+    {
+        <FluentButton role="button" Appearance="ButtonAppearance.Subtle" Type="ButtonType.Button" Class="dmn-toolbar__button" data-dmn-action="zoom-out"
+                      IconStart="@(new Icons.Regular.Size20.ZoomOut())" IconOnly="true" Title="@Text("Toolbar.ZoomOut")"
+                      aria-label="@Text("Toolbar.ZoomOut")" Disabled="@(!CanZoom)" aria-disabled="@(!CanZoom ? "true" : null)" OnClick="ZoomOutAsync"></FluentButton>
+
+        <span class="dmn-toolbar__zoom" aria-live="polite">@ZoomLabel</span>
+
+        <FluentButton role="button" Appearance="ButtonAppearance.Subtle" Type="ButtonType.Button" Class="dmn-toolbar__button" data-dmn-action="zoom-in"
+                      IconStart="@(new Icons.Regular.Size20.ZoomIn())" IconOnly="true" Title="@Text("Toolbar.ZoomIn")"
+                      aria-label="@Text("Toolbar.ZoomIn")" Disabled="@(!CanZoom)" aria-disabled="@(!CanZoom ? "true" : null)" OnClick="ZoomInAsync"></FluentButton>
+
+        <FluentButton role="button" Appearance="ButtonAppearance.Subtle" Type="ButtonType.Button" Class="dmn-toolbar__button" data-dmn-action="zoom-reset"
+                      IconStart="@(new Icons.Regular.Size20.ArrowReset())" Title="@Text("Toolbar.Reset")"
+                      aria-label="@Text("Toolbar.Reset")" Disabled="@(!CanZoom)" aria-disabled="@(!CanZoom ? "true" : null)" OnClick="ResetZoomAsync">@Text("Toolbar.Reset.Text")</FluentButton>
+
+        <FluentButton role="button" Appearance="ButtonAppearance.Subtle" Type="ButtonType.Button" Class="dmn-toolbar__button" data-dmn-action="zoom-fit"
+                      IconStart="@(new Icons.Regular.Size20.ArrowFit())" Title="@Text("Toolbar.Fit")"
+                      aria-label="@Text("Toolbar.Fit")" Disabled="@(!CanZoom)" aria-disabled="@(!CanZoom ? "true" : null)" OnClick="FitAsync">@Text("Toolbar.Fit.Text")</FluentButton>
+    }
+
+    @if (ShowUndoRedo)
+    {
+        <FluentButton role="button" Appearance="ButtonAppearance.Subtle" Type="ButtonType.Button" Class="dmn-toolbar__button" data-dmn-action="undo"
+                      IconStart="@(new Icons.Regular.Size20.ArrowUndo())" Title="@Text("Toolbar.Undo")"
+                      Disabled="@(!CanUndo)" aria-disabled="@(!CanUndo ? "true" : null)" OnClick="UndoAsync">@Text("Toolbar.Undo")</FluentButton>
+
+        <FluentButton role="button" Appearance="ButtonAppearance.Subtle" Type="ButtonType.Button" Class="dmn-toolbar__button" data-dmn-action="redo"
+                      IconStart="@(new Icons.Regular.Size20.ArrowRedo())" Title="@Text("Toolbar.Redo")"
+                      Disabled="@(!CanRedo)" aria-disabled="@(!CanRedo ? "true" : null)" OnClick="RedoAsync">@Text("Toolbar.Redo")</FluentButton>
+    }
+
+    @if (ShowDocumentActions)
+    {
+        <FluentButton role="button" Appearance="ButtonAppearance.Subtle" Type="ButtonType.Button" Class="dmn-toolbar__button" data-dmn-action="import"
+                      IconStart="@(new Icons.Regular.Size20.FolderOpen())" Disabled="@(!CanImport)" aria-disabled="@(!CanImport ? "true" : null)" OnClick="ImportAsync">@Text("Toolbar.Import")</FluentButton>
+
+        <FluentButton role="button" Appearance="ButtonAppearance.Subtle" Type="ButtonType.Button" Class="dmn-toolbar__button" data-dmn-action="export"
+                      IconStart="@(new Icons.Regular.Size20.ArrowDownload())" Disabled="@(!CanExport)" aria-disabled="@(!CanExport ? "true" : null)" OnClick="ExportAsync">@Text("Toolbar.Export")</FluentButton>
+
+        <FluentButton role="button" Appearance="ButtonAppearance.Subtle" Type="ButtonType.Button" Class="dmn-toolbar__button" data-dmn-action="validate"
+                      IconStart="@(new Icons.Regular.Size20.CheckmarkCircle())" Disabled="@(!CanValidate)" aria-disabled="@(!CanValidate ? "true" : null)" OnClick="ValidateAsync">@ValidateLabel</FluentButton>
+    }
+
+    @if (ShowDiagrams)
+    {
+        <FluentDmnDiagramNavigator />
+    }
+
+    @ChildContent
+
+    @if (IsReadOnly)
+    {
+        <span class="dmn-toolbar__readonly dmn-editor__readonly dmn-visually-hidden" role="status">@Text("Editor.ReadOnly")</span>
+    }
+</div>

@@ -1,0 +1,892 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+  <file datatype="xml" source-language="en" target-language="pt-BR" original="../DemoClientStrings.resx">
+    <body>
+      <trans-unit id="CouldNotFetch">
+        <source>Could not fetch {0}: {1}</source>
+        <target state="translated">Não foi possível obter {0}: {1}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CouldNotOpen">
+        <source>Could not open {0}: {1}</source>
+        <target state="translated">Não foi possível abrir {0}: {1}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="CouldNotRead">
+        <source>Could not read {0}: {1}</source>
+        <target state="translated">Não foi possível ler {0}: {1}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.AcceptImport">
+        <source>Replace model</source>
+        <target state="new">Replace model</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.BpmnHeading">
+        <source>BPMN decision binding</source>
+        <target state="new">BPMN decision binding</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.CancelImport">
+        <source>Cancel import</source>
+        <target state="new">Cancel import</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.CancelReload">
+        <source>Cancel reload</source>
+        <target state="new">Cancel reload</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.Clean">
+        <source>Decision model matches the saved snapshot</source>
+        <target state="new">Decision model matches the saved snapshot</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.ConfirmReload">
+        <source>Confirm reload</source>
+        <target state="new">Confirm reload</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.Diagnostics">
+        <source>Import and export diagnostics</source>
+        <target state="new">Import and export diagnostics</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.Download">
+        <source>Download exported .dmn file</source>
+        <target state="new">Download exported .dmn file</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.EditorHeading">
+        <source>Decision model</source>
+        <target state="new">Decision model</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.ExportFailed">
+        <source>Could not export the model: {0}</source>
+        <target state="new">Could not export the model: {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.Exported">
+        <source>Exported DMN XML</source>
+        <target state="new">Exported DMN XML</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.FluentKit">
+        <source>Fluent UI controls</source>
+        <target state="new">Fluent UI controls</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.ImportFailed">
+        <source>Could not import the file: {0}</source>
+        <target state="new">Could not import the file: {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.ImportOffer">
+        <source>Replace the current model with {0}? Unsaved changes will be lost.</source>
+        <target state="new">Replace the current model with {0}? Unsaved changes will be lost.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.Imported">
+        <source>Imported the model. Save it before linking decisions from BPMN.</source>
+        <target state="new">Imported the model. Save it before linking decisions from BPMN.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.Intro">
+        <source>Edit the sample decision and its BPMN Business Rule Task. Documents live only for this page; no decisions are deployed or executed.</source>
+        <target state="new">Edit the sample decision and its BPMN Business Rule Task. Documents live only for this page; no decisions are deployed or executed.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.LoadFailed">
+        <source>Could not load sample documents: {0}</source>
+        <target state="new">Could not load sample documents: {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.Loading">
+        <source>Loading sample documents...</source>
+        <target state="new">Loading sample documents...</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.NoOutput">
+        <source>No output was produced.</source>
+        <target state="new">No output was produced.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.OpenDecisionFailed">
+        <source>The selected decision is unavailable in the open model.</source>
+        <target state="new">The selected decision is unavailable in the open model.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.OpenFile">
+        <source>Choose DMN file</source>
+        <target state="new">Choose DMN file</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.OpenedDecision">
+        <source>Opened decision {0} in the model below.</source>
+        <target state="new">Opened decision {0} in the model below.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.OperationBusy">
+        <source>A save is already in progress.</source>
+        <target state="new">A save is already in progress.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.OperationReadOnly">
+        <source>This document is read-only.</source>
+        <target state="new">This document is read-only.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.OperationStale">
+        <source>The document, selection, or access changed. Try the operation again.</source>
+        <target state="new">The document, selection, or access changed. Try the operation again.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.ReadOnly">
+        <source>Read-only mode</source>
+        <target state="new">Read-only mode</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.Reload">
+        <source>Reload saved DMN</source>
+        <target state="new">Reload saved DMN</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.ReloadWarning">
+        <source>Reload replaces unsaved changes.</source>
+        <target state="new">Reload replaces unsaved changes.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.Reloaded">
+        <source>Reloaded the saved decision model.</source>
+        <target state="new">Reloaded the saved decision model.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.Save">
+        <source>Save DMN</source>
+        <target state="new">Save DMN</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.SaveConflict">
+        <source>The saved model changed. Reload before saving again.</source>
+        <target state="new">The saved model changed. Reload before saving again.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.SaveFailed">
+        <source>Could not save the decision model: {0}</source>
+        <target state="new">Could not save the decision model: {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.Saved">
+        <source>Saved the decision model for this page.</source>
+        <target state="new">Saved the decision model for this page.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.SavedDetached">
+        <source>A previous snapshot was saved after the open source changed. Reload before saving again.</source>
+        <target state="new">A previous snapshot was saved after the open source changed. Reload before saving again.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.SavedEarlier">
+        <source>Saved an earlier snapshot; newer edits are still unsaved.</source>
+        <target state="new">Saved an earlier snapshot; newer edits are still unsaved.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.SourceForbidden">
+        <source>Access to the saved model was denied.</source>
+        <target state="new">Access to the saved model was denied.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.SourceNotFound">
+        <source>The saved model was not found.</source>
+        <target state="new">The saved model was not found.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.SourceUnavailable">
+        <source>The saved model is unavailable.</source>
+        <target state="new">The saved model is unavailable.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.StandardKit">
+        <source>Standard controls</source>
+        <target state="new">Standard controls</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.Unsaved">
+        <source>Unsaved decision-model changes</source>
+        <target state="new">Unsaved decision-model changes</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="DocumentSummary">
+        <source>{0} flow nodes, {1} sequence flows, {2} diagram(s)</source>
+        <target state="translated">{0} nós de fluxo, {1} fluxos de sequência, {2} diagrama(s)</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.AnimateTokens">
+        <source>Animate tokens</source>
+        <target state="translated">Animar tokens</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.CanvasReady">
+        <source>Canvas ready (instance {0}, config revision {1})</source>
+        <target state="translated">Canvas pronto (instância {0}, revisão de configuração {1})</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.ConfigurationRejected">
+        <source>Configuration rejected [{0}] at {1}: {2}</source>
+        <target state="translated">Configuração rejeitada [{0}] em {1}: {2}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.DiagramPath">
+        <source>Diagram path</source>
+        <target state="translated">Caminho do diagrama</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.EditRejected">
+        <source>Refused ({0}): {1}</source>
+        <target state="translated">Recusado ({0}): {1}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.Edited">
+        <source>Edited: {0} nodes, {1} flows.</source>
+        <target state="translated">Editado: {0} nós, {1} fluxos.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.EditedElsewhere">
+        <source>{0} (edited elsewhere)</source>
+        <target state="translated">{0} (editado em outro lugar)</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.ExecutionState">
+        <source>Execution state</source>
+        <target state="translated">Estado de execução</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.ExportJson">
+        <source>Export JSON</source>
+        <target state="translated">Exportar JSON</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.ExportXml">
+        <source>Export XML</source>
+        <target state="translated">Exportar XML</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.ExportedBpmn">
+        <source>Exported BPMN {0}</source>
+        <target state="translated">BPMN {0} exportado</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.Files">
+        <source>Files</source>
+        <target state="translated">Arquivos</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.Settings">
+        <source>Settings</source>
+        <target state="translated">Configurações</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.HighContrast">
+        <source>High contrast</source>
+        <target state="translated">Alto contraste</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.Navigated">
+        <source>{0}: {1}</source>
+        <target state="translated">{0}: {1}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.NothingSelected">
+        <source>Nothing selected.</source>
+        <target state="translated">Nada selecionado.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.OpenFile">
+        <source>Open file</source>
+        <target state="translated">Abrir arquivo</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.Opened">
+        <source>Opened {0}.</source>
+        <target state="translated">{0} aberto.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.Properties">
+        <source>Properties</source>
+        <target state="translated">Propriedades</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.ReadOnly">
+        <source>Read only</source>
+        <target state="translated">Somente leitura</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.Reading">
+        <source>Reading {0}...</source>
+        <target state="translated">Lendo {0}...</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.Rendered">
+        <source>Rendered {0} shapes and {1} connectors on '{2}'</source>
+        <target state="translated">{0} formas e {1} conectores renderizados em '{2}'</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.Save">
+        <source>Save</source>
+        <target state="translated">Salvar</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.SaveConflict">
+        <source>Not saved: the stored document was changed elsewhere.</source>
+        <target state="translated">Não salvo: o documento armazenado foi alterado em outro lugar.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.Saved">
+        <source>Saved (revision {0})</source>
+        <target state="translated">Salvo (revisão {0})</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.SelectedElement">
+        <source>Selected {0}.</source>
+        <target state="translated">{0} selecionado.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.SelectedElements">
+        <source>Selected {0} elements.</source>
+        <target state="translated">{0} elementos selecionados.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.ServiceTimeout">
+        <source>The service did not answer in time.</source>
+        <target state="translated">O serviço não respondeu a tempo.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.ShowStencilLabels">
+        <source>Show stencil labels</source>
+        <target state="new">Show stencil labels</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.SimulateExternalChange">
+        <source>Simulate external change</source>
+        <target state="translated">Simular alteração externa</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.SnapToGrid">
+        <source>Snap to grid</source>
+        <target state="translated">Alinhar à grade</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.Title">
+        <source>BPMN editor</source>
+        <target state="translated">Editor BPMN</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.Unrendered">
+        <source> ({0} DI entries had no matching element)</source>
+        <target state="translated"> ({0} entradas DI sem elemento correspondente)</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.Unsaved">
+        <source>Unsaved changes</source>
+        <target state="translated">Alterações não salvas</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.WebMcp">
+        <source>Offer to browser agents (WebMCP)</source>
+        <target state="translated">Oferecer a agentes do navegador (WebMCP)</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.WebMcpEdit">
+        <source>Let agents edit (deleting and saving ask you first)</source>
+        <target state="translated">Permitir que os agentes editem (excluir e salvar perguntam antes)</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.WebMcpFailed">
+        <source>The browser refused the tools</source>
+        <target state="translated">O navegador recusou as ferramentas</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.WebMcpRegistered">
+        <source>{0} read-only tools offered</source>
+        <target state="translated">{0} ferramentas somente leitura oferecidas</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.WebMcpRegisteredEditing">
+        <source>{0} tools offered, editing allowed</source>
+        <target state="translated">{0} ferramentas oferecidas, edição permitida</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Editor.WebMcpUnsupported">
+        <source>This browser has no WebMCP</source>
+        <target state="translated">Este navegador não tem WebMCP</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ExportSeverity.Dropped">
+        <source>Dropped</source>
+        <target state="translated">Descartado</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ExportSeverity.Info">
+        <source>Info</source>
+        <target state="translated">Informação</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ExportSeverity.Normalized">
+        <source>Normalized</source>
+        <target state="translated">Normalizado</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FeelAuthoring.Authorize">
+        <source>Authorize trusted sample interpretation</source>
+        <target state="new">Authorize trusted sample interpretation</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FeelAuthoring.Cancelled">
+        <source>Workspace draft cancelled; persisted value unchanged.</source>
+        <target state="new">Workspace draft cancelled; persisted value unchanged.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FeelAuthoring.Entry">
+        <source>FEEL expression entry</source>
+        <target state="new">FEEL expression entry</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FeelAuthoring.EntryValue">
+        <source>Committed expression</source>
+        <target state="new">Committed expression</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FeelAuthoring.Heading">
+        <source>Managed FEEL authoring</source>
+        <target state="new">Managed FEEL authoring</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FeelAuthoring.Intro">
+        <source>Opt-in authoring features. Sample data stays local; evaluation requires explicit authorization and Run.</source>
+        <target state="new">Opt-in authoring features. Sample data stays local; evaluation requires explicit authorization and Run.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FeelAuthoring.Reset">
+        <source>Reset entries</source>
+        <target state="new">Reset entries</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FeelAuthoring.Shared">
+        <source>Host received explicit shared draft ({0} characters); no network transport.</source>
+        <target state="new">Host received explicit shared draft ({0} characters); no network transport.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FeelAuthoring.ToggleReadOnly">
+        <source>Toggle read-only</source>
+        <target state="new">Toggle read-only</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FeelAuthoring.Workspace">
+        <source>Standalone FEEL workspace</source>
+        <target state="new">Standalone FEEL workspace</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="FeelAuthoring.WorkspaceValue">
+        <source>Applied workspace value:</source>
+        <target state="new">Applied workspace value:</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Gallery.Activities">
+        <source>Activities and markers</source>
+        <target state="translated">Atividades e marcadores</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Gallery.Connectors">
+        <source>Connectors and artifacts</source>
+        <target state="translated">Conectores e artefatos</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Gallery.Events">
+        <source>Events: all triggers by context</source>
+        <target state="translated">Eventos: todos os gatilhos por contexto</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Gallery.Gateways">
+        <source>Gateways</source>
+        <target state="translated">Gateways</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Gallery.NotationSheet">
+        <source>Notation sheet</source>
+        <target state="translated">Folha de notação</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Gallery.Rendered">
+        <source>{0} shapes, {1} connectors</source>
+        <target state="translated">{0} formas, {1} conectores</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Gallery.Swimlanes">
+        <source>Pools and Lanes: both orientations</source>
+        <target state="translated">Pools e raias: ambas as orientações</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Gallery.Title">
+        <source>BPMN notation gallery</source>
+        <target state="translated">Galeria de notação BPMN</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Home.Dmn">
+        <source>DMN authoring</source>
+        <target state="new">DMN authoring</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Home.DmnIntegration">
+        <source>BPMN decision integration</source>
+        <target state="new">BPMN decision integration</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Dmn.IntegrationTitle">
+        <source>BPMN decision integration</source>
+        <target state="new">BPMN decision integration</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="DmnEditor.Title">
+        <source>DMN editor</source>
+        <target state="new">DMN editor</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="DmnEditor.Integration">
+        <source>BPMN decision integration</source>
+        <target state="new">BPMN decision integration</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="DmnEditor.Download">
+        <source>Download .dmn</source>
+        <target state="new">Download .dmn</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="DmnEditor.ExportedDmn">
+        <source>Exported DMN XML</source>
+        <target state="new">Exported DMN XML</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="DmnEditor.ReplaceTitle">
+        <source>Discard unsaved changes?</source>
+        <target state="new">Discard unsaved changes?</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="DmnEditor.ReplaceMessage">
+        <source>Opening {0} replaces the current model. Unsaved changes will be lost.</source>
+        <target state="new">Opening {0} replaces the current model. Unsaved changes will be lost.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="DmnEditor.Discard">
+        <source>Discard and open</source>
+        <target state="new">Discard and open</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="DmnEditor.Cancel">
+        <source>Cancel</source>
+        <target state="new">Cancel</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="DmnEditor.Summary">
+        <source>{0}: {1} decision(s), {2} input(s), {3} diagram(s).</source>
+        <target state="new">{0}: {1} decision(s), {2} input(s), {3} diagram(s).</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="DmnEditor.EditingLogic">
+        <source>Editing the logic of {0}.</source>
+        <target state="new">Editing the logic of {0}.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Home.FeelAuthoring">
+        <source>FEEL authoring</source>
+        <target state="new">FEEL authoring</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Home.Gallery">
+        <source>Notation gallery</source>
+        <target state="translated">Galeria de notação</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Home.Heading">
+        <source>BPMN component playground</source>
+        <target state="translated">Área de testes do componente BPMN</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Home.Icons">
+        <source>Icon manifest</source>
+        <target state="translated">Manifesto de ícones</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Home.Interchange">
+        <source>XML interchange</source>
+        <target state="translated">Intercâmbio XML</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Home.OpenEditor">
+        <source>Open the editor</source>
+        <target state="translated">Abrir o editor</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Home.PlainEditor">
+        <source>Plain HTML editor</source>
+        <target state="translated">Editor HTML simples</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Home.Title">
+        <source>Home</source>
+        <target state="translated">Início</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Icons.ActivityMarkers">
+        <source>Activity markers</source>
+        <target state="translated">Marcadores de atividade</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Icons.EventTriggers">
+        <source>Event triggers</source>
+        <target state="translated">Gatilhos de evento</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Icons.Gateways">
+        <source>Gateways</source>
+        <target state="translated">Gateways</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Icons.Metadata">
+        <source>{0} icons, version {1}, content {2} — rendered by the C# registry from the manifest embedded in the component assembly.</source>
+        <target state="translated">{0} ícones, versão {1}, conteúdo {2} — renderizado pelo registro C# a partir do manifesto incorporado no assembly do componente.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Icons.TaskTypes">
+        <source>Task type symbols</source>
+        <target state="translated">Símbolos de tipo de tarefa</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Icons.Title">
+        <source>BPMN icon manifest</source>
+        <target state="translated">Manifesto de ícones BPMN</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ImportDiagnostics">
+        <source>{0} import diagnostic(s)</source>
+        <target state="translated">{0} diagnóstico(s) de importação</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ImportSeverity.Degraded">
+        <source>Degraded</source>
+        <target state="translated">Degradado</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ImportSeverity.Dropped">
+        <source>Dropped</source>
+        <target state="translated">Descartado</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ImportSeverity.Info">
+        <source>Info</source>
+        <target state="translated">Informação</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ImportSeverity.SchemaError">
+        <source>Schema error</source>
+        <target state="translated">Erro de esquema</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.AllowLossy">
+        <source>Allow canonical output that drops source content</source>
+        <target state="translated">Permitir saída canônica que descarta conteúdo de origem</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.Artifacts">
+        <source>Artifacts</source>
+        <target state="translated">Artefatos</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.Canonical">
+        <source>Canonical</source>
+        <target state="translated">Canônico</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.DataElements">
+        <source>Data elements</source>
+        <target state="translated">Elementos de dados</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.Edges">
+        <source>Edges</source>
+        <target state="translated">Arestas</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.ExportDiagnostics">
+        <source>{0} export diagnostic(s)</source>
+        <target state="translated">{0} diagnóstico(s) de exportação</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.ExportRefused">
+        <source>Canonical export refused: {0} source loss(es). Enable the opt-in to review lossy output. {1}</source>
+        <target state="translated">Exportação canônica recusada: {0} perda(s) de origem. Ative a opção para revisar a saída com perdas. {1}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.Fidelity">
+        <source>Fidelity</source>
+        <target state="translated">Fidelidade</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.FlowNodes">
+        <source>Flow nodes</source>
+        <target state="translated">Nós de fluxo</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.ForeignAttributes">
+        <source>Foreign attributes</source>
+        <target state="translated">Atributos externos</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.GlobalDefinitions">
+        <source>Global definitions</source>
+        <target state="translated">Definições globais</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.ImportSummary">
+        <source>{0} · {1} import diagnostic(s)</source>
+        <target state="translated">{0} — {1} diagnóstico(s) de importação</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.Intro">
+        <source>Reads a sample, writes it back in both export modes, then reads the result again and compares. Canonical mode regenerates the document from the semantic model; fidelity mode edits the file that was read (specification section 10.6).</source>
+        <target state="translated">Lê um exemplo, grava-o novamente nos dois modos de exportação, lê o resultado outra vez e compara. O modo canônico regenera o documento a partir do modelo semântico; o modo de fidelidade edita o arquivo que foi lido (seção 10.6 da especificação).</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.Lanes">
+        <source>Lanes</source>
+        <target state="translated">Raias</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.Measure">
+        <source>Measure</source>
+        <target state="translated">Medida</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.MessageFlows">
+        <source>Message flows</source>
+        <target state="translated">Fluxos de mensagem</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.ModeSummary">
+        <source>{0} characters · {1} line(s) differ from the original · stable on rewrite: {2} · mode used: {3}</source>
+        <target state="translated">{0} caracteres — {1} linha(s) diferente(s) do original — estável ao regravar: {2} — modo usado: {3}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.NoLossDetails">
+        <source>No loss details were provided.</source>
+        <target state="translated">Nenhum detalhe de perda foi fornecido.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.Output">
+        <source>Output</source>
+        <target state="translated">Saída</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.PreservedElements">
+        <source>Preserved root elements</source>
+        <target state="translated">Elementos raiz preservados</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.Report">
+        <source>Round-trip report</source>
+        <target state="translated">Relatório de ida e volta</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.RoundTripping">
+        <source>Round-tripping {0}...</source>
+        <target state="translated">Executando ida e volta de {0}...</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.SequenceFlows">
+        <source>Sequence flows</source>
+        <target state="translated">Fluxos de sequência</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.Shapes">
+        <source>Shapes</source>
+        <target state="translated">Formas</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.Stable">
+        <source>Stable on rewrite</source>
+        <target state="translated">Estável ao regravar</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.Title">
+        <source>BPMN interchange</source>
+        <target state="translated">Intercâmbio BPMN</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.VendorExtensions">
+        <source>Vendor extensions</source>
+        <target state="translated">Extensões de fornecedor</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.Was">
+        <source>{0} (was {1})</source>
+        <target state="translated">{0} (era {1})</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Interchange.Waypoints">
+        <source>Waypoints</source>
+        <target state="translated">Pontos de passagem</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Live.Change">
+        <source>Change it on the server</source>
+        <target state="translated">Alterar no servidor</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Live.Gaps">
+        <source>Reconnections:</source>
+        <target state="translated">Reconexões:</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Live.Intro">
+        <source>Watches a document in the server's store over Server-Sent Events, in the browser. Press Watch, then make a change on the server: it arrives here. The stream is closed by the server every few seconds so that you can see the connection reopen.</source>
+        <target state="translated">Observa um documento no armazenamento do servidor por Server-Sent Events, no navegador. Pressione Observar e depois faça uma alteração no servidor: ela chega aqui. O servidor fecha o fluxo a cada poucos segundos para você ver a conexão reabrir.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Live.Path">
+        <source>Document</source>
+        <target state="translated">Documento</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Live.State">
+        <source>Feed:</source>
+        <target state="translated">Canal:</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Live.Title">
+        <source>Live updates</source>
+        <target state="translated">Atualizações ao vivo</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Live.Watch">
+        <source>Watch</source>
+        <target state="translated">Observar</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="No">
+        <source>no</source>
+        <target state="translated">não</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SampleDiagram">
+        <source>Sample diagram</source>
+        <target state="translated">Diagrama de exemplo</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Yes">
+        <source>yes</source>
+        <target state="translated">sim</target>
+        <note />
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

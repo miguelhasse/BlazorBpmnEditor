@@ -1,0 +1,25 @@
+@page "/"
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+
+<PageTitle>@Localizer["Home.Title"]</PageTitle>
+
+<h1>@Localizer["Home.Heading"]</h1>
+
+<p>
+    <FluentAnchorButton Href="/editor" Appearance="ButtonAppearance.Primary" Label="@Localizer["Home.OpenEditor"]"
+                        role="link" aria-label="@Localizer["Home.OpenEditor"]" />
+    <FluentAnchorButton Href="/gallery" Appearance="ButtonAppearance.Subtle" Label="@Localizer["Home.Gallery"]"
+                        role="link" aria-label="@Localizer["Home.Gallery"]" />
+    <FluentAnchorButton Href="/icons" Appearance="ButtonAppearance.Subtle" Label="@Localizer["Home.Icons"]"
+                        role="link" aria-label="@Localizer["Home.Icons"]" />
+    <FluentAnchorButton Href="/interchange" Appearance="ButtonAppearance.Subtle" Label="@Localizer["Home.Interchange"]"
+                        role="link" aria-label="@Localizer["Home.Interchange"]" />
+    <FluentAnchorButton Href="/feel-authoring" Appearance="ButtonAppearance.Subtle" Label="@Localizer["Home.FeelAuthoring"]"
+                        role="link" aria-label="@Localizer["Home.FeelAuthoring"]" />
+    <FluentAnchorButton Href="/dmn" Appearance="ButtonAppearance.Subtle" Label="@Localizer["Home.Dmn"]"
+                        role="link" aria-label="@Localizer["Home.Dmn"]" />
+    <FluentAnchorButton Href="/dmn/integration" Appearance="ButtonAppearance.Subtle" Label="@Localizer["Home.DmnIntegration"]"
+                        role="link" aria-label="@Localizer["Home.DmnIntegration"]" />
+    <FluentAnchorButton Href="/live-updates" Appearance="ButtonAppearance.Subtle" Label="@Localizer["Live.Title"]"
+                        role="link" aria-label="@Localizer["Live.Title"]" />
+</p>

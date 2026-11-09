@@ -15,7 +15,7 @@ namespace Hasseware.AspNetCore.Components.Bpmn.E2E.Tests.Fixtures;
 /// web assets, which is precisely what these tests are here to verify.
 /// </para>
 /// <para>
-/// One process for the whole run, shared by every class that asks for it. A process per class meant
+/// One process per kit for the whole run, shared by every class that asks for it. A process per class meant
 /// thirteen Blazor hosts starting at once — xUnit runs classes in parallel — and past about a dozen
 /// they starve each other: a class times out waiting for its own app and every test in it fails
 /// with a message about a port, while nothing is wrong with the code under test. Sharing is safe
@@ -27,11 +27,10 @@ public sealed class DemoAppFixture : IAsyncLifetime
 {
     private static readonly SemaphoreSlim Gate = new(1, 1);
 
-    private static Process? _process;
-    private static ConcurrentQueue<string> _startupErrors = new();
-    private static string _baseUrl = string.Empty;
-    private static bool _usesPublishedApplication;
+    private static readonly DemoHost PlainHost = new("Bpmn.Demo", "BPMN_E2E_PUBLISHED_DIRECTORY");
+    private static readonly DemoHost FluentHost = new("Bpmn.Fluent.Demo", "BPMN_E2E_FLUENT_PUBLISHED_DIRECTORY");
     private static int _users;
+    private bool _initialized;
 
     /// <summary>
     /// The build configuration these tests were compiled in, read off their own location.
@@ -53,12 +52,17 @@ public sealed class DemoAppFixture : IAsyncLifetime
     /// read, and making it static would change every call site to say nothing more than it says now.
     /// </remarks>
 #pragma warning disable CA1822 // Mark members as static
-    public string BaseUrl => _baseUrl;
+    public string BaseUrl => FluentHost.BaseUrl;
 #pragma warning restore CA1822
 
-#pragma warning disable CA1822 // Mark members as static
-    public bool UsesPublishedApplication => _usesPublishedApplication;
+#pragma warning disable CA1822 // Fixture API stays instance-based; both host processes are shared.
+    public bool UsesPublishedApplication(bool plain) =>
+        plain ? PlainHost.UsesPublishedApplication : FluentHost.UsesPublishedApplication;
 #pragma warning restore CA1822
+
+    public string Origin(bool plain) => plain ? PlainHost.BaseUrl : BaseUrl;
+
+    public string EditorUrl(string kit) => $"{Origin(kit == KitRoute.Plain)}/editor";
 
     public async ValueTask InitializeAsync()
     {
@@ -66,10 +70,22 @@ public sealed class DemoAppFixture : IAsyncLifetime
 
         try
         {
+            if (_users == 0)
+            {
+                try
+                {
+                    await StartAsync(PlainHost).ConfigureAwait(false);
+                    await StartAsync(FluentHost).ConfigureAwait(false);
+                }
+                catch
+                {
+                    Stop(PlainHost);
+                    Stop(FluentHost);
+                    throw;
+                }
+            }
             _users++;
-            if (_process is { HasExited: false }) return;
-
-            await StartAsync().ConfigureAwait(false);
+            _initialized = true;
         }
         finally
         {
@@ -77,12 +93,12 @@ public sealed class DemoAppFixture : IAsyncLifetime
         }
     }
 
-    private static async Task StartAsync()
+    private static async Task StartAsync(DemoHost host)
     {
         var port = FindFreePort();
-        _baseUrl = $"http://localhost:{port.ToString(CultureInfo.InvariantCulture)}";
+        host.BaseUrl = $"http://localhost:{port.ToString(CultureInfo.InvariantCulture)}";
 
-        var projectPath = Path.Combine(FindRepositoryRoot(), "playground", "Bpmn.Demo", "Bpmn.Demo.csproj");
+        var projectPath = Path.Combine(FindRepositoryRoot(), "playground", host.ProjectName, $"{host.ProjectName}.csproj");
 
         /*
          * The configuration is passed explicitly, and that is not a detail. `dotnet run` defaults
@@ -101,37 +117,39 @@ public sealed class DemoAppFixture : IAsyncLifetime
             UseShellExecute = false,
         };
 
-        var publishedDirectory = Environment.GetEnvironmentVariable("BPMN_E2E_PUBLISHED_DIRECTORY");
-        _usesPublishedApplication = !string.IsNullOrWhiteSpace(publishedDirectory);
+        var publishedDirectory = Environment.GetEnvironmentVariable(host.PublishedDirectoryVariable);
+        host.UsesPublishedApplication = !string.IsNullOrWhiteSpace(publishedDirectory);
         if (!string.IsNullOrWhiteSpace(publishedDirectory))
         {
             publishedDirectory = Path.GetFullPath(publishedDirectory);
-            var application = Path.Combine(publishedDirectory, "Bpmn.Demo.dll");
+            var application = Path.Combine(publishedDirectory, $"{host.ProjectName}.dll");
             if (!File.Exists(application))
                 throw new FileNotFoundException("The published playground application was not found.", application);
             startInfo.Arguments = $"\"{application}\"";
             startInfo.WorkingDirectory = publishedDirectory;
         }
 
-        startInfo.Environment["ASPNETCORE_URLS"] = _baseUrl;
-        startInfo.Environment["ASPNETCORE_ENVIRONMENT"] = string.IsNullOrWhiteSpace(publishedDirectory) ? "Development" : "Production";
+        startInfo.Environment["ASPNETCORE_URLS"] = host.BaseUrl;
+        startInfo.Environment["ASPNETCORE_ENVIRONMENT"] = string.IsNullOrWhiteSpace(publishedDirectory)
+            ? Environment.GetEnvironmentVariable("BPMN_E2E_ENVIRONMENT") ?? "Development"
+            : "Production";
 
-        _process = Process.Start(startInfo)
+        host.Process = Process.Start(startInfo)
             ?? throw new InvalidOperationException("Could not start the playground application.");
 
         // An undrained redirected pipe eventually blocks host logging and stalls requests.
         var errors = new ConcurrentQueue<string>();
-        _startupErrors = errors;
-        _process.ErrorDataReceived += (sender, args) =>
+        host.StartupErrors = errors;
+        host.Process.ErrorDataReceived += (sender, args) =>
         {
             if (args.Data is not { } line) return;
             errors.Enqueue(line);
             while (errors.Count > 100) errors.TryDequeue(out _);
         };
-        _process.BeginOutputReadLine();
-        _process.BeginErrorReadLine();
+        host.Process.BeginOutputReadLine();
+        host.Process.BeginErrorReadLine();
 
-        await WaitUntilRespondingAsync().ConfigureAwait(false);
+        await WaitUntilRespondingAsync(host).ConfigureAwait(false);
     }
 
     public async ValueTask DisposeAsync()
@@ -140,19 +158,15 @@ public sealed class DemoAppFixture : IAsyncLifetime
 
         try
         {
+            if (!_initialized) return;
+            _initialized = false;
             // The last class out turns off the lights. Counting rather than leaving it running
             // keeps the app from outliving the run that started it.
             _users--;
             if (_users > 0) return;
 
-            if (_process is { HasExited: false })
-            {
-                _process.Kill(entireProcessTree: true);
-                _process.WaitForExit(10_000);
-            }
-
-            _process?.Dispose();
-            _process = null;
+            Stop(PlainHost);
+            Stop(FluentHost);
         }
         finally
         {
@@ -160,22 +174,33 @@ public sealed class DemoAppFixture : IAsyncLifetime
         }
     }
 
-    private static async Task WaitUntilRespondingAsync()
+    private static void Stop(DemoHost host)
+    {
+        if (host.Process is { HasExited: false } process)
+        {
+            process.Kill(entireProcessTree: true);
+            process.WaitForExit(10_000);
+        }
+        host.Process?.Dispose();
+        host.Process = null;
+    }
+
+    private static async Task WaitUntilRespondingAsync(DemoHost host)
     {
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
         var deadline = DateTimeOffset.UtcNow.AddSeconds(90);
 
         while (DateTimeOffset.UtcNow < deadline)
         {
-            if (_process is { HasExited: true })
+            if (host.Process is { HasExited: true })
             {
-                var error = string.Join(Environment.NewLine, _startupErrors);
-                throw new InvalidOperationException($"The playground application exited during startup. {error}");
+                var error = string.Join(Environment.NewLine, host.StartupErrors);
+                throw new InvalidOperationException($"{host.ProjectName} exited during startup. {error}");
             }
 
             try
             {
-                using var response = await client.GetAsync(new Uri(_baseUrl)).ConfigureAwait(false);
+                using var response = await client.GetAsync(new Uri(host.BaseUrl)).ConfigureAwait(false);
                 if (response.IsSuccessStatusCode) return;
             }
             catch (HttpRequestException)
@@ -190,7 +215,7 @@ public sealed class DemoAppFixture : IAsyncLifetime
             await Task.Delay(500).ConfigureAwait(false);
         }
 
-        throw new TimeoutException($"The playground application did not start listening on {_baseUrl}.");
+        throw new TimeoutException($"{host.ProjectName} did not start listening on {host.BaseUrl}.");
     }
 
     private static int FindFreePort()
@@ -219,5 +244,15 @@ public sealed class DemoAppFixture : IAsyncLifetime
         }
 
         throw new InvalidOperationException("Could not locate the repository root from the test output folder.");
+    }
+
+    private sealed class DemoHost(string projectName, string publishedDirectoryVariable)
+    {
+        public string ProjectName { get; } = projectName;
+        public string PublishedDirectoryVariable { get; } = publishedDirectoryVariable;
+        public Process? Process { get; set; }
+        public ConcurrentQueue<string> StartupErrors { get; set; } = new();
+        public string BaseUrl { get; set; } = string.Empty;
+        public bool UsesPublishedApplication { get; set; }
     }
 }

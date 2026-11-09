@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             xmlns:tns="urn:blazor-bpmn-editor:discount"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20230324/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             id="discount_definitions"
+             name="Order discount"
+             namespace="urn:blazor-bpmn-editor:discount">
+  <inputData id="customer_tier" name="Customer tier">
+    <variable id="customer_tier_variable" name="customerTier" typeRef="string"/>
+  </inputData>
+  <inputData id="order_total" name="Order total">
+    <variable id="order_total_variable" name="orderTotal" typeRef="number"/>
+  </inputData>
+  <decision id="base_discount" name="Base discount">
+    <variable id="base_discount_variable" name="baseDiscount" typeRef="number"/>
+    <informationRequirement id="tier_discount_requirement">
+      <requiredInput href="#customer_tier"/>
+    </informationRequirement>
+    <literalExpression id="base_discount_expression" typeRef="number">
+      <text>if customerTier = "gold" then 0.10 else if customerTier = "silver" then 0.05 else 0</text>
+    </literalExpression>
+  </decision>
+  <decision id="discount_amount" name="Discount amount">
+    <variable id="discount_amount_variable" name="discountAmount" typeRef="number"/>
+    <informationRequirement id="total_amount_requirement">
+      <requiredInput href="#order_total"/>
+    </informationRequirement>
+    <informationRequirement id="base_amount_requirement">
+      <requiredDecision href="#base_discount"/>
+    </informationRequirement>
+    <literalExpression id="discount_amount_expression" typeRef="number">
+      <text>min([orderTotal * baseDiscount, 500])</text>
+    </literalExpression>
+  </decision>
+  <decision id="final_price" name="Final price">
+    <variable id="final_price_variable" name="finalPrice" typeRef="number"/>
+    <informationRequirement id="total_price_requirement">
+      <requiredInput href="#order_total"/>
+    </informationRequirement>
+    <informationRequirement id="amount_price_requirement">
+      <requiredDecision href="#discount_amount"/>
+    </informationRequirement>
+    <literalExpression id="final_price_expression" typeRef="number">
+      <text>orderTotal - discountAmount</text>
+    </literalExpression>
+  </decision>
+  <textAnnotation id="discount_cap_note">
+    <text>Discounts are capped at 500 per order.</text>
+  </textAnnotation>
+  <association id="discount_cap_association" associationDirection="None">
+    <sourceRef href="#discount_cap_note"/>
+    <targetRef href="#discount_amount"/>
+  </association>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="discount_diagram" name="Order discount requirements">
+      <dmndi:DMNShape id="customer_tier_shape" dmnElementRef="tns:customer_tier">
+        <dc:Bounds x="60" y="340" width="160" height="50"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="order_total_shape" dmnElementRef="tns:order_total">
+        <dc:Bounds x="320" y="340" width="160" height="50"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="base_discount_shape" dmnElementRef="tns:base_discount">
+        <dc:Bounds x="60" y="200" width="160" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="discount_amount_shape" dmnElementRef="tns:discount_amount">
+        <dc:Bounds x="320" y="200" width="160" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="final_price_shape" dmnElementRef="tns:final_price">
+        <dc:Bounds x="320" y="60" width="160" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="discount_cap_note_shape" dmnElementRef="tns:discount_cap_note">
+        <dc:Bounds x="560" y="200" width="180" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="tier_discount_edge" dmnElementRef="tns:tier_discount_requirement"
+                     sourceElement="tns:customer_tier_shape" targetElement="tns:base_discount_shape">
+        <di:waypoint x="140" y="340"/>
+        <di:waypoint x="140" y="260"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="total_amount_edge" dmnElementRef="tns:total_amount_requirement"
+                     sourceElement="tns:order_total_shape" targetElement="tns:discount_amount_shape">
+        <di:waypoint x="400" y="340"/>
+        <di:waypoint x="400" y="260"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="base_amount_edge" dmnElementRef="tns:base_amount_requirement"
+                     sourceElement="tns:base_discount_shape" targetElement="tns:discount_amount_shape">
+        <di:waypoint x="220" y="230"/>
+        <di:waypoint x="320" y="230"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="amount_price_edge" dmnElementRef="tns:amount_price_requirement"
+                     sourceElement="tns:discount_amount_shape" targetElement="tns:final_price_shape">
+        <di:waypoint x="400" y="200"/>
+        <di:waypoint x="400" y="120"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="total_price_edge" dmnElementRef="tns:total_price_requirement"
+                     sourceElement="tns:order_total_shape" targetElement="tns:final_price_shape">
+        <di:waypoint x="480" y="365"/>
+        <di:waypoint x="520" y="365"/>
+        <di:waypoint x="520" y="90"/>
+        <di:waypoint x="480" y="90"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="discount_cap_association_edge" dmnElementRef="tns:discount_cap_association"
+                     sourceElement="tns:discount_cap_note_shape" targetElement="tns:discount_amount_shape">
+        <di:waypoint x="560" y="230"/>
+        <di:waypoint x="480" y="230"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

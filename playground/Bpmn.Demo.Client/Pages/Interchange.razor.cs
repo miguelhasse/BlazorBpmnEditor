@@ -36,7 +36,6 @@ public sealed partial class Interchange : ComponentBase
         "zeebe-process.bpmn",
         "zeebe-extensions.bpmn",
         "bug-triage.bpmn",
-        "bug-triage.bpmn",
         "gdpr-data-request.bpmn",
         "global-catalog.bpmn",
         "it-asset-request.bpmn",

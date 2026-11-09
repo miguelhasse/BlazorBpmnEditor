@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             id="duplicate"
+             name="Duplicate identifiers"
+             namespace="urn:dmn-fixtures:duplicate-id">
+  <decision id="duplicate" name="Duplicate"/>
+</definitions>

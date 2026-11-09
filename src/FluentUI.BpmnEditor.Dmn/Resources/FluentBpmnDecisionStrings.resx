@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Picker.Choose" xml:space="preserve"><value>Choose or edit decision</value></data>
+  <data name="Picker.Title" xml:space="preserve"><value>Decision binding</value></data>
+  <data name="Picker.Profile" xml:space="preserve"><value>Profile: {0}</value></data>
+  <data name="Picker.SearchLabel" xml:space="preserve"><value>Search decisions</value></data>
+  <data name="Picker.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Picker.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Picker.Apply" xml:space="preserve"><value>Apply decision binding</value></data>
+  <data name="Picker.Results" xml:space="preserve"><value>Matching decisions</value></data>
+  <data name="Picker.ResultItem" xml:space="preserve"><value>{0}, decision {1}, namespace {2}, document {3}</value></data>
+  <data name="Picker.ResultItemWithRevision" xml:space="preserve"><value>{0}, decision {1}, namespace {2}, document {3}, authoring revision {4}</value></data>
+  <data name="Picker.Selected" xml:space="preserve"><value>Selected decision</value></data>
+  <data name="Picker.Loading" xml:space="preserve"><value>Loading decisions…</value></data>
+  <data name="Picker.Checking" xml:space="preserve"><value>Checking selected decision…</value></data>
+  <data name="Picker.Missing" xml:space="preserve"><value>No decisions found.</value></data>
+  <data name="Picker.Ambiguous" xml:space="preserve"><value>The decision reference is ambiguous.</value></data>
+  <data name="Picker.Forbidden" xml:space="preserve"><value>Access to decisions is forbidden.</value></data>
+  <data name="Picker.Unavailable" xml:space="preserve"><value>Decision catalog or profile is unavailable.</value></data>
+  <data name="Picker.Failed" xml:space="preserve"><value>Decision operation failed: {0}</value></data>
+  <data name="Picker.Stale" xml:space="preserve"><value>The editor context changed. Try again.</value></data>
+  <data name="Picker.ReadOnly" xml:space="preserve"><value>Decision binding is read-only.</value></data>
+  <data name="Picker.Invalid" xml:space="preserve"><value>The decision binding is invalid.</value></data>
+  <data name="Picker.InvalidDraft" xml:space="preserve"><value>The draft does not match the selected profile.</value></data>
+  <data name="Picker.SelectionInvalid" xml:space="preserve"><value>This profile cannot represent the selected decision as a non-empty static reference.</value></data>
+  <data name="Picker.SelectionChanged" xml:space="preserve"><value>The selected decision no longer matches the resolved source or revision.</value></data>
+  <data name="Picker.DynamicReference" xml:space="preserve"><value>This expression is saved without resolving a source decision. Navigation requires host resolution.</value></data>
+  <data name="Picker.Rejected" xml:space="preserve"><value>The BPMN edit was rejected.</value></data>
+  <data name="Picker.NoChange" xml:space="preserve"><value>The decision binding is unchanged.</value></data>
+  <data name="Picker.Applied" xml:space="preserve"><value>Decision binding applied.</value></data>
+  <data name="Picker.Reference" xml:space="preserve"><value>Decision reference</value></data>
+  <data name="Picker.Binding" xml:space="preserve"><value>Binding</value></data>
+  <data name="Picker.DefaultBinding" xml:space="preserve"><value>Engine default (latest)</value></data>
+  <data name="Picker.Version" xml:space="preserve"><value>Version</value></data>
+  <data name="Picker.VersionTag" xml:space="preserve"><value>Version tag</value></data>
+  <data name="Picker.Mapper" xml:space="preserve"><value>Result mapping</value></data>
+  <data name="Picker.DefaultMapper" xml:space="preserve"><value>Engine default (resultList)</value></data>
+  <data name="Picker.ResultVariable" xml:space="preserve"><value>Result variable</value></data>
+  <data name="Picker.Tenant" xml:space="preserve"><value>Tenant ID</value></data>
+  <data name="Picker.Document" xml:space="preserve"><value>Document: {0}</value></data>
+  <data name="Picker.Namespace" xml:space="preserve"><value>Namespace: {0}</value></data>
+  <data name="Picker.Revision" xml:space="preserve"><value>Authoring revision: {0}</value></data>
+  <data name="Picker.CustomDraft" xml:space="preserve"><value>Additional profile fields require a host-provided draft editor.</value></data>
+  <data name="Open.Button" xml:space="preserve"><value>Open linked decision</value></data>
+  <data name="Open.NoBinding" xml:space="preserve"><value>No decision is linked.</value></data>
+  <data name="Open.SelectTask" xml:space="preserve"><value>Select a business rule task to view its decision.</value></data>
+  <data name="Open.Loading" xml:space="preserve"><value>Opening decision…</value></data>
+  <data name="Open.Missing" xml:space="preserve"><value>Linked decision not found.</value></data>
+  <data name="Open.Ambiguous" xml:space="preserve"><value>Linked decision is ambiguous; no decision was opened.</value></data>
+  <data name="Open.Forbidden" xml:space="preserve"><value>Access to the linked decision is forbidden.</value></data>
+  <data name="Open.Unavailable" xml:space="preserve"><value>Decision navigation is unavailable.</value></data>
+  <data name="Open.Failed" xml:space="preserve"><value>Could not open decision: {0}</value></data>
+  <data name="Open.Stale" xml:space="preserve"><value>The editor context changed. Try again.</value></data>
+  <data name="Open.Opened" xml:space="preserve"><value>Decision opened.</value></data>
+</root>

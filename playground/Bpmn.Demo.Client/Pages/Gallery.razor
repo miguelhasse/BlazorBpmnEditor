@@ -3,29 +3,28 @@
 
 <PageTitle>@Localizer["Gallery.Title"]</PageTitle>
 
-<FluentDialogProvider />
-
 <div class="demo-shell">
     <div class="demo-controls">
-        <FluentSelect TOption="GallerySheet"
-                      TValue="string"
-                      Items="@Sheets"
-                      OptionText="@(sheet => Localizer[sheet.TitleResourceKey].Value)"
-                      OptionValue="@(sheet => sheet.Title)"
-                      Value="@_sheet.Title"
-                      ValueChanged="@ShowAsync"
-                      Label="@Localizer["Gallery.NotationSheet"]" />
+        <label>
+            @Localizer["Gallery.NotationSheet"]
+            <select value="@_sheet.Title" @onchange="@(args => ShowAsync(args.Value?.ToString() ?? string.Empty))">
+                @foreach (var item in Sheets)
+                {
+                    <option value="@item.Title">@Localizer[item.TitleResourceKey]</option>
+                }
+            </select>
+        </label>
 
         <span class="demo-status">@_status</span>
     </div>
 
-    <FluentBpmnEditor
-                Class="demo-editor"
+    <BpmnEditor
+                class="demo-editor"
                 Document="@_document"
                 IsReadOnly="true"
                 OnDocumentLoaded="@OnDocumentLoaded">
         <ToolbarContent>
-            <FluentBpmnToolbar />
+            <BpmnToolbar />
         </ToolbarContent>
-    </FluentBpmnEditor>
+    </BpmnEditor>
 </div>

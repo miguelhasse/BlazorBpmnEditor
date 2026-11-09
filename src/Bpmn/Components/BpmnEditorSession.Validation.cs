@@ -69,6 +69,16 @@ public sealed partial class BpmnEditorSession
     private IBpmnProfileValidator[] TemplateProfiles()
     {
         var profiles = _profileServices.GetServices<IBpmnProfileValidator>().ToArray();
+        if (_hasOptionsOverride)
+        {
+            // The registered template validator holds the application-wide options.
+            for (var index = 0; index < profiles.Length; index++)
+            {
+                if (profiles[index] is BpmnElementTemplateValidator)
+                    profiles[index] = new BpmnElementTemplateValidator(_options.Value.Templates);
+            }
+        }
+
         return profiles.Any(profile => profile is BpmnElementTemplateValidator) ? profiles :
             [.. profiles, new BpmnElementTemplateValidator(_options.Value.Templates)];
     }

@@ -1,0 +1,8 @@
+@page "/"
+@namespace Hasseware.FluentUI.AspNetCore.Components.Bpmn.Dmn.Browser.Host
+@rendermode InteractiveServer
+
+<button id="readonly" @onclick="ToggleReadOnly">Toggle read only</button>
+<BpmnEditorScope @ref="_scope" Document="@_document" IsReadOnly="@_isReadOnly" KitDefaults="@FluentBpmnDefaults.Kit">
+    <FluentBpmnPropertyPanel />
+</BpmnEditorScope>

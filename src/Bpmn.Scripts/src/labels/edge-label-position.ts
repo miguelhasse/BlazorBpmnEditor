@@ -23,9 +23,42 @@ export function edgeLabelPosition(
   waypoints: readonly PointContract[],
   box: BoundsContract,
 ): EdgeLabelPosition | null {
-  if (waypoints.length < 2) return null;
-
   const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const best = nearestOnRoute(waypoints, centre);
+
+  if (best === null || best.gap > constants.EDGE_LABEL_MAX_DISTANCE) return null;
+
+  return { distance: best.distance, offset: { x: centre.x - best.point.x, y: centre.y - best.point.y } };
+}
+
+/**
+ * Pulls a dragged label's centre back within reach of its connector.
+ *
+ * A label committed further out than {@link edgeLabelPosition} believes would come back on the
+ * midpoint instead of where it was dropped, so a drop that far out lands at the furthest believable
+ * spot in the same direction.
+ *
+ * @param waypoints The connector's full route, endpoints included, in diagram coordinates.
+ * @param centre Where the label's centre was dropped.
+ */
+export function clampToRoute(waypoints: readonly PointContract[], centre: PointContract): PointContract {
+  const best = nearestOnRoute(waypoints, centre);
+  if (best === null || best.gap <= constants.EDGE_LABEL_MAX_DISTANCE) return centre;
+
+  // Just inside the limit, so rounding on the way through the document cannot push it back over.
+  const scale = (constants.EDGE_LABEL_MAX_DISTANCE - 1) / best.gap;
+  return {
+    x: best.point.x + (centre.x - best.point.x) * scale,
+    y: best.point.y + (centre.y - best.point.y) * scale,
+  };
+}
+
+/** The point of a route nearest to `centre`, how far along the route it is, and how far from it. */
+function nearestOnRoute(
+  waypoints: readonly PointContract[],
+  centre: PointContract,
+): { readonly distance: number; readonly point: PointContract; readonly gap: number } | null {
+  if (waypoints.length < 2) return null;
 
   let best = { distance: 0, point: waypoints[0] ?? centre, gap: Number.POSITIVE_INFINITY };
   let travelled = 0;
@@ -47,7 +80,5 @@ export function edgeLabelPosition(
     travelled += length;
   }
 
-  if (best.gap > constants.EDGE_LABEL_MAX_DISTANCE) return null;
-
-  return { distance: best.distance, offset: { x: centre.x - best.point.x, y: centre.y - best.point.y } };
+  return best;
 }

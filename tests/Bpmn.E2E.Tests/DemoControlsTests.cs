@@ -15,11 +15,11 @@ public class DemoControlsTests(DemoAppFixture app) : PageTest, IClassFixture<Dem
         await Expect(FilesButton).ToBeVisibleAsync();
         await Expect(SettingsButton).ToBeVisibleAsync();
         await Expect(Page.GetByRole(AriaRole.Switch, new() { Name = "Properties", Exact = true })).Not.ToBeCheckedAsync();
-        await Expect(Page.Locator("fluent-button.demo-external-change")).ToBeVisibleAsync();
+        await Expect(Page.Locator(".demo-external-change")).ToBeVisibleAsync();
         await Page.Locator(".demo-external-change").ExpectDisabledAsync(false);
         await Expect(FilesPopover).ToBeHiddenAsync();
         await Expect(SettingsPopover).ToBeHiddenAsync();
-        await Expect(Page.Locator(".demo-editor-controls input[type=checkbox]")).ToHaveCountAsync(0);
+        await Expect(Page.Locator(".demo-editor-controls input[type=checkbox]")).ToHaveCountAsync(IsPlain ? 1 : 0);
     }
 
     [Fact]
@@ -30,7 +30,9 @@ public class DemoControlsTests(DemoAppFixture app) : PageTest, IClassFixture<Dem
 
         await Page.Keyboard.PressAsync("Enter");
         await Expect(FilesPopover).ToBeVisibleAsync();
-        await Expect(FilesPopover.GetByRole(AriaRole.Button, new() { Name = "Open file", Exact = true })).ToBeFocusedAsync();
+        var openFile = IsPlain ? FilesPopover.Locator("input[type=file]")
+            : FilesPopover.GetByRole(AriaRole.Button, new() { Name = "Open file", Exact = true });
+        await Expect(openFile).ToBeFocusedAsync();
         await Page.Keyboard.PressAsync("Escape");
         await Expect(FilesPopover).ToBeHiddenAsync();
         await Expect(FilesButton).ToHaveAttributeAsync("aria-expanded", "false");
@@ -43,7 +45,9 @@ public class DemoControlsTests(DemoAppFixture app) : PageTest, IClassFixture<Dem
         await Expect(SettingsButton).ToHaveAttributeAsync("aria-expanded", "false");
         await Expect(FilesPopover).ToBeVisibleAsync();
 
-        await Page.Locator(".demo-chrome__header").ClickAsync();
+        var header = await Page.Locator(".demo-chrome__header").BoundingBoxAsync();
+        Assert.NotNull(header);
+        await Page.Mouse.ClickAsync(header.X + 10, header.Y + 10);
         await Expect(FilesPopover).ToBeHiddenAsync();
         await Expect(FilesButton).ToHaveAttributeAsync("aria-expanded", "false");
     }
@@ -54,7 +58,7 @@ public class DemoControlsTests(DemoAppFixture app) : PageTest, IClassFixture<Dem
         await GoToEditorAsync();
         await SettingsButton.ClickAsync();
         await Expect(SettingsPopover.GetByRole(AriaRole.Switch)).ToHaveCountAsync(7);
-        await Expect(SettingsPopover.Locator("fluent-switch[checked]")).ToHaveCountAsync(1);
+        await Expect(SettingsPopover.Locator("fluent-switch[checked], input:checked")).ToHaveCountAsync(1);
 
         var contrast = SettingsPopover.GetByRole(AriaRole.Switch, new() { Name = "High contrast", Exact = true });
         await contrast.CheckAsync();
@@ -96,8 +100,7 @@ public class DemoControlsTests(DemoAppFixture app) : PageTest, IClassFixture<Dem
         await GoToEditorAsync();
         await Page.OpenDemoFilesAsync();
 
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }).ClickAsync();
-        await Page.Locator("fluent-option", new() { HasTextString = "order-process.bpmn" }).ClickAsync();
+        await Page.PickAsync(Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }), "order-process.bpmn");
 
         await Expect(FilesPopover).ToBeHiddenAsync();
         await Expect(Page.Locator(".joint-cell[model-id='Task_ValidateOrder']")).ToHaveCountAsync(1);
@@ -125,18 +128,26 @@ public class DemoControlsTests(DemoAppFixture app) : PageTest, IClassFixture<Dem
     {
         await GoToEditorAsync();
         var before = await Page.Locator(".bpmn-canvas .joint-cell").CountAsync();
-        var response = await Page.APIRequest.GetAsync($"{app.BaseUrl}/samples/order-process.bpmn");
+        var response = await Page.APIRequest.GetAsync($"{app.Origin(IsPlain)}/samples/order-process.bpmn");
         Assert.True(response.Ok);
         await Page.OpenDemoFilesAsync();
 
-        var chooser = await Page.RunAndWaitForFileChooserAsync(
-            () => FilesPopover.GetByRole(AriaRole.Button, new() { Name = "Open file", Exact = true }).ClickAsync());
-        await chooser.SetFilesAsync(new FilePayload
+        var payload = new FilePayload
         {
             Name = "opened.bpmn",
             MimeType = "application/xml",
             Buffer = await response.BodyAsync(),
-        });
+        };
+        if (IsPlain)
+        {
+            await FilesPopover.Locator("input[type=file]").SetInputFilesAsync(payload);
+        }
+        else
+        {
+            var chooser = await Page.RunAndWaitForFileChooserAsync(
+                () => FilesPopover.GetByRole(AriaRole.Button, new() { Name = "Open file", Exact = true }).ClickAsync());
+            await chooser.SetFilesAsync(payload);
+        }
 
         await Expect(FilesPopover).ToBeHiddenAsync();
         await Expect(Page.Locator(".bpmn-import__title")).ToContainTextAsync("opened.bpmn");
@@ -187,7 +198,8 @@ public class DemoControlsTests(DemoAppFixture app) : PageTest, IClassFixture<Dem
         await Expect(Page.Locator(".demo-external-change")).ToBeInViewportAsync();
         await SettingsButton.ClickAsync();
 
-        var fits = await SettingsPopover.Locator("[part=dialog]").EvaluateAsync<bool>(
+        var surface = IsPlain ? SettingsPopover : SettingsPopover.Locator("[part=dialog]");
+        var fits = await surface.EvaluateAsync<bool>(
             """
             element => {
               const bounds = element.getBoundingClientRect();
@@ -201,6 +213,8 @@ public class DemoControlsTests(DemoAppFixture app) : PageTest, IClassFixture<Dem
     }
 
     private ILocator FilesButton => Page.GetByRole(AriaRole.Button, new() { Name = "Files", Exact = true });
+
+    private bool IsPlain => KitRoute.For(this) == KitRoute.Plain;
 
     private ILocator SettingsButton => Page.GetByRole(AriaRole.Button, new() { Name = "Settings", Exact = true });
 

@@ -118,6 +118,7 @@ public static partial class BpmnDocumentEditor
             CreateConnectorCommand create => create.DiagramId,
             ReconnectConnectorCommand reconnect => reconnect.DiagramId,
             UpdateWaypointsCommand waypoints => waypoints.DiagramId,
+            MoveLabelCommand label => label.DiagramId,
             _ => null,
         };
         if (geometryDiagramId is { } requestedDiagramId
@@ -157,6 +158,7 @@ public static partial class BpmnDocumentEditor
             PasteCommand paste => ApplyPaste(document, paste, options),
             ReconnectConnectorCommand reconnect => ApplyReconnect(document, reconnect),
             UpdateWaypointsCommand waypoints => ApplyWaypoints(document, waypoints),
+            MoveLabelCommand label => ApplyLabelBounds(document, label),
             CreateProcessCommand process => ApplyCreateProcess(document, process),
             CreateParticipantCommand participant => ApplyCreateParticipant(document, participant, options),
             CreatePoolCommand pool => ApplyCreatePool(document, pool, options),
@@ -2155,6 +2157,54 @@ public static partial class BpmnDocumentEditor
         }
 
         return BpmnEditResult.Applied(WithWaypoints(document, command.Id, command.Waypoints, command.DiagramId));
+    }
+
+    /// <summary>Replaces a connector label's bounds, and nothing else.</summary>
+    private static BpmnEditResult ApplyLabelBounds(BpmnDocument document, MoveLabelCommand command)
+    {
+        var drawn = CreationGeometry(document, command.DiagramId).Diagrams
+            .SelectMany(diagram => diagram.Plane.Edges)
+            .Any(candidate => candidate.BpmnElement == command.Id);
+
+        if (!drawn)
+        {
+            return BpmnEditResult.Reject(
+                document,
+                new BpmnEditDiagnostic(
+                    BpmnEditSeverity.Rejected,
+                    "EDIT-064",
+                    $"No edge draws '{command.Id}'.",
+                    command.Id));
+        }
+
+        if (Invalid(command.Bounds) is { } badBounds)
+        {
+            return BpmnEditResult.Reject(document, badBounds with { ElementId = command.Id });
+        }
+
+        return BpmnEditResult.Applied(document with
+        {
+            Diagrams =
+            [
+                .. document.Diagrams.Select(diagram => command.DiagramId is not null && diagram.Id != command.DiagramId
+                    ? diagram : diagram with
+                {
+                    Plane = diagram.Plane with
+                    {
+                        Edges =
+                        [
+                            .. diagram.Plane.Edges.Select(edge =>
+                                edge.BpmnElement == command.Id ? edge with
+                                {
+                                    Label = edge.Label is { } label
+                                        ? label with { Bounds = command.Bounds }
+                                        : new BpmnLabel(Bounds: command.Bounds),
+                                } : edge),
+                        ],
+                    },
+                }),
+            ],
+        });
     }
 
     /// <summary>DI-001 and DI-003, for a route.</summary>

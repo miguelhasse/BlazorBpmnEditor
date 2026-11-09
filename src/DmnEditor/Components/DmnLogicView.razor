@@ -1,0 +1,50 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+@inherits DmnLogicViewBase
+
+@if (Decision is { } decision)
+{
+    <div class="@CssClass("dmn-logic")" data-dmn-logic-view="@decision.Handle" @attributes="AdditionalAttributes">
+        <nav class="dmn-logic__breadcrumb" aria-label="@BreadcrumbLabel">
+            <ol>
+                <li>
+                    <button type="button" class="dmn-logic__crumb" data-dmn-action="close-logic"
+                            title="@BackLabel" aria-label="@BackLabel" @onclick="Back">@DrdLabel</button>
+                </li>
+                <li aria-current="page"><span class="dmn-logic__crumb dmn-logic__crumb--current">@DecisionName</span></li>
+            </ol>
+            <span class="dmn-logic__kind">@LogicLabel</span>
+        </nav>
+
+        <div class="dmn-logic__body">
+            @if (Table is { } table)
+            {
+                <DmnDecisionTableEditor Session="@Session" Table="@table" ReadOnly="@IsReadOnly" OperationCompleted="ReportAsync" />
+            }
+            else if (Literal is not null)
+            {
+                @if (IsLiteralImported)
+                {
+                    <p class="dmn-editor__warning" role="status">@Text("Logic.Imported")</p>
+                }
+                @foreach (var field in LiteralFields)
+                {
+                    <div class="dmn-logic__field" data-dmn-field="@field.Key" @key="field.Key">
+                        <DmnEditorField Session="@Session" Label="@field.Label" Value="@field.Value"
+                                        ReadOnly="@(!CanEditLiteral)" Multiline="@field.Multiline" Rows="8"
+                                        StaleText="@Text("Editor.StaleDraft")"
+                                        Changed="@(change => ApplyAsync(field, change.Value, change.Guard, change.IsStale))" />
+                    </div>
+                }
+            }
+            else if (OpaqueSource is { } source)
+            {
+                <p class="dmn-editor__warning" role="status">@Text("Logic.Opaque")</p>
+                <pre class="dmn-logic__source">@source</pre>
+            }
+            else
+            {
+                <p>@Text("Logic.None")</p>
+            }
+        </div>
+    </div>
+}

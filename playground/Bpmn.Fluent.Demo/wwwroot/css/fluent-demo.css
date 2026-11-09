@@ -1,0 +1,4 @@
+/* Fluent UI 5.1's navigation fallback is inert but otherwise appears as an unnamed link. */
+fluent-anchor-button[role="link"] > a[inert] {
+    display: none;
+}

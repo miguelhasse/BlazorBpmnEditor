@@ -3,7 +3,7 @@ using Hasseware.AspNetCore.Components.Bpmn.E2E.Tests.Fixtures;
 namespace Hasseware.AspNetCore.Components.Bpmn.E2E.Tests;
 
 /*
- * The standard kit's query, /editor?plain=true, runs the same tests as the Fluent kit's /editor. Each
+ * The standard host runs the same /editor tests as the Fluent host. Each
  * subclass inherits every test of its base and KitRoute picks the route from the "Plain" prefix of
  * the class name, so a test written once is checked against both kits through role- and
  * name-based locators.

@@ -1,0 +1,6 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+@inherits DmnPropertyPanelBase
+
+<div class="@CssClass("dmn-properties")" aria-label="@EffectiveAriaLabel" data-dmn-properties @attributes="AdditionalAttributes">
+    <DmnPropertyForm EditStarted="@EditStarted" EditCompleted="@EditCompleted">@ChildContent</DmnPropertyForm>
+</div>

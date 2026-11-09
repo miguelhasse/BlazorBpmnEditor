@@ -1,0 +1,16 @@
+@namespace Hasseware.FluentUI.AspNetCore.Components.Bpmn.Dmn.Browser.Host
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <base href="/" />
+    <link rel="stylesheet" href="_content/Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Dmn/css/FluentBpmnEditor.Dmn.css" />
+    <HeadOutlet />
+</head>
+<body>
+    <Router AppAssembly="@typeof(App).Assembly">
+        <Found Context="route"><RouteView RouteData="@route" /></Found>
+    </Router>
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>

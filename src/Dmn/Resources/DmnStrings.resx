@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Canvas.Diagram" xml:space="preserve"><value>Diagram</value></data>
+  <data name="Canvas.Summary" xml:space="preserve"><value>{0}: {1}, {2}.</value></data>
+  <data name="Canvas.ShapeOne" xml:space="preserve"><value>{0} shape</value></data>
+  <data name="Canvas.ShapeMany" xml:space="preserve"><value>{0} shapes</value></data>
+  <data name="Canvas.ConnectorOne" xml:space="preserve"><value>{0} connector</value></data>
+  <data name="Canvas.ConnectorMany" xml:space="preserve"><value>{0} connectors</value></data>
+  <data name="Canvas.ElementName" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Canvas.Selection" xml:space="preserve"><value>{0} selected.</value></data>
+  <data name="Canvas.Completed" xml:space="preserve"><value>Operation completed.</value></data>
+  <data name="Canvas.ServiceCompartments" xml:space="preserve"><value>{0}; {1} output decisions, {2} internal decisions.</value></data>
+  <data name="Canvas.Append1" xml:space="preserve"><value>Append decision</value></data>
+  <data name="Canvas.Append2" xml:space="preserve"><value>Append input data</value></data>
+  <data name="Canvas.Append4" xml:space="preserve"><value>Append knowledge source</value></data>
+  <data name="Canvas.ResizeDivider" xml:space="preserve"><value>Move decision service compartment divider</value></data>
+  <data name="Canvas.NoPlacement" xml:space="preserve"><value>No free position is available in this compartment.</value></data>
+  <data name="Stencil.Label" xml:space="preserve"><value>DMN stencil</value></data>
+  <data name="Stencil.Nodes" xml:space="preserve"><value>Decision requirements nodes</value></data>
+  <data name="Stencil.Artifacts" xml:space="preserve"><value>Artifacts</value></data>
+  <data name="Stencil.Hint" xml:space="preserve"><value>Drag a tool onto the canvas, or activate a tool and press Enter on the canvas to place it. Escape cancels.</value></data>
+  <data name="Canvas.Tools" xml:space="preserve"><value>Diagram tools</value></data>
+  <data name="Canvas.ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="Canvas.ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="Canvas.Fit" xml:space="preserve"><value>Fit diagram</value></data>
+  <data name="Canvas.Reset" xml:space="preserve"><value>Reset view</value></data>
+  <data name="Canvas.Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Canvas.EditLabel" xml:space="preserve"><value>Edit label</value></data>
+  <data name="Canvas.Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Canvas.Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Canvas.Cut" xml:space="preserve"><value>Cut</value></data>
+  <data name="Canvas.Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="Canvas.Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Canvas.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Canvas.RemoveDepiction" xml:space="preserve"><value>Remove depiction</value></data>
+  <data name="Canvas.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Canvas.Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="Canvas.Relationship" xml:space="preserve"><value>Relationship type</value></data>
+  <data name="Canvas.Resize" xml:space="preserve"><value>Resize</value></data>
+  <data name="Canvas.Label" xml:space="preserve"><value>Move label</value></data>
+  <data name="Canvas.ChooseTarget" xml:space="preserve"><value>Choose a target element.</value></data>
+  <data name="Canvas.Rejected" xml:space="preserve"><value>Operation rejected. Review the editor diagnostics.</value></data>
+  <data name="Canvas.Failed" xml:space="preserve"><value>Canvas communication failed. The authoritative document is unchanged.</value></data>
+  <data name="Canvas.ConfirmDelete" xml:space="preserve"><value>Delete the selected semantic elements and their depictions? References outside the selection will prevent deletion.</value></data>
+  <data name="Canvas.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Canvas.Inspect" xml:space="preserve"><value>Properties</value></data>
+  <data name="Canvas.DrillDown" xml:space="preserve"><value>Open decision logic</value></data>
+  <data name="Canvas.Canvas" xml:space="preserve"><value>Diagram canvas</value></data>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Diagram.Diagram" xml:space="preserve"><value>Decision requirements diagram</value></data>
+  <data name="Diagram.Empty" xml:space="preserve"><value>There are no diagram elements to inspect.</value></data>
+  <data name="Diagram.NoGeometry" xml:space="preserve"><value>No diagram geometry is available.</value></data>
+  <data name="Diagram.MissingGeometryHeading" xml:space="preserve"><value>Elements without usable diagram geometry</value></data>
+  <data name="Diagram.ListedInputsHeading" xml:space="preserve"><value>Listed inputs and their requirements</value></data>
+  <data name="Diagram.ListedInputWithoutDecision" xml:space="preserve"><value>No requiring decision was supplied</value></data>
+  <data name="Diagram.ListedRequirement" xml:space="preserve"><value>Shown as listed input data</value></data>
+  <data name="Diagram.MissingShapeGeometry" xml:space="preserve"><value>Missing or invalid bounds</value></data>
+  <data name="Diagram.MissingEdgeGeometry" xml:space="preserve"><value>Missing or incomplete waypoints</value></data>
+  <data name="Diagram.InvalidDivider" xml:space="preserve"><value>Decision service divider has invalid or incomplete waypoints</value></data>
+  <data name="Diagram.MissingDivider" xml:space="preserve"><value>Decision service requires a divider but none was supplied</value></data>
+  <data name="Diagram.InvalidLabelBounds" xml:space="preserve"><value>Label has invalid bounds</value></data>
+  <data name="Diagram.Unnamed" xml:space="preserve"><value>Unnamed</value></data>
+  <data name="Diagram.Decision" xml:space="preserve"><value>Decision</value></data>
+  <data name="Diagram.InputData" xml:space="preserve"><value>Input data</value></data>
+  <data name="Diagram.BusinessKnowledgeModel" xml:space="preserve"><value>Business knowledge model</value></data>
+  <data name="Diagram.KnowledgeSource" xml:space="preserve"><value>Knowledge source</value></data>
+  <data name="Diagram.DecisionService" xml:space="preserve"><value>Decision service</value></data>
+  <data name="Diagram.Collapsed" xml:space="preserve"><value>Collapsed</value></data>
+  <data name="Diagram.TextAnnotation" xml:space="preserve"><value>Text annotation</value></data>
+  <data name="Diagram.UnknownShape" xml:space="preserve"><value>Unknown element</value></data>
+  <data name="Diagram.InformationRequirement" xml:space="preserve"><value>Information requirement</value></data>
+  <data name="Diagram.KnowledgeRequirement" xml:space="preserve"><value>Knowledge requirement</value></data>
+  <data name="Diagram.AuthorityRequirement" xml:space="preserve"><value>Authority requirement</value></data>
+  <data name="Diagram.Association" xml:space="preserve"><value>Association</value></data>
+  <data name="Diagram.UnknownEdge" xml:space="preserve"><value>Unknown relationship</value></data>
+  <data name="Editor.AriaLabel" xml:space="preserve"><value>DMN editor</value></data>
+  <data name="Editor.ReadOnly" xml:space="preserve"><value>Read-only</value></data>
+  <data name="Editor.SessionDisposed" xml:space="preserve"><value>The editing session has ended.</value></data>
+  <data name="Editor.StaleOperation" xml:space="preserve"><value>The document changed before the operation completed.</value></data>
+  <data name="Editor.ExportFailed" xml:space="preserve"><value>The document could not be exported without loss.</value></data>
+  <data name="Editor.ConfirmationRequired" xml:space="preserve"><value>Confirm the deletion first.</value></data>
+  <data name="Editor.OperationFailed" xml:space="preserve"><value>Operation failed</value></data>
+  <data name="Editor.StaleDraft" xml:space="preserve"><value>The document changed; this draft is out of date.</value></data>
+  <data name="Editor.Stencil" xml:space="preserve"><value>Shapes</value></data>
+  <data name="Editor.Panel" xml:space="preserve"><value>Properties</value></data>
+  <data name="Editor.Canvas" xml:space="preserve"><value>Decision requirements diagram</value></data>
+  <data name="Toolbar.AriaLabel" xml:space="preserve"><value>Editor toolbar</value></data>
+  <data name="Toolbar.ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="Toolbar.ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="Toolbar.Reset" xml:space="preserve"><value>Reset zoom</value></data>
+  <data name="Toolbar.Reset.Text" xml:space="preserve"><value>Reset</value></data>
+  <data name="Toolbar.Fit" xml:space="preserve"><value>Fit to content</value></data>
+  <data name="Toolbar.Fit.Text" xml:space="preserve"><value>Fit</value></data>
+  <data name="Toolbar.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Toolbar.Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="Toolbar.Import" xml:space="preserve"><value>Import</value></data>
+  <data name="Toolbar.Export" xml:space="preserve"><value>Export</value></data>
+  <data name="Toolbar.Validate" xml:space="preserve"><value>Validate</value></data>
+  <data name="Toolbar.Validating" xml:space="preserve"><value>Validating…</value></data>
+  <data name="Stencil.Empty" xml:space="preserve"><value>No tools are available.</value></data>
+  <data name="Stencil.Title" xml:space="preserve"><value>{0}: click to arm, then click the canvas, or drag it onto the canvas.</value></data>
+  <data name="Stencil.Disabled" xml:space="preserve"><value>{0} (unavailable while read-only)</value></data>
+  <data name="Properties.Label" xml:space="preserve"><value>Properties</value></data>
+  <data name="Properties.Document" xml:space="preserve"><value>Document</value></data>
+  <data name="Properties.Id" xml:space="preserve"><value>Id</value></data>
+  <data name="Properties.Namespace" xml:space="preserve"><value>Namespace</value></data>
+  <data name="Properties.NamespaceReadOnly" xml:space="preserve"><value>The id and namespace are read-only.</value></data>
+  <data name="Properties.Imports" xml:space="preserve"><value>Imports</value></data>
+  <data name="Properties.ImportsReadOnly" xml:space="preserve"><value>Imports are preserved and read-only.</value></data>
+  <data name="Properties.ImportType" xml:space="preserve"><value>Import type</value></data>
+  <data name="Properties.ImportLocation" xml:space="preserve"><value>Location</value></data>
+  <data name="Properties.PreservedContent" xml:space="preserve"><value>Preserved content</value></data>
+  <data name="Properties.Preserved" xml:space="preserve"><value>Content this editor does not support is preserved unchanged.</value></data>
+  <data name="Properties.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Properties.LabelField" xml:space="preserve"><value>Label</value></data>
+  <data name="Properties.Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Properties.Question" xml:space="preserve"><value>Question</value></data>
+  <data name="Properties.AllowedAnswers" xml:space="preserve"><value>Allowed answers</value></data>
+  <data name="Properties.VariableName" xml:space="preserve"><value>Variable name</value></data>
+  <data name="Properties.VariableType" xml:space="preserve"><value>Variable type</value></data>
+  <data name="Properties.ExpressionLanguage" xml:space="preserve"><value>Expression language</value></data>
+  <data name="Properties.TypeLanguage" xml:space="preserve"><value>Type language</value></data>
+  <data name="Properties.SourceType" xml:space="preserve"><value>Source type</value></data>
+  <data name="Properties.SourceLocation" xml:space="preserve"><value>Source location</value></data>
+  <data name="Properties.SourceOwner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Properties.AnnotationText" xml:space="preserve"><value>Text</value></data>
+  <data name="Properties.AnnotationFormat" xml:space="preserve"><value>Text format</value></data>
+  <data name="Properties.AssociationDirection" xml:space="preserve"><value>Association direction</value></data>
+  <data name="Properties.RelationshipType" xml:space="preserve"><value>Relationship</value></data>
+  <data name="Properties.Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Properties.Target" xml:space="preserve"><value>Target</value></data>
+  <data name="Properties.Diagram" xml:space="preserve"><value>Diagram</value></data>
+  <data name="Properties.NoDiagram" xml:space="preserve"><value>No diagram</value></data>
+  <data name="Properties.Unnamed" xml:space="preserve"><value>Unnamed {0}</value></data>
+  <data name="Logic.Label" xml:space="preserve"><value>Decision logic</value></data>
+  <data name="Logic.None" xml:space="preserve"><value>This decision has no logic.</value></data>
+  <data name="Logic.AddTable" xml:space="preserve"><value>Add decision table</value></data>
+  <data name="Logic.AddLiteral" xml:space="preserve"><value>Add literal expression</value></data>
+  <data name="Logic.Open" xml:space="preserve"><value>Open logic</value></data>
+  <data name="Logic.OpenNamed" xml:space="preserve"><value>Open the logic of {0}</value></data>
+  <data name="Logic.Replace" xml:space="preserve"><value>Replace logic</value></data>
+  <data name="Logic.ReplaceWarning" xml:space="preserve"><value>Replacing discards the current logic.</value></data>
+  <data name="Logic.ReplaceTable" xml:space="preserve"><value>Replace with decision table</value></data>
+  <data name="Logic.ReplaceLiteral" xml:space="preserve"><value>Replace with literal expression</value></data>
+  <data name="Logic.Table" xml:space="preserve"><value>Decision table</value></data>
+  <data name="Logic.Literal" xml:space="preserve"><value>Literal expression</value></data>
+  <data name="Logic.Opaque" xml:space="preserve"><value>This logic is preserved but cannot be edited here.</value></data>
+  <data name="Logic.Imported" xml:space="preserve"><value>Imported values are preserved and read-only.</value></data>
+  <data name="Logic.Text" xml:space="preserve"><value>Expression</value></data>
+  <data name="Logic.Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Logic.Language" xml:space="preserve"><value>Expression language</value></data>
+  <data name="Logic.Breadcrumb" xml:space="preserve"><value>Location</value></data>
+  <data name="Logic.Drd" xml:space="preserve"><value>DRD</value></data>
+  <data name="Logic.Back" xml:space="preserve"><value>Back to the DRD</value></data>
+  <data name="Logic.Region" xml:space="preserve"><value>Logic of {0}</value></data>
+  <data name="Validation.AriaLabel" xml:space="preserve"><value>Validation</value></data>
+  <data name="Validation.Unchecked" xml:space="preserve"><value>Not validated yet.</value></data>
+  <data name="Validation.Stale" xml:space="preserve"><value>The document changed; validate again.</value></data>
+  <data name="Validation.Clean" xml:space="preserve"><value>No problems found.</value></data>
+  <data name="Validation.Errors" xml:space="preserve"><value>{0} errors</value></data>
+  <data name="Validation.Warnings" xml:space="preserve"><value>{0} warnings</value></data>
+  <data name="Validation.Incomplete" xml:space="preserve"><value>Some checks did not complete.</value></data>
+  <data name="Validation.Open" xml:space="preserve"><value>Go to {0}</value></data>
+  <data name="Validation.Projection" xml:space="preserve"><value>Diagram notices</value></data>
+  <data name="Validation.Check.Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Validation.Check.NotChecked" xml:space="preserve"><value>Not checked</value></data>
+  <data name="Validation.Check.Unsupported" xml:space="preserve"><value>Unsupported</value></data>
+  <data name="Validation.Check.Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Delete.Title" xml:space="preserve"><value>Delete element</value></data>
+  <data name="Delete.Warning" xml:space="preserve"><value>Deleting removes the element, its depictions and the relationships that refer to it.</value></data>
+  <data name="Delete.Confirm" xml:space="preserve"><value>Delete</value></data>
+  <data name="Delete.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Validation.Element" xml:space="preserve"><value>Element {0}</value></data>
+  <data name="Validation.Property" xml:space="preserve"><value>Property {0}</value></data>
+  <data name="Validation.Line" xml:space="preserve"><value>Line {0}</value></data>
+  <data name="Validation.Position" xml:space="preserve"><value>Position {0}</value></data>
+  <data name="Validation.Offset" xml:space="preserve"><value>Offset {0}</value></data>
+  <data name="Validation.Length" xml:space="preserve"><value>Length {0}</value></data>
+  <data name="Validation.Checks" xml:space="preserve"><value>Checks</value></data>
+  <data name="DiagramNavigator.Label" xml:space="preserve"><value>Diagrams</value></data>
+  <data name="DiagramNavigator.Diagram" xml:space="preserve"><value>Diagram</value></data>
+  <data name="DiagramNavigator.Create" xml:space="preserve"><value>New diagram</value></data>
+  <data name="DiagramNavigator.NewName" xml:space="preserve"><value>Diagram {0}</value></data>
+  <data name="DiagramNavigator.Properties" xml:space="preserve"><value>Diagram properties</value></data>
+  <data name="DiagramNavigator.Delete" xml:space="preserve"><value>Delete diagram</value></data>
+  <data name="DiagramNavigator.DeleteWarning" xml:space="preserve"><value>Delete “{0}” and all of its shapes and edges? The decision model itself is kept.</value></data>
+  <data name="DiagramNavigator.DeleteConfirm" xml:space="preserve"><value>Delete</value></data>
+  <data name="DiagramNavigator.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Properties.Clear" xml:space="preserve"><value>Remove</value></data>
+  <data name="Properties.Direction.None" xml:space="preserve"><value>None</value></data>
+  <data name="Properties.Direction.One" xml:space="preserve"><value>One</value></data>
+  <data name="Properties.Direction.Both" xml:space="preserve"><value>Both</value></data>
+  <data name="Properties.EndpointUnavailable" xml:space="preserve"><value>Endpoint editing requires resolved local references and an unambiguous existing edge in the active diagram.</value></data>
+  <data name="Properties.PreservedEndpoint" xml:space="preserve"><value>Preserved requirement XML cannot change its owning element.</value></data>
+  <data name="Properties.PreservedReference" xml:space="preserve"><value>This source-backed reference is preserved read-only.</value></data>
+  <data name="Properties.UnresolvedMembership" xml:space="preserve"><value>This reference cannot be safely edited. Its original URI is preserved.</value></data>
+  <data name="Properties.Membership.OutputDecision" xml:space="preserve"><value>Output decision</value></data>
+  <data name="Properties.Membership.EncapsulatedDecision" xml:space="preserve"><value>Encapsulated decision</value></data>
+  <data name="Properties.Membership.InputDecision" xml:space="preserve"><value>Input decision</value></data>
+  <data name="Properties.Membership.InputData" xml:space="preserve"><value>Input data</value></data>
+  <data name="Properties.MembershipMember" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Properties.Included" xml:space="preserve"><value>Included</value></data>
+  <data name="Properties.NotIncluded" xml:space="preserve"><value>Not included</value></data>
+  <data name="Canvas.MoreActions" xml:space="preserve"><value>More actions</value></data>
+  <data name="ContextMenu.Commands" xml:space="preserve"><value>Commands</value></data>
+  <data name="ContextMenu.Empty" xml:space="preserve"><value>Nothing to do here</value></data>
+</root>

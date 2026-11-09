@@ -1,0 +1,86 @@
+@namespace Hasseware.FluentUI.AspNetCore.Components.Dmn
+@inherits DmnValidationPanelBase
+@using Hasseware.AspNetCore.Components.Dmn.Validation
+
+<div class="@CssClass("dmn-validation")" role="region" aria-label="@EffectiveAriaLabel" data-dmn-validation @attributes="AdditionalAttributes">
+    <div class="dmn-validation__summary" role="status">
+        @if (Report is not { } report)
+        {
+            <span class="dmn-validation__state">@Text("Validation.Unchecked")</span>
+        }
+        else
+        {
+            @if (report.Diagnostics.Count == 0)
+            {
+                <span class="dmn-validation__clean">@Text("Validation.Clean")</span>
+            }
+            else
+            {
+                <span class="dmn-validation__counts">
+                    @if (ErrorCount > 0)
+                    {
+                        <span class="dmn-validation__count dmn-validation__count--error">@Text("Validation.Errors", ErrorCount)</span>
+                    }
+                    @if (WarningCount > 0)
+                    {
+                        <span class="dmn-validation__count dmn-validation__count--warning">@Text("Validation.Warnings", WarningCount)</span>
+                    }
+                </span>
+            }
+            @if (!report.IsComplete)
+            {
+                <span class="dmn-validation__state">@Text("Validation.Incomplete")</span>
+            }
+            @if (IsStale)
+            {
+                <span class="dmn-validation__state dmn-validation__state--stale">@Text("Validation.Stale")</span>
+            }
+        }
+    </div>
+
+    @if (Report is { Diagnostics.Count: > 0 } findings)
+    {
+        <ul class="dmn-validation__list">
+            @foreach (var diagnostic in findings.Diagnostics)
+            {
+                var target = TargetOf(diagnostic);
+                <li class="dmn-validation__item dmn-validation__item--@SeverityModifier(diagnostic)">
+                    <FluentButton role="button" Type="ButtonType.Button" Appearance="ButtonAppearance.Subtle" Class="dmn-validation__go" data-dmn-action="open-diagnostic"
+                                  Disabled="@(target is null)" aria-disabled="@(target is null ? "true" : null)" Title="@Location(diagnostic)"
+                                  OnClick="@(() => target is { } element ? OpenAsync(element) : Task.CompletedTask)">
+                        <span class="dmn-validation__code">@diagnostic.Code</span>
+                        <span class="dmn-validation__message">@diagnostic.Message</span>
+                    </FluentButton>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (ProjectionDiagnostics.Count > 0)
+    {
+        <ul class="dmn-validation__list dmn-validation__list--projection" aria-label="@Text("Validation.Projection")">
+            @foreach (var diagnostic in ProjectionDiagnostics)
+            {
+                <li class="dmn-validation__item dmn-validation__item--@diagnostic.Severity.ToString().ToLowerInvariant()">
+                    <span class="dmn-validation__code">@diagnostic.Code</span>
+                    <span class="dmn-validation__message">@diagnostic.Message</span>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (ShowChecks && Report is { Checks.Count: > 0 } checks)
+    {
+        <details class="dmn-validation__checks">
+            <summary>@Text("Validation.Checks")</summary>
+            <ul>
+                @foreach (var check in checks.Checks)
+                {
+                    <li>@check.Key: @CheckStatus(check)</li>
+                }
+            </ul>
+        </details>
+    }
+</div>
+
+

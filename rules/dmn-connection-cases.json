@@ -1,0 +1,90 @@
+{
+  "$comment": "Shared endpoint eligibility cases. Each runtime expands every relationship × source × target combination and checks the exact rejected rule id.",
+  "relationshipKinds": [
+    "unknown",
+    "informationRequirement",
+    "knowledgeRequirement",
+    "authorityRequirement",
+    "association"
+  ],
+  "endpointKinds": [
+    "unknown",
+    "decision",
+    "inputData",
+    "businessKnowledgeModel",
+    "knowledgeSource",
+    "decisionService",
+    "textAnnotation",
+    "otherDmnElement"
+  ],
+  "cases": [
+    {
+      "relationshipKind": "unknown",
+      "rejectedRuleId": "DMN-DRD-UNKNOWN-RELATIONSHIP",
+      "allowedPairs": []
+    },
+    {
+      "relationshipKind": "informationRequirement",
+      "rejectedRuleId": "DMN-DRD-INFORMATION-ENDPOINT",
+      "allowedPairs": [
+        {
+          "sources": ["decision", "inputData"],
+          "targets": ["decision"]
+        }
+      ]
+    },
+    {
+      "relationshipKind": "knowledgeRequirement",
+      "rejectedRuleId": "DMN-DRD-KNOWLEDGE-ENDPOINT",
+      "allowedPairs": [
+        {
+          "sources": ["businessKnowledgeModel", "decisionService"],
+          "targets": ["decision", "businessKnowledgeModel"]
+        }
+      ]
+    },
+    {
+      "relationshipKind": "authorityRequirement",
+      "rejectedRuleId": "DMN-DRD-AUTHORITY-ENDPOINT",
+      "allowedPairs": [
+        {
+          "sources": ["knowledgeSource"],
+          "targets": ["decision", "businessKnowledgeModel", "knowledgeSource"]
+        },
+        {
+          "sources": ["decision", "inputData"],
+          "targets": ["knowledgeSource"]
+        }
+      ]
+    },
+    {
+      "relationshipKind": "association",
+      "rejectedRuleId": "DMN-DRD-ASSOCIATION-ENDPOINT",
+      "allowedPairs": [
+        {
+          "sources": ["textAnnotation"],
+          "targets": [
+            "decision",
+            "inputData",
+            "businessKnowledgeModel",
+            "knowledgeSource",
+            "decisionService",
+            "textAnnotation",
+            "otherDmnElement"
+          ]
+        },
+        {
+          "sources": [
+            "decision",
+            "inputData",
+            "businessKnowledgeModel",
+            "knowledgeSource",
+            "decisionService",
+            "otherDmnElement"
+          ],
+          "targets": ["textAnnotation"]
+        }
+      ]
+    }
+  ]
+}

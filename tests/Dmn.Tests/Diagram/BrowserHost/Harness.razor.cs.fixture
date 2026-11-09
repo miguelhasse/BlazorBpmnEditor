@@ -1,0 +1,60 @@
+using Hasseware.AspNetCore.Components.Dmn;
+using Microsoft.AspNetCore.Components;
+
+namespace DmnBrowserHost;
+
+public partial class Harness : ComponentBase
+{
+    private readonly DmnDiagramView _diagram = new()
+    {
+        Shapes =
+        [
+            new DmnDiagramShape
+            {
+                Key = "first",
+                Kind = DmnDiagramShapeKind.Decision,
+                Name = "First",
+                Bounds = new DmnDiagramBounds(10, 10, 100, 60),
+            },
+            new DmnDiagramShape
+            {
+                Key = "second",
+                Kind = DmnDiagramShapeKind.Decision,
+                Name = "Second",
+                Bounds = new DmnDiagramBounds(150, 10, 100, 60),
+            },
+        ],
+    };
+    private bool _ready;
+    private int _historyCount;
+    private int _outerHistoryCount;
+    private int _selectionCount;
+    private string _lastHistory = string.Empty;
+    private string _lastSelection = string.Empty;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private void HandleSelection(DmnDiagramSelectionRequest request)
+    {
+        _selectionCount++;
+        _lastSelection = $"{request.Element?.Key}:{request.Mode}";
+    }
+
+    private void HandleHistory(DmnHistoryAction action)
+    {
+        _historyCount++;
+        _lastHistory = $"{action}";
+    }
+
+    private void HandleOuterHistory(DmnHistoryAction action)
+    {
+        _outerHistoryCount++;
+    }
+}

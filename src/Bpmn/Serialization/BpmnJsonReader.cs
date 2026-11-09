@@ -164,7 +164,7 @@ public static class BpmnJsonReader
             try
             {
                 var serializerOptions = BpmnJsonFormat.Options(options.MaxDepth, indent: false);
-                var typeInfo = (JsonTypeInfo<BpmnDocument>)serializerOptions.GetTypeInfo(typeof(BpmnDocument));
+                var typeInfo = serializerOptions.GetTypeInfo<BpmnDocument>();
                 var node = JsonNode.Parse(body.GetRawText(), documentOptions: new JsonDocumentOptions
                 {
                     MaxDepth = options.MaxDepth,

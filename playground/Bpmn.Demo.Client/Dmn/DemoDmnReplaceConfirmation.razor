@@ -1,0 +1,20 @@
+@namespace Bpmn.Demo.Client.Dmn
+
+@if (Pending is not null)
+{
+    <section @ref="_dialog" class="dmn-editor__confirmation demo-dmn-replace" tabindex="-1" role="alertdialog"
+             aria-labelledby="demo-dmn-replace-title" aria-describedby="demo-dmn-replace-message"
+             @onkeydown="OnKeyDown">
+        <h2 id="demo-dmn-replace-title">@Localizer["DmnEditor.ReplaceTitle"]</h2>
+        <p id="demo-dmn-replace-message">@Localizer["DmnEditor.ReplaceMessage", Pending]</p>
+        <div class="dmn-editor__actions">
+            <button type="button" class="demo-dmn-replace-confirm"
+                          @onclick="@Confirmed">
+                @Localizer["DmnEditor.Discard"]
+            </button>
+            <button type="button" class="demo-dmn-replace-cancel" @onclick="@Cancelled">
+                @Localizer["DmnEditor.Cancel"]
+            </button>
+        </div>
+    </section>
+}

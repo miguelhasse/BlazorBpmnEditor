@@ -1,0 +1,44 @@
+/*
+ * DRD accessibility, mirroring BpmnAccessibility.css.
+ *
+ * The canvas exposes its elements directly: each cell root is a focusable role="button" with
+ * aria-pressed for selection, and the host announces edits through .dmn-canvas-status. Selection
+ * is drawn on the paper, so focus needs no extra box beyond the shape's own outline.
+ */
+.dmn-joint-diagram [data-dmn-key][role='button'] {
+  outline: none;
+}
+
+/* A visually hidden helper the kits can reuse for canvas-adjacent announcements. */
+.dmn-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dmn-joint-diagram *,
+  .dmn-canvas-context-menu *,
+  .dmn-menu * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .dmn-joint-diagram:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .dmn-canvas-context-menu button:focus-visible,
+  .dmn-menu :focus-visible {
+    outline: 2px solid Highlight;
+    box-shadow: none;
+  }
+}

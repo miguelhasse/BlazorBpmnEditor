@@ -48,8 +48,7 @@ public class VirtualizationBudgetTests(DemoAppFixture app) : PageTest, IClassFix
         await Expect(Page.Locator(".bpmn-canvas .joint-cell").First).ToBeVisibleAsync();
 
         await Page.OpenDemoFilesAsync();
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }).ClickAsync();
-        await Page.Locator("fluent-option", new() { HasTextString = sample }).ClickAsync();
+        await Page.PickAsync(Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }), sample);
         await Page.WaitForTimeoutAsync(2000);
     }
 }

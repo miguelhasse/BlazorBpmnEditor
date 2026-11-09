@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
+    <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components" />
+    <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components.Icons" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bpmn.Fluent.Demo.Client\Bpmn.Fluent.Demo.Client.csproj" />
+    <ProjectReference Include="..\Bpmn.Demo.Shared\Bpmn.Demo.Shared.csproj" />
+    <ProjectReference Include="..\..\src\Bpmn.Storage.ServerSentEvents\Hasseware.AspNetCore.Components.Bpmn.Storage.ServerSentEvents.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\Bpmn.Demo\wwwroot\samples\**\*" Link="wwwroot\samples\%(RecursiveDir)%(Filename)%(Extension)" ContentRoot="$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', 'Bpmn.Demo', 'wwwroot'))" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\Bpmn.Demo\wwwroot\css\**\*" Link="wwwroot\css\%(RecursiveDir)%(Filename)%(Extension)" ContentRoot="$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', 'Bpmn.Demo', 'wwwroot'))" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\Bpmn.Demo\wwwroot\favicon.ico" Link="wwwroot\favicon.ico" ContentRoot="$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', 'Bpmn.Demo', 'wwwroot'))" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

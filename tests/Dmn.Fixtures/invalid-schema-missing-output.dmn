@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             name="Table without output"
+             namespace="urn:dmn-fixtures:missing-output">
+  <decision id="decision_missing_output" name="Incomplete table">
+    <decisionTable id="table_missing_output">
+      <input><inputExpression><text>amount</text></inputExpression></input>
+    </decisionTable>
+  </decision>
+</definitions>

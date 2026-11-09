@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <PackageId>Hasseware.AspNetCore.Components.Dmn</PackageId>
+    <Description>DMN 1.6 model, interchange and shared Blazor editor foundation.</Description>
+    <PackageTags>dmn;blazor;decision;diagram;editor</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dmn.RulesGenerator\Hasseware.AspNetCore.Components.Dmn.RulesGenerator.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <SupportedPlatform Include="browser" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\Dmn.Scripts\node_modules\@joint\core\LICENSE"
+          Pack="true"
+          PackagePath="licenses\" />
+    <None Include="..\..\icons\.source\dmn\dmn-font-OFL.txt"
+          Pack="true"
+          PackagePath="licenses\" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+    <PackageReference Include="Microsoft.Extensions.Localization" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="..\..\rules\dmn-rules.json" />
+    <EmbeddedResource Include="..\..\icons\dmn-icons.json"
+                      LogicalName="Hasseware.AspNetCore.Components.Dmn.dmn-icons.json" />
+    <EmbeddedResource Include="..\..\rules\dmn-rules.json"
+                      LogicalName="Hasseware.AspNetCore.Components.Dmn.dmn-rules.json" />
+  </ItemGroup>
+
+</Project>

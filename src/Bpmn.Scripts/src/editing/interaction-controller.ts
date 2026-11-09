@@ -12,6 +12,7 @@ import type {
 } from '../interop/contracts.js';
 import { ownerUnder } from './drop-resolver.js';
 import { findCollision, type CollisionCandidate } from './collision.js';
+import { HoverTracker, type HoverTarget } from './hover-tracker.js';
 import { isProvisional } from './provisional.js';
 import type { LiveRouting } from './live-routing.js';
 import type { LinkEditController } from './link-tools.js';
@@ -41,6 +42,9 @@ export interface EditingCallbacks {
     laneId: string | null,
     bounds: GeometryBounds,
   ) => void;
+
+  /** Whether something else owns the pointer for now — an open label editor — so hovering is off. */
+  readonly hoverSuspended?: () => boolean;
 }
 
 /**
@@ -63,6 +67,8 @@ export class InteractionController {
   readonly #callbacks: EditingCallbacks;
   readonly #view: SelectionView;
 
+  /** Offers the connect handle on the element under the pointer; null in read-only. */
+  readonly #hover: HoverTracker | null;
   /** Keeps flows right-angled and Manhattan-routed while things move; null when nothing is editable. */
   readonly #live: LiveRouting | null;
 
@@ -108,6 +114,13 @@ export class InteractionController {
     this.#options = options;
     this.#callbacks = callbacks;
     this.#view = new SelectionView(paper, allowConnectors, resize, linkEdit);
+    this.#hover = allowConnectors
+      ? new HoverTracker(paper.el, {
+        resolve: (target) => this.#hoverTargetOf(target),
+        suspended: () => this.#dragOrigin !== null || (callbacks.hoverSuspended?.() ?? false),
+        changed: (id) => { this.#view.hover(id); },
+      })
+      : null;
 
     paper.on('element:pointerdown', this.#handleElementDown);
     paper.on('link:pointerdown', this.#handleLinkDown);
@@ -141,12 +154,21 @@ export class InteractionController {
     this.#callbacks.deleteRequested(this.#selection.ids);
   }
 
+  /** Drops the hover handle at once — the document was replaced under the pointer. */
+  public clearHover(): void {
+    this.#hover?.clear();
+  }
+
   /** Re-draws the selection outlines, after a render replaced the views they were attached to. */
   public refresh(): void {
+    const hovered = this.#hover?.hovered ?? null;
+    if (hovered !== null && findCell(this.#graph, hovered) === undefined) this.#hover?.clear();
+
     this.#apply(this.#selection.retaining((id) => findCell(this.#graph, id) !== undefined), true);
   }
 
   public destroy(): void {
+    this.#hover?.dispose();
     this.#live?.end(true);
     this.#paper.off('element:pointerdown', this.#handleElementDown);
     this.#paper.off('link:pointerdown', this.#handleLinkDown);
@@ -561,9 +583,26 @@ export class InteractionController {
     // selected is settled once it ends, by `refresh()`, which keeps what is still drawn and says so if something truly went.
     if ((this.#graph as unknown as { hasActiveBatch(name: string): boolean }).hasActiveBatch('render')) return;
 
+    const hovered = this.#hover?.hovered ?? null;
+    if (hovered !== null && findCell(this.#graph, hovered) === undefined) this.#hover?.clear();
+
     const retained = this.#selection.retaining((id) => findCell(this.#graph, id) !== undefined);
     if (!retained.equals(this.#selection)) this.#apply(retained);
   };
+
+  /**
+   * What the pointer is over, for hovering: a non-provisional element, the tools, or neither.
+   * The tools count as the hovered element's own so reaching for its handle keeps it.
+   */
+  #hoverTargetOf(target: EventTarget | null): HoverTarget {
+    if (!(target instanceof Element)) return { kind: 'none' };
+    if (target.closest('.joint-tools') !== null) return { kind: 'tools' };
+
+    const view = this.#paper.findView(target) as dia.CellView | undefined;
+    if (view === undefined || !view.model.isElement() || isProvisional(view.model)) return { kind: 'none' };
+
+    return { kind: 'element', id: String(view.model.id) };
+  }
 
   #apply(next: Selection, force = false): void {
     const changed = !next.equals(this.#selection);

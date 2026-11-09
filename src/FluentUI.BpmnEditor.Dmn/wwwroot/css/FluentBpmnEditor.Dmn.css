@@ -1,0 +1,81 @@
+.fluent-bpmn-decision {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.fluent-bpmn-decision-picker {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--bpmn-chrome-border, currentColor);
+}
+
+.fluent-bpmn-decision__fields {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.fluent-bpmn-decision__field {
+  display: grid;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  font-family: var(--fontFamilyBase, inherit);
+  font-size: var(--fontSizeBase300, 0.875rem);
+  color: var(--colorNeutralForeground1, var(--bpmn-surface-foreground, inherit));
+}
+
+.fluent-bpmn-decision__field input,
+.fluent-bpmn-decision__field select {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2rem;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  color: inherit;
+  background: var(--colorNeutralBackground1, var(--bpmn-surface-background, #fff));
+  border: 1px solid var(--colorNeutralStroke1, var(--bpmn-surface-border, #888));
+  border-radius: var(--borderRadiusMedium, 0.25rem);
+}
+
+.fluent-bpmn-decision__field input:focus-visible,
+.fluent-bpmn-decision__field select:focus-visible {
+  outline: 2px solid var(--colorStrokeFocus2, var(--bpmn-selection-color, #0f6cbd));
+  outline-offset: 1px;
+}
+
+.fluent-bpmn-decision__field input:disabled,
+.fluent-bpmn-decision__field select:disabled {
+  color: var(--colorNeutralForegroundDisabled, #777);
+  background: var(--colorNeutralBackgroundDisabled, #f3f3f3);
+  cursor: not-allowed;
+}
+
+.fluent-bpmn-decision__field input[aria-invalid="true"],
+.fluent-bpmn-decision__field select[aria-invalid="true"] {
+  border-color: var(--colorStatusDangerBorder1, var(--bpmn-error-color, #c50f1f));
+}
+
+.fluent-bpmn-decision__required {
+  color: var(--colorStatusDangerForeground1, var(--bpmn-error-color, #c50f1f));
+}
+
+.fluent-bpmn-decision-picker [data-decision-results] {
+  display: grid;
+  gap: 0.25rem;
+  max-block-size: 16rem;
+  overflow: auto;
+  padding: 0;
+  list-style: none;
+}
+
+.fluent-bpmn-decision-picker [data-decision-action="select"] {
+  inline-size: 100%;
+}
+
+.fluent-bpmn-decision-picker [data-decision-action="select"] span {
+  display: block;
+  overflow-wrap: anywhere;
+}

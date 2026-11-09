@@ -13,7 +13,7 @@ namespace Hasseware.AspNetCore.Components.Bpmn;
 /// <summary>Owns a headless editor session and cascades its immutable state without adding DOM.</summary>
 public sealed partial class BpmnEditorScope : ComponentBase, IDisposable
 {
-    [Inject] private IOptions<BpmnOptions> Options { get; set; } = default!;
+    [Inject] private IOptions<BpmnOptions> DefaultOptions { get; set; } = default!;
     [Inject] private IServiceProvider Services { get; set; } = default!;
     private EditorConfig _snapshot = EditorConfig.CreateDefault();
 
@@ -22,6 +22,15 @@ public sealed partial class BpmnEditorScope : ComponentBase, IDisposable
 
     /// <summary>The editor composition enclosed by this scope.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Options for this editor, instead of the DI-registered options.</summary>
+    /// <remarks>
+    /// An override replaces the injected options rather than merging with them. Configure an
+    /// override before rendering and do not mutate it during the editor's lifetime. The effective
+    /// options instance cannot change after initialization; recreate the scope to use another.
+    /// A separately created <see cref="DocumentBinding"/> retains its own storage options.
+    /// </remarks>
+    [Parameter] public BpmnOptions? Options { get; set; }
 
     /// <summary>
     /// Whether the parallel accessible tree is rendered.
@@ -53,7 +62,7 @@ public sealed partial class BpmnEditorScope : ComponentBase, IDisposable
     [Parameter]
     public EventCallback<BpmnDiagramNavigated> OnDiagramNavigated { get; set; }
 
-    /// <summary>Explicit configuration, overriding the DI-registered options.</summary>
+    /// <summary>Explicit canvas configuration, overriding the effective editor options.</summary>
     [Parameter]
     public EditorConfig? Configuration { get; set; }
 
@@ -260,13 +269,17 @@ public sealed partial class BpmnEditorScope : ComponentBase, IDisposable
     /// <inheritdoc />
     protected override void OnInitialized()
     {
-        Session = new BpmnEditorSession(Options.Value, Services);
+        var options = Options ?? DefaultOptions.Value;
+        Session = new BpmnEditorSession(options, Services, !ReferenceEquals(options, DefaultOptions.Value));
         Session.StateChanged += HandleStateChanged;
     }
 
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        if (!ReferenceEquals(Options ?? DefaultOptions.Value, Session.EffectiveOptions))
+            throw new InvalidOperationException($"{nameof(BpmnEditorScope)} options cannot change after initialization. Recreate the editor to use a different options instance.");
+
         Session.KitDefaults = KitDefaults;
         Session.ShowAccessibleTree = ShowAccessibleTree;
         Session.AccessibleTreeLabel = AccessibleTreeLabel;
@@ -362,9 +375,10 @@ public sealed partial class BpmnEditorScope : ComponentBase, IDisposable
 
     private EditorConfig Resolve()
     {
-        var extensionOrder = Options.Value.Extensions.Registry.Schemas.Count == 0
+        var options = Session.EffectiveOptions;
+        var extensionOrder = options.Extensions.Registry.Schemas.Count == 0
             ? null
-            : _extensionOrder ??= new BpmnSchemaChildOrder(Options.Value.Extensions.Registry);
+            : _extensionOrder ??= new BpmnSchemaChildOrder(options.Extensions.Registry);
         if (Configuration is not null)
         {
             return Configuration with
@@ -375,7 +389,6 @@ public sealed partial class BpmnEditorScope : ComponentBase, IDisposable
             };
         }
 
-        var options = Options.Value;
         return new EditorConfig
         {
             ContractVersion = BpmnInteropContract.Version,

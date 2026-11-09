@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE definitions [
+  <!ENTITY harmless "must not be expanded by the importer">
+]>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             name="&harmless;"
+             namespace="urn:dmn-fixtures:prohibited-dtd"/>

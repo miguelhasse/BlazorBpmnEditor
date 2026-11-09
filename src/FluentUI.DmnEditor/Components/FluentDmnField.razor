@@ -1,0 +1,37 @@
+@namespace Hasseware.FluentUI.AspNetCore.Components.Dmn
+
+<div class="fluent-dmn-field" data-dmn-field="@Identifier">
+    <label data-dmn-text-entry>
+        <span>@Label</span>
+        @if (Options is not null)
+        {
+            <FluentSelect TOption="DmnPropertyOption" TValue="string" Items="@SelectorOptions"
+                          OptionText="@(option => option.Label)" OptionValue="@(option => option.Value)"
+                          Value="@_draft" ValueChanged="ChangeSelectionAsync" Disabled="@ReadOnly"
+                          AriaLabel="@Label" @onfocusin="BeginDraft" @onkeydown="HandleKeyDownAsync" />
+        }
+        else if (Multiline)
+        {
+            <FluentTextArea Value="@_draft" ValueChanged="ChangeDraft" Immediate="true"
+                            ReadOnly="@ReadOnly" AriaLabel="@Label" OnFocusOut="@(_ => CommitAsync())"
+                            OnFocusIn="BeginDraft" @onkeydown="HandleKeyDownAsync" />
+        }
+        else
+        {
+            <FluentTextInput Value="@_draft" ValueChanged="ChangeDraft" Immediate="true"
+                             ReadOnly="@ReadOnly" AriaLabel="@Label" OnFocusOut="@(_ => CommitAsync())"
+                             OnFocusIn="BeginDraft" @onkeydown="HandleKeyDownAsync" autocomplete="off" />
+        }
+    </label>
+    @if (!ReadOnly && CanClear)
+    {
+        <div class="fluent-dmn-field__actions">
+            <FluentButton role="button" Type="ButtonType.Button" OnClick="ClearAsync"
+                          aria-label="@Text("RemoveField", Label)" data-dmn-action="clear-field">@Text("Remove")</FluentButton>
+        </div>
+    }
+    @if (IsStale)
+    {
+        <p class="fluent-dmn-field__warning" role="status">@Text("StaleDraft")</p>
+    }
+</div>

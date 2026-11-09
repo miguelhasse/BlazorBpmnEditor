@@ -423,7 +423,7 @@ function endsOf(link: dia.Link): { source: string | null; target: string | null 
  *
  * The route, not the path: a connector's path is curves where it turns.
  */
-function drawnRoute(view: dia.LinkView): readonly PointContract[] | null {
+export function drawnRoute(view: dia.LinkView): readonly PointContract[] | null {
   const { sourcePoint, route, targetPoint } = view as unknown as {
     sourcePoint?: PointContract;
     route?: readonly PointContract[];

@@ -1,0 +1,103 @@
+@page "/dmn/integration"
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+@using Hasseware.AspNetCore.Components.Bpmn.Dmn
+@using Hasseware.AspNetCore.Components.Dmn
+
+<PageTitle>@Localizer["Dmn.IntegrationTitle"]</PageTitle>
+
+<div class="demo-shell demo-dmn-integration">
+    <div class="demo-controls demo-editor-controls">
+        <div data-controls="actions">
+            @if (_workspace is not null)
+            {
+                <label class="demo-read-only">
+                    <input type="checkbox" role="switch" id="dmn-readonly" checked="@_readOnly" @onchange="@(args => ChangeReadOnly((bool)args.Value!))" />
+                    @Localizer["Dmn.ReadOnly"]
+                </label>
+                <button id="dmn-save" type="button"
+                              disabled="@(_readOnly || _busy || !_workspace.IsDirty)"
+                              aria-disabled="@(_readOnly || _busy || !_workspace.IsDirty ? "true" : null)"
+                              @onclick="@SaveAsync">@Localizer["Dmn.Save"]</button>
+                <button @ref="_reloadButton" id="dmn-reload" type="button"
+                              disabled="@_busy" aria-disabled="@(_busy ? "true" : null)"
+                              @onclick="@OfferReload">@Localizer["Dmn.Reload"]</button>
+                @if (_downloadUrl is not null)
+                {
+                    <a id="dmn-download" href="@_downloadUrl"
+                                        download="decision.dmn">@Localizer["Dmn.Download"]</a>
+                }
+            }
+        </div>
+        <div data-controls="status">
+            <span role="@(_hasError ? "alert" : "status")" data-dmn-status title="@StatusText">@StatusText</span>
+            @if (_workspace is not null)
+            {
+                <span data-dmn-dirty>@(_workspace.IsDirty ? Localizer["Dmn.Unsaved"] : Localizer["Dmn.Clean"])</span>
+            }
+        </div>
+    </div>
+
+    @if (_offerReload)
+    {
+        <div class="demo-dmn-integration__offer" role="group" aria-label="@Localizer["Dmn.ReloadWarning"]">
+            <p>@Localizer["Dmn.ReloadWarning"]</p>
+            <button id="dmn-confirm-reload" type="button" disabled="@_busy"
+                          @onclick="@ReloadAsync">@Localizer["Dmn.ConfirmReload"]</button>
+            <button id="dmn-cancel-reload" type="button" disabled="@_busy"
+                          @onclick="@CancelReloadAsync">@Localizer["Dmn.CancelReload"]</button>
+        </div>
+    }
+
+    @if (_workspace is not null && _bpmnDocument is not null && _catalog is not null)
+    {
+        <div class="demo-dmn-integration__editors">
+            <section class="demo-dmn-integration__pane" aria-labelledby="dmn-bpmn-heading">
+                <h2 id="dmn-bpmn-heading">@Localizer["Dmn.BpmnHeading"]</h2>
+
+                <BpmnDecisionIntegrationScope Catalog="@_catalog" Resolver="@_catalog" Navigator="@this"
+                                              CatalogRevision="@_catalogRevision">
+                    <BpmnEditor @ref="_plainEditor" Options="@_decisionOptions" Document="@_bpmnDocument"
+                                IsReadOnly="@_readOnly" OnDocumentChanged="@BpmnChanged"
+                                class="demo-editor" />
+                </BpmnDecisionIntegrationScope>
+            </section>
+
+            <section class="demo-dmn-integration__pane" aria-labelledby="dmn-model-heading">
+                <h2 id="dmn-model-heading" tabindex="-1" @ref="_modelHeading">@Localizer["Dmn.EditorHeading"]</h2>
+                @if (_showImport)
+                {
+                    <section class="demo-dmn-integration__offer" aria-labelledby="dmn-import-heading">
+                        <h3 id="dmn-import-heading" tabindex="-1" @ref="_importHeading">@Localizer["Dmn.OpenFile"]</h3>
+                        <label for="dmn-file">@Localizer["Dmn.OpenFile"]</label>
+                        <InputFile id="dmn-file" accept=".dmn,application/xml,text/xml" disabled="@(_readOnly || _busy)"
+                                   OnChange="@ReadImportAsync" />
+                        @if (_importOffer is not null)
+                        {
+                            <p>@Localizer["Dmn.ImportOffer", _importFileName ?? string.Empty]</p>
+                            <button id="dmn-confirm-import" type="button"
+                                          disabled="@(_readOnly || _busy)" @onclick="@AcceptImportAsync">@Localizer["Dmn.AcceptImport"]</button>
+                        }
+                        <button type="button" @onclick="@CancelImportFromButtonAsync">@Localizer["Dmn.CancelImport"]</button>
+                    </section>
+                }
+
+                <DmnEditor class="demo-editor" Session="@_workspace.Session" ReadOnly="@_readOnly" ShowStencil="false"
+                           XmlImportRequested="@ShowImport" XmlExported="@ReceiveExport"
+                           DocumentChanged="@DmnChanged" />
+            </section>
+        </div>
+    }
+
+    @if (_diagnostics.Count > 0)
+    {
+        <details class="demo-diagnostics">
+            <summary>@Localizer["Dmn.Diagnostics"]</summary>
+            <ul>
+                @foreach (var diagnostic in _diagnostics)
+                {
+                    <li><strong>@diagnostic.Severity</strong> @diagnostic.Code — @diagnostic.Message</li>
+                }
+            </ul>
+        </details>
+    }
+</div>

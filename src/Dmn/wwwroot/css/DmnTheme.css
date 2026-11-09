@@ -1,0 +1,169 @@
+/*
+ * DMN notation tokens, mirroring BpmnTheme.css value for value so a DRD and a BPMN diagram look
+ * the same side by side.
+ *
+ * Every shape, requirement, glyph and label references these instead of hard-coded colours. A
+ * host restyles the canvas by redefining custom properties; notation geometry is never themable.
+ *
+ * Each palette targets the editor scopes, the canvas inside them, and the canvas itself: the canvas
+ * declares the base tokens, so a theme chosen on the editor has to reach it explicitly. The host
+ * chooses a palette with data-dmn-theme ("light" | "dark") and data-dmn-contrast ("high") on the
+ * editor or on the canvas (DmnJointDiagram's Theme and Contrast parameters).
+ */
+:where(.dmn-editor, .dmn-editor-scope, .fluent-dmn-editor),
+:where(.dmn-editor, .dmn-editor-scope, .fluent-dmn-editor) .dmn-joint-diagram,
+.dmn-joint-diagram {
+  --dmn-font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --dmn-font-size: 12px;
+  --dmn-stroke: #1a1a1a;
+  --dmn-fill: #ffffff;
+  --dmn-header-fill: #f2f4f7;
+  --dmn-label-color: #1a1a1a;
+  --dmn-canvas-background: #fafbfc;
+  --dmn-grid-color: #dfe3e8;
+  --dmn-chrome-border: #e1e4e8;
+  --dmn-guide-color: #8250df;
+  --dmn-selection-color: #8250df;
+  --dmn-surface-background: #ffffff;
+  --dmn-surface-foreground: #1a1a1a;
+  --dmn-surface-border: #d0d4d9;
+  --dmn-surface-hover: #f2f4f7;
+  --dmn-overlay-scrim: rgb(0 0 0 / 35%);
+  --dmn-error-color: #b3261e;
+  --dmn-warning-color: #8a6100;
+}
+
+/* The dark palette when the system asks for it, unless a host chose light. */
+@media (prefers-color-scheme: dark) {
+  :where(.dmn-editor, .dmn-editor-scope, .fluent-dmn-editor):not([data-dmn-theme='light']),
+  :where(.dmn-editor, .dmn-editor-scope, .fluent-dmn-editor):not([data-dmn-theme='light']) .dmn-joint-diagram,
+  .dmn-joint-diagram:not([data-dmn-theme='light']) {
+    --dmn-stroke: #e6e6e6;
+    --dmn-fill: #23262a;
+    --dmn-header-fill: #2c3036;
+    --dmn-label-color: #e6e6e6;
+    --dmn-canvas-background: #16181b;
+    --dmn-grid-color: #2c3036;
+    --dmn-chrome-border: #34383d;
+    --dmn-guide-color: #b083f0;
+    --dmn-selection-color: #b083f0;
+    --dmn-surface-background: #23262a;
+    --dmn-surface-foreground: #e6e6e6;
+    --dmn-surface-border: #34383d;
+    --dmn-surface-hover: #2c3036;
+    --dmn-overlay-scrim: rgb(0 0 0 / 55%);
+    --dmn-error-color: #f2837b;
+    --dmn-warning-color: #e0b341;
+  }
+}
+
+/* Light, chosen rather than inherited: restates the palette over the system dark one. */
+:where(.dmn-editor, .dmn-editor-scope, .fluent-dmn-editor)[data-dmn-theme='light'],
+:where(.dmn-editor, .dmn-editor-scope, .fluent-dmn-editor)[data-dmn-theme='light'] .dmn-joint-diagram,
+.dmn-joint-diagram[data-dmn-theme='light'] {
+  --dmn-stroke: #1a1a1a;
+  --dmn-fill: #ffffff;
+  --dmn-header-fill: #f2f4f7;
+  --dmn-label-color: #1a1a1a;
+  --dmn-canvas-background: #fafbfc;
+  --dmn-grid-color: #dfe3e8;
+  --dmn-chrome-border: #e1e4e8;
+  --dmn-guide-color: #8250df;
+  --dmn-selection-color: #8250df;
+  --dmn-surface-background: #ffffff;
+  --dmn-surface-foreground: #1a1a1a;
+  --dmn-surface-border: #d0d4d9;
+  --dmn-surface-hover: #f2f4f7;
+  --dmn-overlay-scrim: rgb(0 0 0 / 35%);
+  --dmn-error-color: #b3261e;
+  --dmn-warning-color: #8a6100;
+}
+
+/* Dark, chosen rather than inherited from the system. */
+:where(.dmn-editor, .dmn-editor-scope, .fluent-dmn-editor)[data-dmn-theme='dark'],
+:where(.dmn-editor, .dmn-editor-scope, .fluent-dmn-editor)[data-dmn-theme='dark'] .dmn-joint-diagram,
+.dmn-joint-diagram[data-dmn-theme='dark'] {
+  --dmn-stroke: #e6e6e6;
+  --dmn-fill: #23262a;
+  --dmn-header-fill: #2c3036;
+  --dmn-label-color: #e6e6e6;
+  --dmn-canvas-background: #16181b;
+  --dmn-grid-color: #2c3036;
+  --dmn-chrome-border: #34383d;
+  --dmn-guide-color: #b083f0;
+  --dmn-selection-color: #b083f0;
+  --dmn-surface-background: #23262a;
+  --dmn-surface-foreground: #e6e6e6;
+  --dmn-surface-border: #34383d;
+  --dmn-surface-hover: #2c3036;
+  --dmn-overlay-scrim: rgb(0 0 0 / 55%);
+  --dmn-error-color: #f2837b;
+  --dmn-warning-color: #e0b341;
+}
+
+/* Raised contrast: a separate axis from the mode. Colour only; notation geometry never changes. */
+:where(.dmn-editor, .dmn-editor-scope, .fluent-dmn-editor)[data-dmn-contrast='high'],
+:where(.dmn-editor, .dmn-editor-scope, .fluent-dmn-editor)[data-dmn-contrast='high'] .dmn-joint-diagram,
+.dmn-joint-diagram[data-dmn-contrast='high'] {
+  --dmn-stroke: #000000;
+  --dmn-fill: #ffffff;
+  --dmn-header-fill: #ffffff;
+  --dmn-label-color: #000000;
+  --dmn-canvas-background: #ffffff;
+  --dmn-grid-color: #767676;
+  --dmn-chrome-border: #000000;
+  --dmn-guide-color: #5a2ca0;
+  --dmn-selection-color: #5a2ca0;
+  --dmn-surface-background: #ffffff;
+  --dmn-surface-foreground: #000000;
+  --dmn-surface-border: #000000;
+  --dmn-surface-hover: #e8e8e8;
+  --dmn-overlay-scrim: rgb(0 0 0 / 60%);
+  --dmn-error-color: #a3000a;
+  --dmn-warning-color: #5c4000;
+}
+
+:where(.dmn-editor, .dmn-editor-scope, .fluent-dmn-editor)[data-dmn-theme='dark'][data-dmn-contrast='high'],
+:where(.dmn-editor, .dmn-editor-scope, .fluent-dmn-editor)[data-dmn-theme='dark'][data-dmn-contrast='high'] .dmn-joint-diagram,
+.dmn-joint-diagram[data-dmn-theme='dark'][data-dmn-contrast='high'] {
+  --dmn-stroke: #ffffff;
+  --dmn-fill: #000000;
+  --dmn-header-fill: #000000;
+  --dmn-label-color: #ffffff;
+  --dmn-canvas-background: #000000;
+  --dmn-grid-color: #9a9a9a;
+  --dmn-chrome-border: #ffffff;
+  --dmn-guide-color: #d0aaff;
+  --dmn-selection-color: #d0aaff;
+  --dmn-surface-background: #000000;
+  --dmn-surface-foreground: #ffffff;
+  --dmn-surface-border: #ffffff;
+  --dmn-surface-hover: #2a2a2a;
+  --dmn-overlay-scrim: rgb(0 0 0 / 75%);
+  --dmn-error-color: #ff9b94;
+  --dmn-warning-color: #ffd257;
+}
+
+/* Raised-contrast dark when dark came from the system rather than from a host. */
+@media (prefers-color-scheme: dark) {
+  :where(.dmn-editor, .dmn-editor-scope, .fluent-dmn-editor):not([data-dmn-theme='light'])[data-dmn-contrast='high'],
+  :where(.dmn-editor, .dmn-editor-scope, .fluent-dmn-editor):not([data-dmn-theme='light'])[data-dmn-contrast='high'] .dmn-joint-diagram,
+  .dmn-joint-diagram:not([data-dmn-theme='light'])[data-dmn-contrast='high'] {
+    --dmn-stroke: #ffffff;
+    --dmn-fill: #000000;
+    --dmn-header-fill: #000000;
+    --dmn-label-color: #ffffff;
+    --dmn-canvas-background: #000000;
+    --dmn-grid-color: #9a9a9a;
+    --dmn-chrome-border: #ffffff;
+    --dmn-guide-color: #d0aaff;
+    --dmn-selection-color: #d0aaff;
+    --dmn-surface-background: #000000;
+    --dmn-surface-foreground: #ffffff;
+    --dmn-surface-border: #ffffff;
+    --dmn-surface-hover: #2a2a2a;
+    --dmn-overlay-scrim: rgb(0 0 0 / 75%);
+    --dmn-error-color: #ff9b94;
+    --dmn-warning-color: #ffd257;
+  }
+}

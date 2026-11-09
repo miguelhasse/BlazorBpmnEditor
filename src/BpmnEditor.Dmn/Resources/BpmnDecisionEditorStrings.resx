@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Decision.Choose" xml:space="preserve"><value>Choose decision</value></data>
+  <data name="Decision.Title" xml:space="preserve"><value>Decision binding</value></data>
+  <data name="Decision.EditBinding" xml:space="preserve"><value>Edit decision binding</value></data>
+  <data name="Decision.Profile" xml:space="preserve"><value>Profile: {0}</value></data>
+  <data name="Decision.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Decision.SearchLabel" xml:space="preserve"><value>Search decisions</value></data>
+  <data name="Decision.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Decision.Results" xml:space="preserve"><value>Matching decisions</value></data>
+  <data name="Decision.ResultItem" xml:space="preserve"><value>{0}, decision {1}, namespace {2}, document {3}</value></data>
+  <data name="Decision.ResultItemWithRevision" xml:space="preserve"><value>{0}, decision {1}, namespace {2}, document {3}, authoring revision {4}</value></data>
+  <data name="Decision.Loading" xml:space="preserve"><value>Loading decisions…</value></data>
+  <data name="Decision.Resolving" xml:space="preserve"><value>Resolving decision…</value></data>
+  <data name="Decision.Missing" xml:space="preserve"><value>No matching decision was found.</value></data>
+  <data name="Decision.Ambiguous" xml:space="preserve"><value>The decision reference is ambiguous; no decision was selected.</value></data>
+  <data name="Decision.Forbidden" xml:space="preserve"><value>Access to this decision is forbidden.</value></data>
+  <data name="Decision.Unavailable" xml:space="preserve"><value>The decision catalog or navigation is unavailable.</value></data>
+  <data name="Decision.Error" xml:space="preserve"><value>The decision operation failed. Try again or contact the host.</value></data>
+  <data name="Decision.Stale" xml:space="preserve"><value>The editor selection, document or revision changed. Start again.</value></data>
+  <data name="Decision.SourceChanged" xml:space="preserve"><value>The selected decision no longer matches the resolved source. Search again.</value></data>
+  <data name="Decision.NoBinding" xml:space="preserve"><value>No decision is linked.</value></data>
+  <data name="Decision.SelectTask" xml:space="preserve"><value>Select a business rule task to view its decision.</value></data>
+  <data name="Decision.Open" xml:space="preserve"><value>Open linked decision</value></data>
+  <data name="Decision.Opened" xml:space="preserve"><value>Decision opened.</value></data>
+  <data name="Decision.Selected" xml:space="preserve"><value>Selected decision</value></data>
+  <data name="Decision.Apply" xml:space="preserve"><value>Apply decision binding</value></data>
+  <data name="Decision.BindingFields" xml:space="preserve"><value>Decision binding fields</value></data>
+  <data name="Decision.Reference" xml:space="preserve"><value>Decision reference</value></data>
+  <data name="Decision.DynamicWarning" xml:space="preserve"><value>This expression is saved without resolving a source decision. Navigation requires host resolution.</value></data>
+  <data name="Decision.Binding" xml:space="preserve"><value>Binding</value></data>
+  <data name="Decision.CamundaBindingHelp" xml:space="preserve"><value>Leave absent for latest, or enter latest, deployment, version or versionTag.</value></data>
+  <data name="Decision.ZeebeBindingHelp" xml:space="preserve"><value>Leave absent for latest, or enter latest, deployment or versionTag.</value></data>
+  <data name="Decision.Version" xml:space="preserve"><value>Version</value></data>
+  <data name="Decision.VersionTag" xml:space="preserve"><value>Version tag</value></data>
+  <data name="Decision.ResultMapping" xml:space="preserve"><value>Result mapping</value></data>
+  <data name="Decision.ResultMappingHelp" xml:space="preserve"><value>Leave absent for resultList, or enter resultList, singleEntry, singleResult or collectEntries.</value></data>
+  <data name="Decision.ResultVariable" xml:space="preserve"><value>Result variable</value></data>
+  <data name="Decision.Tenant" xml:space="preserve"><value>Tenant ID</value></data>
+  <data name="Decision.HostFields" xml:space="preserve"><value>Existing host profile fields are retained. Supply a profile editor to change them.</value></data>
+  <data name="Decision.InvalidDraft" xml:space="preserve"><value>The binding draft is invalid or belongs to a different profile.</value></data>
+  <data name="Decision.ReadOnly" xml:space="preserve"><value>This BPMN editor is read-only.</value></data>
+  <data name="Decision.Rejected" xml:space="preserve"><value>The BPMN editor rejected the decision binding.</value></data>
+  <data name="Decision.NoChange" xml:space="preserve"><value>The decision binding is unchanged.</value></data>
+  <data name="Decision.Applied" xml:space="preserve"><value>The decision binding was updated.</value></data>
+</root>

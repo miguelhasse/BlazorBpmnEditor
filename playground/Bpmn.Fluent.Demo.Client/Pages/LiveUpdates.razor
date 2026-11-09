@@ -1,0 +1,27 @@
+@page "/live-updates"
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+@implements IAsyncDisposable
+
+<PageTitle>@Localizer["Live.Title"]</PageTitle>
+
+<h1>@Localizer["Live.Title"]</h1>
+
+<p>@Localizer["Live.Intro"]</p>
+
+<div class="live-controls">
+    <FluentTextInput Class="live-path" Label="@Localizer["Live.Path"]" @bind-Value="_path" Disabled="@_watching" autocomplete="off" />
+    <FluentButton Type="ButtonType.Button" Class="live-watch" OnClick="WatchAsync" Disabled="@_watching">@Localizer["Live.Watch"]</FluentButton>
+    <FluentButton Type="ButtonType.Button" Class="live-change" OnClick="ChangeAsync">@Localizer["Live.Change"]</FluentButton>
+</div>
+
+<p>
+    @Localizer["Live.State"] <span class="live-state">@_state</span>
+    · @Localizer["Live.Gaps"] <span class="live-gaps">@_gaps</span>
+</p>
+
+<ul class="live-events">
+    @foreach (var line in _events)
+    {
+        <li>@line</li>
+    }
+</ul>

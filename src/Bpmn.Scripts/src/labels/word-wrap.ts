@@ -5,15 +5,19 @@ import type { FontMetricsProvider, LabelFontStyle } from './font-metrics.js';
  *
  * Rules, in priority order:
  *  1. Explicit newlines are mandatory breaks and are never collapsed.
- *  2. Prefer Unicode word boundaries, so CJK and scripts without spaces wrap correctly.
- *  3. A single token wider than the line is split at grapheme-cluster boundaries, so an
- *     emoji or a combining sequence is never cut in half.
+ *  2. Lines break only between words: after whitespace, or at a Unicode word boundary in
+ *     scripts written without spaces (CJK, Thai, ...). A hyphenated or punctuated word such
+ *     as "risk-category" is one word.
+ *  3. A word is never split. A single word wider than the line takes a line of its own
+ *     and overflows it.
  *  4. Text is never truncated. Clipping a fixed label box is a presentation choice made
  *     later; the full string always survives here.
  */
 
-const wordSegmenter = createSegmenter('word');
-const graphemeSegmenter = createSegmenter('grapheme');
+const wordSegmenter = createSegmenter();
+
+/** Scripts written without spaces, where a word boundary is itself a break opportunity. */
+const unspacedScript = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Tibetan}]/u;
 
 export function wrapText(
   text: string,
@@ -53,20 +57,13 @@ function wrapParagraph(
       continue;
     }
 
-    // The chunk does not fit after existing content: break the line first.
+    // The word does not fit after existing content: break the line first. A word wider
+    // than the line on its own stays whole and overflows rather than being split.
     if (current.trimEnd() !== '') {
       lines.push(current.trimEnd());
       current = chunk.trimStart();
-      if (metrics.measure(current, style) <= maxWidth) continue;
     } else {
       current = chunk;
-    }
-
-    // Still too wide on its own: it is one long token, so split by graphemes.
-    if (metrics.measure(current.trimEnd(), style) > maxWidth) {
-      const pieces = splitOversizedToken(current, maxWidth, style, metrics);
-      lines.push(...pieces.slice(0, -1));
-      current = pieces.at(-1) ?? '';
     }
   }
 
@@ -74,32 +71,11 @@ function wrapParagraph(
   return lines;
 }
 
-function splitOversizedToken(
-  token: string,
-  maxWidth: number,
-  style: LabelFontStyle,
-  metrics: FontMetricsProvider,
-): readonly string[] {
-  const pieces: string[] = [];
-  let current = '';
-
-  for (const grapheme of segmentGraphemes(token)) {
-    const candidate = current + grapheme;
-    if (current !== '' && metrics.measure(candidate, style) > maxWidth) {
-      pieces.push(current);
-      current = grapheme;
-    } else {
-      current = candidate;
-    }
-  }
-
-  pieces.push(current);
-  return pieces;
-}
-
 /**
- * Splits into word-plus-trailing-whitespace chunks, so a break always happens at a word
- * boundary and the space that justified it is dropped from the end of the line.
+ * Splits into word-plus-trailing-whitespace chunks, so a break always happens between words
+ * and the space that justified it is dropped from the end of the line. Word-segmenter pieces
+ * of one word (such as "risk", "-", "category") are rejoined unless they meet in an unspaced
+ * script.
  */
 function segmentWords(text: string): readonly string[] {
   if (wordSegmenter !== null) {
@@ -108,7 +84,7 @@ function segmentWords(text: string): readonly string[] {
       const last = chunks.at(-1);
       // Whitespace belongs to the word it follows: that keeps "word " as one unit and
       // lets trimEnd drop it exactly when the line breaks there.
-      if (last !== undefined && /^\s+$/u.test(segment)) {
+      if (last !== undefined && (/^\s+$/u.test(segment) || joinsWord(last, segment))) {
         chunks[chunks.length - 1] = last + segment;
       } else {
         chunks.push(segment);
@@ -120,20 +96,12 @@ function segmentWords(text: string): readonly string[] {
   return text.split(/(?<=\s)/u);
 }
 
-function segmentGraphemes(text: string): readonly string[] {
-  if (graphemeSegmenter !== null) {
-    return [...graphemeSegmenter.segment(text)].map((entry) => entry.segment);
-  }
-  // Iterating a string yields code points, which keeps surrogate pairs intact even
-  // where Intl.Segmenter is unavailable. Combining marks may separate from their base
-  // in that fallback; every supported runtime ships Intl.Segmenter, so this is a floor,
-  // not the normal path.
-  const codePoints: string[] = [];
-  for (const codePoint of text) codePoints.push(codePoint);
-  return codePoints;
+function joinsWord(previous: string, segment: string): boolean {
+  if (/\s$/u.test(previous)) return false;
+  return !unspacedScript.test(previous.at(-1) ?? '') && !unspacedScript.test(segment.charAt(0));
 }
 
-function createSegmenter(granularity: 'word' | 'grapheme'): Intl.Segmenter | null {
+function createSegmenter(): Intl.Segmenter | null {
   if (typeof Intl === 'undefined' || typeof Intl.Segmenter !== 'function') return null;
-  return new Intl.Segmenter(undefined, { granularity });
+  return new Intl.Segmenter(undefined, { granularity: 'word' });
 }

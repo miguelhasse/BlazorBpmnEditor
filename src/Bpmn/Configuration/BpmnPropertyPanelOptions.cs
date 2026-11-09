@@ -1,8 +1,8 @@
 namespace Hasseware.AspNetCore.Components.Bpmn.Configuration;
 
-/// <summary>Application-wide property panel composition and editor overrides.</summary>
+/// <summary>Property panel composition and editor overrides for an options set.</summary>
 /// <remarks>
-/// Configure through AddBpmnComponents. Editors resolve by explicit key, last matching predicate,
+/// Configure through AddBpmnComponents or per editor. Editors resolve by explicit key, last matching predicate,
 /// kind, then built-in default. A component registered here accepts a parameter named Context of
 /// type BpmnPropertyEntryContext. Providers augment the built-ins unless the panel's Providers
 /// parameter supplies an explicit replacement chain. EntryTemplate overrides registry dispatch;

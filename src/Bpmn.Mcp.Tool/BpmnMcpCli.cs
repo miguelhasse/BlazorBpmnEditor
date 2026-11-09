@@ -30,7 +30,7 @@ public static class BpmnMcpCli
 
         if (args.Length == 0 || args[0] is "-h" or "--help" or "help")
         {
-            await output.WriteAsync(HelpText).ConfigureAwait(false);
+            await output.WriteAsync(HelpText.AsMemory(), cancellationToken).ConfigureAwait(false);
             return args.Length == 0 ? Usage : Success;
         }
 

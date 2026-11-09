@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20230324/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:tns="urn:dmn-fixtures:bad-reference"
+             name="Unresolved local references"
+             namespace="urn:dmn-fixtures:bad-reference">
+  <decision id="decision_bad_reference" name="Missing input">
+    <informationRequirement id="requirement_missing"><requiredInput href="#input_does_not_exist"/></informationRequirement>
+    <literalExpression><text>"draft"</text></literalExpression>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="diagram_bad_reference">
+      <dmndi:DMNShape id="shape_bad_reference" dmnElementRef="tns:decision_does_not_exist">
+        <dc:Bounds x="1" y="2" width="100" height="50"/>
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

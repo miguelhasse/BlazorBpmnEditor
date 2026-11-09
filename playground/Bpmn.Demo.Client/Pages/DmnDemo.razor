@@ -1,0 +1,157 @@
+@page "/dmn"
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+@using Bpmn.Demo.Client.Dmn
+@using Hasseware.AspNetCore.Components.Dmn
+@using Hasseware.AspNetCore.Components.Dmn.Serialization
+
+<PageTitle>@Localizer["DmnEditor.Title"]</PageTitle>
+
+<div class="demo-shell demo-dmn-editor">
+    <div class="demo-controls demo-editor-controls">
+        <div data-controls="actions">
+            <button @ref="_filesButton" id="@_filesButtonId" type="button"
+                          title="@Localizer["Editor.Files"]"
+                          aria-haspopup="dialog" aria-controls="@($"{_filesButtonId}-popover")"
+                          aria-expanded="@(_filesOpened ? "true" : "false")"
+                          @onclick="@ToggleFiles">
+                @Localizer["Editor.Files"]
+            </button>
+            <button @ref="_settingsButton" id="@_settingsButtonId" type="button"
+                          title="@Localizer["Editor.Settings"]"
+                          aria-haspopup="dialog" aria-controls="@($"{_settingsButtonId}-popover")"
+                          aria-expanded="@(_settingsOpened ? "true" : "false")"
+                          @onclick="@ToggleSettings">
+                @Localizer["Editor.Settings"]
+            </button>
+            <label class="demo-show-properties">
+                <input type="checkbox" role="switch" checked="@_showProperties" @onchange="@(args => OnShowPropertiesChanged((bool)args.Value!))" />
+                @Localizer["Editor.Properties"]
+            </label>
+            <a href="dmn/integration"
+                          class="demo-dmn-integration-link">
+                @Localizer["DmnEditor.Integration"]
+            </a>
+        </div>
+
+        @if (_filesOpened || _settingsOpened)
+        {
+            <div class="demo-control-backdrop" aria-hidden="true" @onclick="ClosePanels"></div>
+        }
+
+        @if (_filesOpened)
+        {
+            <section id="@($"{_filesButtonId}-popover")" class="demo-control-popover" role="dialog" aria-label="@Localizer["Editor.Files"]" @onkeydown="@(args => OnPopoverKeyDown(args, _filesButton))">
+                <div data-controls="panel">
+                    <h2>@Localizer["Editor.Files"]</h2>
+                    <label for="@($"{_filesButtonId}-open")">@Localizer["Editor.OpenFile"]</label>
+                    <InputFile @ref="_openFileButton" id="@($"{_filesButtonId}-open")" accept=".dmn,application/xml,text/xml" OnChange="@OpenFileAsync" />
+                    <label>
+                        @Localizer["SampleDiagram"]
+                        <select value="@_selectedSample" @onchange="@(args => SelectSampleAsync(args.Value?.ToString() ?? string.Empty))">
+                            @foreach (var item in SampleFiles)
+                            {
+                                <option value="@item">@item</option>
+                            }
+                        </select>
+                    </label>
+                    <div data-controls="file-actions">
+                        <button type="button" class="demo-export"
+                                      title="@Localizer["Editor.ExportXml"]"
+                                      disabled="@(_workspace is null)" @onclick="@ExportXml">
+                            @Localizer["Editor.ExportXml"]
+                        </button>
+                        @if (_downloadUrl is not null)
+                        {
+                            <a href="@_downloadUrl" class="demo-download"
+                                          download="@DownloadName">
+                                @Localizer["DmnEditor.Download"]
+                            </a>
+                        }
+                    </div>
+                    <button type="button"
+                                  title="@Localizer["Editor.Save"]"
+                                  class="demo-save" disabled="@(_workspace?.IsDirty != true || _readOnly || _busy)"
+                                  @onclick="@SaveAsync">
+                        @Localizer["Editor.Save"]
+                    </button>
+                </div>
+            </section>
+        }
+
+        @if (_settingsOpened)
+        {
+            <section id="@($"{_settingsButtonId}-popover")" class="demo-control-popover" role="dialog" aria-label="@Localizer["Editor.Settings"]" @onkeydown="@(args => OnPopoverKeyDown(args, _settingsButton))">
+                <div data-controls="panel">
+                    <h2>@Localizer["Editor.Settings"]</h2>
+                    <div data-controls="settings-group">
+                        <label class="demo-high-contrast">
+                            <input type="checkbox" role="switch" @ref="_contrastSwitch" checked="@_highContrast" @onchange="@(args => OnContrastChanged((bool)args.Value!))" />
+                            @Localizer["Editor.HighContrast"]
+                        </label>
+                        <label class="demo-read-only">
+                            <input type="checkbox" role="switch" checked="@_readOnly" @onchange="@(args => OnReadOnlyChanged((bool)args.Value!))" />
+                            @Localizer["Editor.ReadOnly"]
+                        </label>
+                        <label class="demo-stencil-labels">
+                            <input type="checkbox" role="switch" checked="@(StencilLabels ?? true)" @onchange="@(args => OnStencilLabelsChanged((bool)args.Value!))" />
+                            @Localizer["Editor.ShowStencilLabels"]
+                        </label>
+                    </div>
+                </div>
+            </section>
+        }
+
+        <div data-controls="status">
+            <span class="demo-status" title="@_status">@_status</span>
+            <span class="demo-edit-status" title="@_editStatus">@_editStatus</span>
+            <span class="demo-save-status" title="@SaveStatus" role="status">@SaveStatus</span>
+        </div>
+    </div>
+
+    @if (_workspace is { } workspace)
+    {
+
+            <DmnEditor @key="workspace.Session"
+                       class="demo-editor"
+                       Session="@workspace.Session"
+                       ReadOnly="@_readOnly"
+                       Contrast="@Contrast"
+                       ShowPanel="@_showProperties"
+                       StencilContent="@DemoStencilContent"
+                       XmlImportRequested="@OpenFilesFromToolbar"
+                       XmlExported="@ReceiveExport"
+                       EditRejected="@OnEditRejected"
+                       DocumentChanged="@OnDocumentChanged">
+                <ToolbarContent>
+                    <DmnToolbar />
+                </ToolbarContent>
+                <Footer>
+                    <DmnValidationPanel class="demo-validation" />
+                </Footer>
+                <Dialogs>
+                    <DemoDmnReplaceConfirmation Pending="@_pendingReplacement" Confirmed="@ConfirmReplacementAsync" Cancelled="@CancelReplacement" />
+                </Dialogs>
+            </DmnEditor>
+
+    }
+
+    @if (_diagnostics.Count > 0)
+    {
+        <details class="demo-diagnostics">
+            <summary>@Localizer["ImportDiagnostics", _diagnostics.Count]</summary>
+            <ul>
+                @foreach (var diagnostic in _diagnostics)
+                {
+                    <li><strong>@diagnostic.Severity</strong> @diagnostic.Message</li>
+                }
+            </ul>
+        </details>
+    }
+    @if (_exportedXml is not null)
+    {
+        <details class="demo-exported" open>
+            <summary>@Localizer["DmnEditor.ExportedDmn"]</summary>
+            <pre class="demo-export-xml"><code>@_exportedXml</code></pre>
+        </details>
+    }
+</div>

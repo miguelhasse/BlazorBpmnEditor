@@ -293,8 +293,8 @@ Use the existing stencil slot to choose the layout in a composite editor:
 ```
 
 For the Fluent kit, use `FluentBpmnEditor` and `FluentBpmnStencilPanel` in the same pattern.
-The playground demonstrates either kit's icon layout with `/editor?stencilLabels=false`
-(add `&plain=true` for the standard kit). Its Settings popover also includes a **Show stencil labels**
+Both playground hosts demonstrate their kit's icon layout with `/editor?stencilLabels=false`
+(`Bpmn.Demo` for standard HTML; `Bpmn.Fluent.Demo` for Fluent UI). Settings also includes a **Show stencil labels**
 switch to change the layout immediately.
 
 Template stencil entries require a creatable Flow Node matching the template's `appliesTo`.

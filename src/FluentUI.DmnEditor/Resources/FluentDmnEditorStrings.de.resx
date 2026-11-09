@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Remove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Description" xml:space="preserve"><value>Beschreibung</value></data>
+  <data name="DecisionTable" xml:space="preserve"><value>Entscheidungstabelle</value></data>
+  <data name="PolicyHelpUnique" xml:space="preserve"><value>Höchstens eine Regel darf zutreffen. Mehrere Treffer sind ein Verstoß.</value></data>
+  <data name="PolicyHelpFirst" xml:space="preserve"><value>Die Ausgabe der ersten passenden Regel wird verwendet. Die Regelreihenfolge ist wichtig.</value></data>
+  <data name="PolicyHelpPriority" xml:space="preserve"><value>Die passende Ausgabe mit der höchsten Ausgabepriorität wird verwendet.</value></data>
+  <data name="PolicyHelpAny" xml:space="preserve"><value>Alle passenden Regeln müssen denselben Ausgabewert liefern.</value></data>
+  <data name="PolicyHelpCollect" xml:space="preserve"><value>Die Ausgaben aller passenden Regeln werden gesammelt.</value></data>
+  <data name="PolicyHelpRuleOrder" xml:space="preserve"><value>Die Ausgaben aller passenden Regeln werden in Regelreihenfolge zurückgegeben.</value></data>
+  <data name="PolicyHelpOutputOrder" xml:space="preserve"><value>Die passenden Ausgaben werden nach ihrer Priorität sortiert zurückgegeben.</value></data>
+  <data name="PolicyHelpUnsupported" xml:space="preserve"><value>Diese importierte Trefferregel ist unbekannt. Ihr Wert bleibt erhalten.</value></data>
+  <data name="AggregationHelpNone" xml:space="preserve"><value>Es wird keine Aggregation angewendet; passende Ausgaben werden gesammelt.</value></data>
+  <data name="AggregationHelpSum" xml:space="preserve"><value>Die numerischen Ausgaben passender Regeln werden addiert.</value></data>
+  <data name="AggregationHelpCount" xml:space="preserve"><value>Die Anzahl passender Regeln wird gezählt.</value></data>
+  <data name="AggregationHelpMin" xml:space="preserve"><value>Die kleinste passende Ausgabe wird zurückgegeben.</value></data>
+  <data name="AggregationHelpMax" xml:space="preserve"><value>Die größte passende Ausgabe wird zurückgegeben.</value></data>
+  <data name="AggregationHelpUnsupported" xml:space="preserve"><value>Diese importierte Aggregation ist unbekannt. Ihr Wert bleibt erhalten.</value></data>
+  <data name="RuleActions" xml:space="preserve"><value>Aktionen für Regel {0}</value></data>
+  <data name="InsertRuleBefore" xml:space="preserve"><value>Regel vor Regel {0} einfügen</value></data>
+  <data name="InsertRuleAfter" xml:space="preserve"><value>Regel nach Regel {0} einfügen</value></data>
+  <data name="InsertBefore" xml:space="preserve"><value>Davor einfügen</value></data>
+  <data name="InsertAfter" xml:space="preserve"><value>Danach einfügen</value></data>
+  <data name="DuplicateRule" xml:space="preserve"><value>Regel {0} duplizieren</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplizieren</value></data>
+  <data name="Rules" xml:space="preserve"><value>Regeln</value></data>
+  <data name="Rule" xml:space="preserve"><value>Regel</value></data>
+  <data name="RuleNumber" xml:space="preserve"><value>Regel {0}</value></data>
+  <data name="InputNumber" xml:space="preserve"><value>Eingabe {0}</value></data>
+  <data name="OutputNumber" xml:space="preserve"><value>Ausgabe {0}</value></data>
+  <data name="AnnotationNumber" xml:space="preserve"><value>Anmerkung {0}</value></data>
+  <data name="InputCell" xml:space="preserve"><value>Regel {0}, Eingabe {1}</value></data>
+  <data name="OutputCell" xml:space="preserve"><value>Regel {0}, Ausgabe {1}</value></data>
+  <data name="AnnotationCell" xml:space="preserve"><value>Regel {0}, Anmerkung {1}</value></data>
+  <data name="AddInput" xml:space="preserve"><value>Eingabe hinzufügen</value></data>
+  <data name="AddOutput" xml:space="preserve"><value>Ausgabe hinzufügen</value></data>
+  <data name="AddAnnotation" xml:space="preserve"><value>Anmerkung hinzufügen</value></data>
+  <data name="AddRule" xml:space="preserve"><value>Regel hinzufügen</value></data>
+  <data name="TypeReference" xml:space="preserve"><value>Typreferenz</value></data>
+  <data name="ExpressionLanguage" xml:space="preserve"><value>Ausdruckssprache</value></data>
+</root>

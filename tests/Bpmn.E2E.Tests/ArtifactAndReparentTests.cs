@@ -337,14 +337,13 @@ public sealed class ArtifactAndReparentTests(DemoAppFixture app) : PageTest, ICl
     private async Task SelectSampleAsync(string fileName)
     {
         await Page.OpenDemoFilesAsync();
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }).ClickAsync();
-        await Page.Locator("fluent-option", new() { HasTextString = fileName }).ClickAsync();
+        await Page.PickAsync(Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }), fileName);
         await Page.WaitForTimeoutAsync(1500);
     }
 
     private async Task GoToEditorAsync()
     {
-        await Page.GotoAsync($"{app.BaseUrl}/editor");
+        await Page.GotoAsync(app.Url(this));
 
         await Expect(Page.Locator(".bpmn-canvas__paper > svg")).ToBeVisibleAsync(new() { Timeout = 30_000 });
         await Expect(Page.Locator(".bpmn-canvas .joint-cell").First).ToBeVisibleAsync();

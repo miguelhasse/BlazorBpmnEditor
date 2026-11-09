@@ -280,8 +280,16 @@ public abstract partial class BpmnFeelSharpEditorBase : BpmnPropertyEntryCompone
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         var generation = _generation;
-        var draft = _bridge is null ? new(Expression, _selectionStart, _selectionEnd) :
-            await _bridge.InvokeAsync<BpmnFeelSharpDraft>("read");
+        BpmnFeelSharpDraft draft;
+        try
+        {
+            draft = _bridge is null ? new(Expression, _selectionStart, _selectionEnd) :
+                await _bridge.InvokeAsync<BpmnFeelSharpDraft>("read");
+        }
+        catch (JSDisconnectedException exception)
+        {
+            throw new InvalidOperationException("Native FEEL editing is unavailable.", exception);
+        }
         if (_disposed || generation != _generation)
         {
             throw new InvalidOperationException("The FEEL entry changed while capturing its draft.");
@@ -302,8 +310,16 @@ public abstract partial class BpmnFeelSharpEditorBase : BpmnPropertyEntryCompone
         {
             throw new InvalidOperationException("Capture the current FEEL entry before applying an edit.");
         }
-        var applied = await _bridge.InvokeAsync<bool>("replace", expected.Text, 0, expected.Text.Length,
-            replacement, _sequence, _generation);
+        bool applied;
+        try
+        {
+            applied = await _bridge.InvokeAsync<bool>("replace", expected.Text, 0, expected.Text.Length,
+                replacement, _sequence, _generation);
+        }
+        catch (JSDisconnectedException exception)
+        {
+            throw new InvalidOperationException("Native FEEL editing is unavailable.", exception);
+        }
         if (!applied)
         {
             throw new InvalidOperationException("The FEEL draft changed before the edit could be applied.");
@@ -788,7 +804,14 @@ public abstract partial class BpmnFeelSharpEditorBase : BpmnPropertyEntryCompone
     {
         if (!_disposed && !ReadOnly && _enhanced && !_composing && _bridge is not null)
         {
-            await _bridge.InvokeVoidAsync("complete", _generation);
+            try
+            {
+                await _bridge.InvokeVoidAsync("complete", _generation);
+            }
+            catch (JSDisconnectedException)
+            {
+                // No browser is left to show completions in.
+            }
         }
     }
 
@@ -801,8 +824,15 @@ public abstract partial class BpmnFeelSharpEditorBase : BpmnPropertyEntryCompone
         var completion = _completions[index];
         var sequence = _sequence;
         var generation = _generation;
-        await _bridge.InvokeAsync<bool>("replace", Expression, completion.Start, completion.Length, completion.Text,
-            sequence, generation, completion.PlaceholderStart, completion.PlaceholderLength);
+        try
+        {
+            await _bridge.InvokeAsync<bool>("replace", Expression, completion.Start, completion.Length, completion.Text,
+                sequence, generation, completion.PlaceholderStart, completion.PlaceholderLength);
+        }
+        catch (JSDisconnectedException)
+        {
+            return;
+        }
         if (_sequence == sequence && _generation == generation)
         {
             _completions = [];
@@ -816,8 +846,15 @@ public abstract partial class BpmnFeelSharpEditorBase : BpmnPropertyEntryCompone
         _attachedGeneration = -1;
         if (bridge is not null)
         {
-            await bridge.InvokeVoidAsync("dispose");
-            await bridge.DisposeAsync();
+            try
+            {
+                await bridge.InvokeVoidAsync("dispose");
+                await bridge.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The browser-side bridge went away with the circuit.
+            }
         }
     }
 

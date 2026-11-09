@@ -29,12 +29,12 @@
 
 ## Build, test, and lint
 
-- Requires .NET 10 and Node.js 22. Restore and build from the repository root with `dotnet restore BlazorBpmnEditor.slnx` and `dotnet build BlazorBpmnEditor.slnx -c Release`.
+- Requires .NET 11 and Node.js 22. Restore and build from the repository root with `dotnet restore BlazorBpmnEditor.slnx` and `dotnet build BlazorBpmnEditor.slnx -c Release`.
 - Verify C# formatting with `dotnet format BlazorBpmnEditor.slnx --verify-no-changes --no-restore`.
 - For the canvas TypeScript, run `npm ci` and `npm run check` from `src\Bpmn.Scripts`. `check` runs type-checking, ESLint, icon verification, and Vitest. For WebMCP scripts, run the same commands from `src\Bpmn.WebMcp.Scripts`.
 - For the FeelSharp DOM bridge, run `npm ci` and `npm test` from `src\Bpmn.FeelSharp.Scripts`. The optional Camunda FEEL editor scripts use `npm ci` and `npm run build` in `src\Bpmn.CamundaFeel.Scripts`.
 - Core tests use the xUnit v3 executable runner. Run all with `dotnet run --project tests\Bpmn.Tests`; run one test method with `dotnet run --project tests\Bpmn.Tests -- -method "*FullyQualifiedTestClass.TestMethod"`. Use `-class "*TestClass"` to focus a class. `dotnet test` can report zero tests for these executable-runner suites.
-- Browser tests require Chromium. Build with `dotnet build tests\Bpmn.E2E.Tests`, install it with `pwsh tests\Bpmn.E2E.Tests\bin\Debug\net10.0\playwright.ps1 install chromium`, then run `dotnet run --project tests\Bpmn.E2E.Tests`. Focus a class or method with `-- -class "*TestClass"` or `-- -method "*FullyQualifiedTestClass.TestMethod"`.
+- Browser tests require Chromium. Build with `dotnet build tests\Bpmn.E2E.Tests`, install it with `pwsh tests\Bpmn.E2E.Tests\bin\Debug\net11.0\playwright.ps1 install chromium`, then run `dotnet run --project tests\Bpmn.E2E.Tests`. Focus a class or method with `-- -class "*TestClass"` or `-- -method "*FullyQualifiedTestClass.TestMethod"`.
 
 ## Communication Rules
 

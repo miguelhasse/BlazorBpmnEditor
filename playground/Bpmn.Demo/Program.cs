@@ -1,20 +1,18 @@
 using Bpmn.Demo.Components;
+using Hasseware.AspNetCore.Components.Bpmn;
 using Hasseware.AspNetCore.Components.Bpmn.FeelSharp;
 using Hasseware.AspNetCore.Components.Bpmn.Model;
 using Hasseware.AspNetCore.Components.Bpmn.Storage;
 using Hasseware.AspNetCore.Components.Bpmn.Storage.ServerSentEvents;
-using Hasseware.FluentUI.AspNetCore.Components.Bpmn;
-using Hasseware.FluentUI.AspNetCore.Components.Bpmn.FeelSharp;
-using Microsoft.FluentUI.AspNetCore.Components;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.UseStaticWebAssets();
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
-builder.Services.AddFluentUIComponents();
-builder.Services.AddFluentBpmnEditor().AddFluentBpmnFeelSharpEditor(options =>
+builder.Services.AddBpmnEditor().AddBpmnFeelSharpEditor(options =>
 {
     options.ExpandedEditor = true;
     options.SignatureHelp = true;
@@ -42,11 +40,7 @@ builder.Services.AddBpmnChangeEvents(options =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.UseWebAssemblyDebugging();
-}
-else
+if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.

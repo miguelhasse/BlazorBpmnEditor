@@ -1,0 +1,19 @@
+@using Hasseware.AspNetCore.Components.Dmn
+
+<div style="height: 900px"></div>
+<div id="bpmn-parent">
+  <DmnHistoryShortcutScope HistoryRequested="HandleOuterHistory">
+    <DmnHistoryShortcutScope HistoryRequested="HandleHistory">
+      <DmnDiagram Diagram="@_diagram" SelectionRequested="HandleSelection" />
+      <input id="native-input" aria-label="Native text" />
+      <div id="editable" contenteditable="true" role="textbox" aria-label="Editable text"></div>
+      <button id="surface" type="button">Diagram toolbar</button>
+    </DmnHistoryShortcutScope>
+  </DmnHistoryShortcutScope>
+</div>
+<output id="ready" data-ready="@_ready"></output>
+<output id="selection" data-count="@_selectionCount">@_lastSelection</output>
+<output id="history" data-count="@_historyCount">@_lastHistory</output>
+<output id="outer-history" data-count="@_outerHistoryCount"></output>
+<CanvasHarness />
+<div style="height: 1800px"></div>

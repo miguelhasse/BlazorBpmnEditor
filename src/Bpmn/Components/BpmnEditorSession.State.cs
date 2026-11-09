@@ -5,10 +5,13 @@ namespace Hasseware.AspNetCore.Components.Bpmn;
 
 public sealed partial class BpmnEditorSession
 {
-    internal BpmnEditorSession(BpmnOptions options, IServiceProvider services)
+    private readonly bool _hasOptionsOverride;
+
+    internal BpmnEditorSession(BpmnOptions options, IServiceProvider services, bool hasOptionsOverride = false)
     {
         _options = Microsoft.Extensions.Options.Options.Create(options);
         _profileServices = services;
+        _hasOptionsOverride = hasOptionsOverride;
         RefreshState();
     }
 
@@ -19,8 +22,13 @@ public sealed partial class BpmnEditorSession
     public event EventHandler? StateChanged;
 
     internal EditorConfig ConfigurationSnapshot { get; private set; } = EditorConfig.CreateDefault();
+    internal BpmnOptions EffectiveOptions => _options.Value;
+
     /// <summary>The element-template options in force.</summary>
     public BpmnTemplateOptions Templates => _options.Value.Templates;
+
+    /// <summary>The extension options in force for this editor.</summary>
+    public BpmnExtensionOptions Extensions => _options.Value.Extensions;
 
     internal void AttachCanvas(BpmnCanvas canvas)
     {

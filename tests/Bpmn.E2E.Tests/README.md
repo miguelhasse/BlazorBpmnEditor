@@ -7,7 +7,7 @@ Chromium and run the executable test project:
 
 ```powershell
 dotnet build tests\Bpmn.E2E.Tests
-pwsh tests\Bpmn.E2E.Tests\bin\Debug\net10.0\playwright.ps1 install chromium
+pwsh tests\Bpmn.E2E.Tests\bin\Debug\net11.0\playwright.ps1 install chromium
 dotnet run --project tests\Bpmn.E2E.Tests
 ```
 
@@ -26,7 +26,7 @@ Visual Studio Test Explorer uses the project's xUnit adapter and the same demo f
 reproduce that adapter path outside the IDE after a matching build and Chromium installation:
 
 ```powershell
-dotnet vstest tests\Bpmn.E2E.Tests\bin\Debug\net10.0\Hasseware.AspNetCore.Components.Bpmn.E2E.Tests.dll /TestCaseFilter:"FullyQualifiedName~FirstPoolAndLaneWrapContentWithoutMovingIt"
+dotnet vstest tests\Bpmn.E2E.Tests\bin\Debug\net11.0\Hasseware.AspNetCore.Components.Bpmn.E2E.Tests.dll /TestCaseFilter:"FullyQualifiedName~FirstPoolAndLaneWrapContentWithoutMovingIt"
 ```
 
 Run the same focused regression through Microsoft.Testing.Platform with
@@ -36,16 +36,30 @@ Pool creation must measure those labels without moving existing shapes or perman
 disabling virtualization. Failed enclosure assertions report complete label and Pool rectangles.
 
 To exercise fully linked WebAssembly output instead of development build output, publish the
-playground with `-c Release -p:TrimMode=full`, then set `BPMN_E2E_PUBLISHED_DIRECTORY` to its absolute publish directory before
-running the Release test executable. The fixture launches that directory's `Bpmn.Demo.dll`
+playground hosts with `-c Release -p:TrimMode=full`, then set `BPMN_E2E_PUBLISHED_DIRECTORY`
+to the plain publish directory and `BPMN_E2E_FLUENT_PUBLISHED_DIRECTORY` to the Fluent publish
+directory before running the Release test executable. The fixture launches `Bpmn.Demo.dll`
+and `Bpmn.Fluent.Demo.dll` from their corresponding directories
 in Production, serves its published assets, and owns the process lifetime as usual. An invalid
 directory fails explicitly; it never falls back to development output.
+
+To check non-published startup without a Development profile, run the focused startup cases:
+
+```powershell
+$env:BPMN_E2E_ENVIRONMENT = "Production"
+dotnet run --project tests\Bpmn.E2E.Tests -- -class "*DemoStartupTests"
+Remove-Item Env:\BPMN_E2E_ENVIRONMENT
+```
+
+`BPMN_E2E_ENVIRONMENT` overrides the build-output hosts' default Development environment; published
+hosts always use Production. Startup cases require visible home content and rendered BPMN/DMN
+elements in both kits, not merely a successful response containing the server-rendered shell.
 
 ## Why these are separate from the unit tests
 
 The canvas only exists once the WebAssembly client has booted and imported the real static web
-assets. `DemoAppFixture` therefore launches `playground/Bpmn.Demo` as a **separate process on a
-free port** and polls until it answers, rather than hosting it in-process — starting it any other
+assets. `DemoAppFixture` therefore launches both playground hosts as **separate processes on
+free ports** and polls until each answers, rather than hosting them in-process — starting them any other
 way would skip the part these tests are here to check.
 
 It also means assertions about a real `dia.Paper` belong here. JointJS's ESM circular imports break
@@ -56,10 +70,12 @@ to pure logic and everything paper-dependent lands in this project.
 
 | File | What it drives |
 |---|---|
+| `DemoStartupTests.cs` | Both hosts' WebAssembly home, BPMN and DMN content, essential boot assets, and absence of startup exceptions |
 | `CanvasSmokeTests.cs` | Navigate to `/editor`, pick a sample, assert the paper exists with the expected cell count, exercise zoom and fit, and require zero `console.error` |
 | `RenderDiagnosticsTests.cs` | The import-diagnostic surface for documents that do not read cleanly |
 | `GalleryTests.cs` | Spec-valid event cells, real Boundary hosts and Event Sub-Process starts, both Pool orientations, unique accessible items and repeated sheet switching without rendering errors |
-| `FeelAuthoringTests.cs` | Fluent page controls with both editor kits on WebAssembly and Server routes, explicit evaluation authorization, reset/read-only and transactional workspace actions, small-viewport scrolling in light/dark mode |
+| `FeelAuthoringTests.cs` | Both hosts' page controls and editor kits on WebAssembly and Server routes, evaluation authorization, reset/read-only, transactional workspace actions and small-viewport scrolling |
+| `DmnDemoTests.cs` | Standard and Fluent DMN import/export, stale import offers, table and DRD editing, scoped keyboard history, host save, and read-only BPMN decision navigation |
 | `CompatibilityTests.cs` | Custom editor registration, registry merging, reflected parameters, dependency injection, callbacks and read-only state through both UI kits |
 | `Fixtures/DemoAppFixture.cs` | Process lifecycle: free port, launch, poll until ready, kill on dispose |
 
@@ -78,8 +94,8 @@ MSB3027. Stop only the specific host process you started before rebuilding; do n
 same recipe for manual runs.
 
 `DemoAppFixture` launches with `--no-build` and explicitly matches the test assembly
-configuration (Debug or Release). The test project has a build-only reference to the demo, so
-normal `dotnet run` builds both in that configuration. When invoking a built runner directly,
+configuration (Debug or Release). The test project has build-only references to both demos, so
+normal `dotnet run` builds both pairs in that configuration. When invoking a built runner directly,
 rebuild first or you can still test stale output. The TypeScript bundle is worse: there is
 one copy of it, and its build mode is whichever configuration was built **last**, not which host is
 running. A few tests need the Debug-only `__moveElement` hook and skip with a stated reason when the
@@ -102,16 +118,16 @@ Beyond smoke rendering, the suite includes:
 Diagram navigation coverage includes picker changes synthesizing a root-to-selected host breadcrumb,
 retaining clickable ancestor steps, and hiding the breadcrumb when only the root remains.
 
-`DemoAppFixture` shares one demo host across test classes, protected by a gate and reference count;
-individual tests own their browser pages. The last fixture user disposes the process. This avoids
+`DemoAppFixture` shares one process per demo host across test classes, protected by a gate and reference count;
+individual tests own their browser pages. The last fixture user disposes both processes. This avoids
 starting a host per parallel class while preserving document isolation in the browser.
 
 ## Both kits
 
-The demo page `/editor` defaults to the Fluent kit; `/editor?plain=true` selects the standard kit.
+Both hosts expose `/editor`; the origin determines the kit. Query parameters cannot switch kits.
 Shared test classes are
 non-sealed and navigate with `app.Url(this)` (`KitRoute`); `PlainKitTests.cs` holds `PlainXxxTests`
-subclasses that inherit every test and run it against `/editor?plain=true`. Locators that cross kits use
+subclasses that inherit every test and run it against the plain host. Locators that cross kits use
 roles and accessible names (`KitRoute.Textbox`, `PickAsync`, `ShortcutDialog`) rather than kit
 markup. `GalleryTests`, `TemplatePanelTests` and the geometry suites run on one kit (Fluent, or
 Plain for the template chooser). Viewport-sensitive tests set their own size: the canvas only
@@ -130,7 +146,7 @@ On CPU/memory-constrained machines, bound browser concurrency without filtering 
 after a full Release build, run the built xUnit executable directly:
 
 ```powershell
-.\tests\Bpmn.E2E.Tests\bin\Release\net10.0\Hasseware.AspNetCore.Components.Bpmn.E2E.Tests.exe -maxThreads 4 -noColor
+.\tests\Bpmn.E2E.Tests\bin\Release\net11.0\Hasseware.AspNetCore.Components.Bpmn.E2E.Tests.exe -maxThreads 4 -noColor
 ```
 
 This still runs the complete suite against both kits. Excessive parallel Chromium instances can

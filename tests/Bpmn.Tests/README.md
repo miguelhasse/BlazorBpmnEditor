@@ -6,7 +6,7 @@ executable:
 ```shell
 dotnet run --project tests\Bpmn.Tests
 # After a Debug build, invoke the runner directly on Windows:
-.\tests\Bpmn.Tests\bin\Debug\net10.0\Hasseware.AspNetCore.Components.Bpmn.Tests.exe
+.\tests\Bpmn.Tests\bin\Debug\net11.0\Hasseware.AspNetCore.Components.Bpmn.Tests.exe
 ```
 
 `InternalsVisibleTo` is granted from the library, so internal seams can be asserted directly.
@@ -91,7 +91,7 @@ existing catalog/native/profile coverage.
 After Release builds, run each xUnit executable directly (not `dotnet test`, which can report zero tests):
 
 ```powershell
-.\tests\Bpmn.Tests\bin\Release\net10.0\Hasseware.AspNetCore.Components.Bpmn.Tests.exe
-.\tests\Bpmn.Editor.Tests\bin\Release\net10.0\Hasseware.AspNetCore.Components.BpmnEditor.Tests.exe
-.\tests\Bpmn.FluentEditor.Tests\bin\Release\net10.0\Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Tests.exe
+.\tests\Bpmn.Tests\bin\Release\net11.0\Hasseware.AspNetCore.Components.Bpmn.Tests.exe
+.\tests\Bpmn.Editor.Tests\bin\Release\net11.0\Hasseware.AspNetCore.Components.BpmnEditor.Tests.exe
+.\tests\Bpmn.FluentEditor.Tests\bin\Release\net11.0\Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Tests.exe
 ```

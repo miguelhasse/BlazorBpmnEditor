@@ -1,0 +1,722 @@
+/*
+ * Fluent editor shell layout, mirroring FluentBpmnEditor.css and the standard DMN kit: toolbar,
+ * stencil, canvas, panel and footer areas.
+ * Slots the host does not fill collapse to zero. Colours use DMN Core tokens mapped to Fluent v5.
+ */
+.fluent-dmn-editor {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    'toolbar toolbar toolbar'
+    'stencil canvas  panel'
+    'footer footer footer';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  block-size: 100%;
+  inline-size: 100%;
+  min-block-size: 0;
+  background: var(--dmn-surface-background, #ffffff);
+  color: var(--dmn-label-color, #1a1a1a);
+  font-family: var(--dmn-font-family, 'Segoe UI', system-ui, -apple-system, sans-serif);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fluent-dmn-editor :is(input, textarea, select, pre, [contenteditable=""], [contenteditable="true"]) {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.fluent-dmn-editor .dmn-editor__toolbar {
+  grid-area: toolbar;
+  border-block-end: 1px solid var(--dmn-chrome-border, #e1e4e8);
+}
+
+.fluent-dmn-editor .dmn-editor__stencil {
+  grid-area: stencil;
+  border-inline-end: 1px solid var(--dmn-chrome-border, #e1e4e8);
+  overflow: auto;
+}
+
+/* A fixed width, like the BPMN panel: content must never move the canvas. */
+.fluent-dmn-editor .dmn-editor__panel {
+  grid-area: panel;
+  inline-size: 22rem;
+  padding: 0.5rem;
+  border-inline-start: 1px solid var(--dmn-chrome-border, #e1e4e8);
+  overflow: auto;
+}
+
+.fluent-dmn-editor .dmn-editor__footer {
+  grid-area: footer;
+  border-block-start: 1px solid var(--dmn-chrome-border, #e1e4e8);
+}
+
+.fluent-dmn-editor .dmn-editor__canvas {
+  grid-area: canvas;
+  /* The DRD fills the canvas slot, as the BPMN canvas does, instead of its standalone default height. */
+  --dmn-canvas-height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.fluent-dmn-editor .dmn-editor__canvas > .dmn-diagram-surface {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.fluent-dmn-editor .dmn-editor__drill {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.fluent-dmn-editor .dmn-editor__drill:focus {
+  outline: none;
+}
+
+.fluent-dmn-editor .dmn-editor__canvas-empty {
+  margin: auto;
+  opacity: 0.8;
+}
+
+.fluent-dmn-editor .dmn-actions {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--dmn-surface-border);
+  border-radius: 6px;
+  background: var(--dmn-surface-background);
+  color: var(--dmn-surface-foreground);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 14%);
+}
+
+.fluent-dmn-editor .dmn-actions__button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fluent-dmn-editor .dmn-actions__button:hover {
+  background: var(--dmn-surface-hover);
+}
+
+.fluent-dmn-editor .dmn-actions__button:focus-visible {
+  outline: 2px solid var(--dmn-selection-color);
+  outline-offset: -2px;
+}
+
+.fluent-dmn-editor .dmn-actions__button svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: currentColor;
+}
+
+.fluent-dmn-editor .dmn-editor__notices {
+  padding: 0.5rem;
+  border: 1px solid var(--dmn-surface-border, #d0d4d9);
+  border-radius: 4px;
+  background: var(--dmn-surface-background, #ffffff);
+}
+
+.fluent-dmn-editor .dmn-editor__notices > :is(p, ul) {
+  margin: 0;
+}
+
+.fluent-dmn-editor .dmn-editor__confirmation {
+  position: absolute;
+  inset-block-start: 3rem;
+  inset-inline-end: 1rem;
+  z-index: 2;
+  max-inline-size: 24rem;
+  padding: 0.75rem;
+  border: 1px solid var(--dmn-surface-border, #d0d4d9);
+  border-radius: 6px;
+  background: var(--dmn-surface-background, #ffffff);
+  color: var(--dmn-surface-foreground, #1a1a1a);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+}
+
+.fluent-dmn-editor .dmn-editor__confirmation h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.fluent-dmn-editor .dmn-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+@media (max-width: 600px) {
+  .fluent-dmn-editor {
+    grid-template-areas:
+      'toolbar'
+      'stencil'
+      'canvas'
+      'panel'
+      'footer';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  }
+
+  .fluent-dmn-editor .dmn-editor__stencil,
+.fluent-dmn-editor .dmn-editor__panel {
+    max-block-size: min(20vh, 10rem);
+    overflow: auto;
+  }
+
+  .fluent-dmn-editor .dmn-editor__panel {
+    box-sizing: border-box;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+}
+
+/* --- toolbar ---------------------------------------------------------------- */
+
+.fluent-dmn-editor .dmn-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  inline-size: 100%;
+  padding: 0.25rem;
+}
+
+.fluent-dmn-editor .dmn-toolbar > * {
+  flex: 0 0 auto;
+}
+
+.fluent-dmn-editor .dmn-toolbar__zoom {
+  min-inline-size: 4ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- stencil ---------------------------------------------------------------- */
+
+.fluent-dmn-editor .dmn-stencil {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  min-inline-size: 11rem;
+  background: var(--dmn-surface-background, #ffffff);
+  color: var(--dmn-surface-foreground, #1a1a1a);
+}
+
+.fluent-dmn-editor .dmn-stencil--icons {
+  min-inline-size: 0;
+}
+
+.fluent-dmn-editor .dmn-stencil__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.fluent-dmn-editor .dmn-stencil__title {
+  margin: 0 0 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.fluent-dmn-editor .dmn-stencil__tool {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  cursor: grab;
+  user-select: none;
+}
+
+.fluent-dmn-editor .dmn-stencil__tool:hover {
+  background: var(--dmn-surface-hover, #f2f4f7);
+}
+
+.fluent-dmn-editor .dmn-stencil__tool:focus-visible {
+  outline: 2px solid var(--dmn-selection-color, #8250df);
+  outline-offset: 1px;
+}
+
+.fluent-dmn-editor .dmn-stencil__tool--armed {
+  border-color: var(--dmn-selection-color, #8250df);
+  background: var(--dmn-surface-hover, #f2f4f7);
+}
+
+.fluent-dmn-editor .dmn-stencil__tool--disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.fluent-dmn-editor .dmn-stencil__tool--disabled:hover {
+  background: transparent;
+}
+
+.fluent-dmn-editor .dmn-stencil__icon {
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+}
+
+.fluent-dmn-editor .dmn-stencil__glyph {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.fluent-dmn-editor .dmn-stencil__label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fluent-dmn-editor .dmn-stencil__empty {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+/* --- property panel --------------------------------------------------------- */
+
+.fluent-dmn-editor .dmn-properties {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.fluent-dmn-editor .dmn-properties__heading {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.fluent-dmn-editor .dmn-properties__logic {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem;
+  border: 1px solid var(--dmn-chrome-border, #e1e4e8);
+  border-radius: 4px;
+}
+
+.fluent-dmn-editor .dmn-properties__logic > legend {
+  padding-inline: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* --- drill-down logic view --------------------------------------------------- */
+
+.fluent-dmn-editor .dmn-logic {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
+
+.fluent-dmn-editor .dmn-logic__breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-block-end: 1px solid var(--dmn-chrome-border, #e1e4e8);
+}
+
+.fluent-dmn-editor .dmn-logic__breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fluent-dmn-editor .dmn-logic__breadcrumb li + li::before {
+  content: '\203A';
+  margin-inline-end: 0.25rem;
+  opacity: 0.6;
+}
+
+.fluent-dmn-editor .dmn-logic__crumb {
+  padding: 0.125rem 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.fluent-dmn-editor button.dmn-logic__crumb {
+  color: var(--dmn-selection-color, #8250df);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.fluent-dmn-editor .dmn-logic__crumb--current {
+  font-weight: 600;
+}
+
+.fluent-dmn-editor .dmn-logic__kind {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.fluent-dmn-editor .dmn-logic__body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding: 0.5rem;
+  overflow: auto;
+}
+
+/* Logic headings are nested below the editor's own landmarks; keep them at chrome scale. */
+.fluent-dmn-editor .dmn-logic__body h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.fluent-dmn-editor .dmn-logic__body h4 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.875rem;
+}
+
+/* --- validation footer ------------------------------------------------------- */
+
+.fluent-dmn-editor .dmn-validation {
+  max-block-size: 12rem;
+  padding: 0.25rem 0.5rem;
+  overflow: auto;
+  font-size: 0.85rem;
+}
+
+.fluent-dmn-editor .dmn-validation__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.fluent-dmn-editor .dmn-validation__count--error,
+.fluent-dmn-editor .dmn-validation__item--error .dmn-validation__code {
+  color: var(--dmn-error-color, #b3261e);
+}
+
+.fluent-dmn-editor .dmn-validation__count--warning,
+.fluent-dmn-editor .dmn-validation__item--warning .dmn-validation__code {
+  color: var(--dmn-warning-color, #8a6100);
+}
+
+.fluent-dmn-editor .dmn-validation__state--stale {
+  font-style: italic;
+}
+
+.fluent-dmn-editor .dmn-validation__list {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fluent-dmn-editor .dmn-validation__go {
+  display: flex;
+  gap: 0.5rem;
+  inline-size: 100%;
+  padding: 0.125rem 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.fluent-dmn-editor .dmn-validation__go:hover:not(:disabled) {
+  background: var(--dmn-surface-hover, #f2f4f7);
+}
+
+.fluent-dmn-editor .dmn-validation__go:disabled {
+  cursor: default;
+}
+
+.fluent-dmn-editor .dmn-validation__code {
+  flex: none;
+  font-family: ui-monospace, monospace;
+}
+
+/* --- fields and decision tables --------------------------------------------- */
+
+.fluent-dmn-editor .dmn-editor__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+  min-inline-size: 0;
+}
+
+.fluent-dmn-editor .dmn-editor__field input,
+.fluent-dmn-editor .dmn-editor__field select,
+.fluent-dmn-editor .dmn-editor__field textarea {
+  box-sizing: border-box;
+  font: inherit;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+.fluent-dmn-editor .dmn-editor__field textarea {
+  resize: vertical;
+}
+
+.fluent-dmn-editor fieldset {
+  border: 1px solid var(--dmn-surface-border, #d0d4d9);
+  margin: 0.75rem 0;
+  min-inline-size: 0;
+}
+
+.fluent-dmn-editor .dmn-editor__table-scroll {
+  overflow: auto;
+}
+
+.fluent-dmn-editor .dmn-editor__table table {
+  border-collapse: collapse;
+  min-inline-size: 100%;
+}
+
+.fluent-dmn-editor .dmn-editor__table th,
+.fluent-dmn-editor .dmn-editor__table td {
+  border: 1px solid var(--dmn-surface-border, #d0d4d9);
+  padding: 0.35rem;
+  vertical-align: top;
+}
+
+.fluent-dmn-editor .dmn-editor__table td {
+  min-inline-size: 10rem;
+}
+
+.fluent-dmn-editor .dmn-editor__warning {
+  color: var(--dmn-warning-color, #8a6100);
+}
+
+.fluent-dmn-editor .dmn-editor__error {
+  color: var(--dmn-error-color, #b3261e);
+}
+
+.fluent-dmn-editor pre {
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.fluent-dmn-editor :focus-visible {
+  outline: 2px solid var(--dmn-selection-color, #8250df);
+  outline-offset: 1px;
+}
+
+
+/* --- Fluent fields and decision tables --------------------------------------- */
+
+.fluent-dmn-editor .fluent-dmn-field label {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.fluent-dmn-editor .fluent-dmn-field {
+  margin: 0.5rem 0;
+}
+
+.fluent-dmn-editor .fluent-dmn-field__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  margin-block-start: 0.25rem;
+}
+
+.fluent-dmn-editor .fluent-dmn-field__warning {
+  color: var(--dmn-error-color, #b3261e);
+}
+
+.fluent-dmn-editor .fluent-dmn-table__scroll {
+  overflow: auto;
+  max-inline-size: 100%;
+}
+
+.fluent-dmn-editor .fluent-dmn-table table {
+  border-collapse: collapse;
+}
+
+.fluent-dmn-editor .fluent-dmn-table th,
+.fluent-dmn-editor .fluent-dmn-table td {
+  min-inline-size: 11rem;
+  padding: 0.4rem;
+  vertical-align: top;
+  border: 1px solid var(--dmn-surface-border, #d0d4d9);
+}
+
+.fluent-dmn-editor .fluent-dmn-table thead th {
+  background: var(--dmn-header-fill);
+}
+
+.fluent-dmn-editor .fluent-dmn-table fieldset {
+  display: grid;
+  gap: 0.4rem;
+}
+
+@media (forced-colors: active) {
+  .fluent-dmn-editor :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* --- diagram navigation ----------------------------------------------------- */
+
+.dmn-diagrams {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  font-family: var(--dmn-font-family, 'Segoe UI', system-ui, -apple-system, sans-serif);
+  font-size: 0.8125rem;
+}
+
+.dmn-diagrams__pick {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.dmn-diagrams__heading,
+.dmn-diagrams__empty {
+  opacity: 0.75;
+}
+
+.dmn-diagrams__manage {
+  position: relative;
+}
+
+.dmn-diagrams__manage > summary {
+  cursor: pointer;
+  padding: 0.2rem 0.35rem;
+}
+
+.dmn-diagrams__fields,
+.dmn-diagrams__confirm {
+  position: absolute;
+  inset-block-start: calc(100% + 0.25rem);
+  inset-inline-start: 0;
+  z-index: 10;
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 16rem;
+  padding: 0.75rem;
+  border: 1px solid var(--dmn-surface-border, #d0d4d9);
+  border-radius: 4px;
+  background: var(--dmn-surface-background, #ffffff);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+}
+
+.dmn-diagrams__confirm p {
+  margin: 0;
+}
+
+.dmn-diagrams__action--danger {
+  color: var(--dmn-error-color, #b3261e);
+}
+.dmn-diagrams__select {
+  max-inline-size: 14rem;
+}
+
+.dmn-diagrams__manage > summary:focus-visible {
+  outline: 2px solid var(--dmn-selection-color, #8250df);
+  outline-offset: 1px;
+}
+
+.fluent-dmn-editor .dmn-menu__commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.fluent-dmn-editor .dmn-menu__item {
+  flex: 0 0 auto;
+  inline-size: 2rem;
+  min-inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0.25rem;
+}
+
+/* Match FluentBpmnEditor.css. The canvas declares its own tokens; high contrast stays Core-owned. */
+@media (forced-colors: none) {
+  .fluent-dmn-editor:not([data-dmn-contrast='high']),
+  .fluent-dmn-editor:not([data-dmn-contrast='high']) .dmn-joint-diagram:not([data-dmn-contrast='high']) {
+    --dmn-stroke: var(--colorNeutralForeground1, #242424);
+    --dmn-fill: var(--colorNeutralBackground1, #fff);
+    --dmn-header-fill: var(--colorNeutralBackground3, #f5f5f5);
+    --dmn-label-color: var(--colorNeutralForeground1, #242424);
+    --dmn-canvas-background: var(--colorNeutralBackground2, #fafafa);
+    --dmn-grid-color: var(--colorNeutralStroke2, #e0e0e0);
+    --dmn-chrome-border: var(--colorNeutralStroke2, #e0e0e0);
+    --dmn-guide-color: var(--colorBrandBackground, #0f6cbd);
+    --dmn-selection-color: var(--colorBrandBackground, #0f6cbd);
+    --dmn-surface-background: var(--colorNeutralBackground1, #fff);
+    --dmn-surface-foreground: var(--colorNeutralForeground1, #242424);
+    --dmn-surface-border: var(--colorNeutralStroke1, #d1d1d1);
+    --dmn-surface-hover: var(--colorNeutralBackground1Hover, #f5f5f5);
+    --dmn-overlay-scrim: var(--colorBackgroundOverlay, rgb(0 0 0 / 40%));
+    --dmn-error-color: var(--colorPaletteRedForeground1, #b10e1c);
+    --dmn-warning-color: var(--colorPaletteDarkOrangeForeground1, #8a6100);
+  }
+
+  .fluent-dmn-editor .dmn-diagram-fallback {
+    color: var(--dmn-diagram-stroke, var(--dmn-editor-text, var(--dmn-stroke)));
+  }
+
+  .fluent-dmn-editor .dmn-diagram-fallback > .dmn-diagram__canvas {
+    background: var(--dmn-canvas-background);
+  }
+
+  .fluent-dmn-editor .dmn-diagram-fallback .dmn-diagram__shape:not(.dmn-diagram__shape--decision-service, .dmn-diagram__shape--text-annotation) .dmn-diagram__outline {
+    fill: var(--dmn-diagram-fill, var(--dmn-editor-background, var(--dmn-fill)));
+  }
+
+  .fluent-dmn-editor .dmn-diagram-fallback :is(.dmn-diagram__shape.is-selected .dmn-diagram__outline, .dmn-diagram__edge.is-selected .dmn-diagram__edge-line) {
+    stroke: var(--dmn-diagram-selection, var(--dmn-selection-color));
+  }
+
+  .fluent-dmn-editor .dmn-diagram-fallback :is(.dmn-diagram__shape:focus-visible .dmn-diagram__outline, .dmn-diagram__edge:focus-visible .dmn-diagram__edge-line) {
+    stroke: var(--dmn-diagram-focus, var(--dmn-selection-color));
+  }
+
+  .fluent-dmn-editor .dmn-diagram-fallback .dmn-diagram__list-item[aria-pressed='true'] {
+    background: var(--dmn-diagram-selected-background, color-mix(in srgb, var(--dmn-selection-color) 18%, transparent));
+  }
+
+  .fluent-dmn-editor .dmn-diagram-fallback .dmn-diagram__list-item:focus-visible {
+    outline-color: var(--dmn-diagram-focus, var(--dmn-selection-color));
+  }
+}

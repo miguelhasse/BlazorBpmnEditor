@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+             xmlns:tns="urn:blazor-bpmn-editor:loan-approval"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20230324/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             id="loan_approval_definitions"
+             name="Loan approval"
+             namespace="urn:blazor-bpmn-editor:loan-approval">
+  <inputData id="credit_score" name="Credit score">
+    <variable id="credit_score_variable" name="creditScore" typeRef="number"/>
+  </inputData>
+  <inputData id="requested_amount" name="Requested amount">
+    <variable id="requested_amount_variable" name="requestedAmount" typeRef="number"/>
+  </inputData>
+  <inputData id="applicant_income" name="Applicant income">
+    <variable id="applicant_income_variable" name="applicantIncome" typeRef="number"/>
+  </inputData>
+  <decision id="risk_category" name="Risk category">
+    <variable id="risk_category_variable" name="riskCategory" typeRef="string"/>
+    <informationRequirement id="credit_score_requirement">
+      <requiredInput href="#credit_score"/>
+    </informationRequirement>
+    <authorityRequirement id="policy_risk_requirement">
+      <requiredAuthority href="#lending_policy"/>
+    </authorityRequirement>
+    <decisionTable id="risk_table" hitPolicy="UNIQUE" preferredOrientation="Rule-as-Row">
+      <input id="risk_score_column" label="Credit score">
+        <inputExpression id="risk_score_expression" typeRef="number"><text>creditScore</text></inputExpression>
+      </input>
+      <output id="risk_column" name="riskCategory" typeRef="string"/>
+      <rule id="risk_high_rule">
+        <description>Below the policy floor</description>
+        <inputEntry id="risk_high_condition"><text>&lt; 580</text></inputEntry>
+        <outputEntry id="risk_high_result"><text>"high"</text></outputEntry>
+      </rule>
+      <rule id="risk_medium_rule">
+        <inputEntry id="risk_medium_condition"><text>[580..700)</text></inputEntry>
+        <outputEntry id="risk_medium_result"><text>"medium"</text></outputEntry>
+      </rule>
+      <rule id="risk_low_rule">
+        <inputEntry id="risk_low_condition"><text>&gt;= 700</text></inputEntry>
+        <outputEntry id="risk_low_result"><text>"low"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="affordability" name="Affordability">
+    <variable id="affordability_variable" name="affordability" typeRef="boolean"/>
+    <informationRequirement id="amount_affordability_requirement">
+      <requiredInput href="#requested_amount"/>
+    </informationRequirement>
+    <informationRequirement id="income_affordability_requirement">
+      <requiredInput href="#applicant_income"/>
+    </informationRequirement>
+    <knowledgeRequirement id="installment_affordability_requirement">
+      <requiredKnowledge href="#monthly_installment"/>
+    </knowledgeRequirement>
+    <literalExpression id="affordability_expression" typeRef="boolean">
+      <text>monthlyInstallment(requestedAmount) &lt;= applicantIncome * 0.35</text>
+    </literalExpression>
+  </decision>
+  <decision id="loan_approval" name="Loan approval">
+    <variable id="loan_approval_variable" name="loanApproval" typeRef="string"/>
+    <informationRequirement id="risk_approval_requirement">
+      <requiredDecision href="#risk_category"/>
+    </informationRequirement>
+    <informationRequirement id="affordability_approval_requirement">
+      <requiredDecision href="#affordability"/>
+    </informationRequirement>
+    <authorityRequirement id="policy_approval_requirement">
+      <requiredAuthority href="#lending_policy"/>
+    </authorityRequirement>
+    <decisionTable id="approval_table" hitPolicy="FIRST" preferredOrientation="Rule-as-Row">
+      <input id="approval_risk_column" label="Risk category">
+        <inputExpression id="approval_risk_expression" typeRef="string"><text>riskCategory</text></inputExpression>
+      </input>
+      <input id="approval_affordability_column" label="Affordable">
+        <inputExpression id="approval_affordability_expression" typeRef="boolean"><text>affordability</text></inputExpression>
+      </input>
+      <output id="approval_column" name="loanApproval" typeRef="string"/>
+      <rule id="approve_rule">
+        <inputEntry id="approve_risk"><text>"low"</text></inputEntry>
+        <inputEntry id="approve_affordability"><text>true</text></inputEntry>
+        <outputEntry id="approve_result"><text>"approved"</text></outputEntry>
+      </rule>
+      <rule id="refer_rule">
+        <inputEntry id="refer_risk"><text>"medium"</text></inputEntry>
+        <inputEntry id="refer_affordability"><text>true</text></inputEntry>
+        <outputEntry id="refer_result"><text>"referred"</text></outputEntry>
+      </rule>
+      <rule id="decline_rule">
+        <inputEntry id="decline_risk"><text>-</text></inputEntry>
+        <inputEntry id="decline_affordability"><text>-</text></inputEntry>
+        <outputEntry id="decline_result"><text>"declined"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <businessKnowledgeModel id="monthly_installment" name="Monthly installment">
+    <variable id="monthly_installment_variable" name="monthlyInstallment"/>
+    <encapsulatedLogic id="monthly_installment_function" kind="FEEL">
+      <formalParameter id="monthly_installment_amount" name="amount" typeRef="number"/>
+      <literalExpression id="monthly_installment_expression" typeRef="number"><text>amount / 36</text></literalExpression>
+    </encapsulatedLogic>
+  </businessKnowledgeModel>
+  <knowledgeSource id="lending_policy" name="Lending policy">
+    <type>Policy document</type>
+  </knowledgeSource>
+  <decisionService id="loan_service" name="Loan decision service">
+    <variable id="loan_service_variable" name="loanDecisionService"/>
+    <outputDecision href="#loan_approval"/>
+    <encapsulatedDecision href="#risk_category"/>
+    <encapsulatedDecision href="#affordability"/>
+    <inputData href="#credit_score"/>
+    <inputData href="#requested_amount"/>
+    <inputData href="#applicant_income"/>
+  </decisionService>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="loan_approval_diagram" name="Loan approval requirements">
+      <dmndi:DMNShape id="loan_service_shape" dmnElementRef="tns:loan_service" isCollapsed="false">
+        <dc:Bounds x="260" y="40" width="520" height="300"/>
+        <dmndi:DMNDecisionServiceDividerLine id="loan_service_divider">
+          <di:waypoint x="260" y="160"/>
+          <di:waypoint x="780" y="160"/>
+        </dmndi:DMNDecisionServiceDividerLine>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="loan_approval_shape" dmnElementRef="tns:loan_approval">
+        <dc:Bounds x="440" y="70" width="160" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="risk_category_shape" dmnElementRef="tns:risk_category">
+        <dc:Bounds x="300" y="230" width="160" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="affordability_shape" dmnElementRef="tns:affordability">
+        <dc:Bounds x="580" y="230" width="160" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="credit_score_shape" dmnElementRef="tns:credit_score">
+        <dc:Bounds x="300" y="420" width="160" height="50"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="requested_amount_shape" dmnElementRef="tns:requested_amount">
+        <dc:Bounds x="520" y="420" width="160" height="50"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="applicant_income_shape" dmnElementRef="tns:applicant_income">
+        <dc:Bounds x="720" y="420" width="160" height="50"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="monthly_installment_shape" dmnElementRef="tns:monthly_installment">
+        <dc:Bounds x="840" y="230" width="160" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="lending_policy_shape" dmnElementRef="tns:lending_policy">
+        <dc:Bounds x="40" y="160" width="160" height="60"/>
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="credit_score_edge" dmnElementRef="tns:credit_score_requirement"
+                     sourceElement="tns:credit_score_shape" targetElement="tns:risk_category_shape">
+        <di:waypoint x="380" y="420"/>
+        <di:waypoint x="380" y="290"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="amount_affordability_edge" dmnElementRef="tns:amount_affordability_requirement"
+                     sourceElement="tns:requested_amount_shape" targetElement="tns:affordability_shape">
+        <di:waypoint x="620" y="420"/>
+        <di:waypoint x="620" y="290"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="income_affordability_edge" dmnElementRef="tns:income_affordability_requirement"
+                     sourceElement="tns:applicant_income_shape" targetElement="tns:affordability_shape">
+        <di:waypoint x="800" y="420"/>
+        <di:waypoint x="800" y="380"/>
+        <di:waypoint x="700" y="380"/>
+        <di:waypoint x="700" y="290"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="installment_affordability_edge" dmnElementRef="tns:installment_affordability_requirement"
+                     sourceElement="tns:monthly_installment_shape" targetElement="tns:affordability_shape">
+        <di:waypoint x="840" y="260"/>
+        <di:waypoint x="740" y="260"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="risk_approval_edge" dmnElementRef="tns:risk_approval_requirement"
+                     sourceElement="tns:risk_category_shape" targetElement="tns:loan_approval_shape">
+        <di:waypoint x="380" y="230"/>
+        <di:waypoint x="380" y="195"/>
+        <di:waypoint x="490" y="195"/>
+        <di:waypoint x="490" y="130"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="affordability_approval_edge" dmnElementRef="tns:affordability_approval_requirement"
+                     sourceElement="tns:affordability_shape" targetElement="tns:loan_approval_shape">
+        <di:waypoint x="660" y="230"/>
+        <di:waypoint x="660" y="195"/>
+        <di:waypoint x="550" y="195"/>
+        <di:waypoint x="550" y="130"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="policy_risk_edge" dmnElementRef="tns:policy_risk_requirement"
+                     sourceElement="tns:lending_policy_shape" targetElement="tns:risk_category_shape">
+        <di:waypoint x="120" y="220"/>
+        <di:waypoint x="120" y="260"/>
+        <di:waypoint x="300" y="260"/>
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="policy_approval_edge" dmnElementRef="tns:policy_approval_requirement"
+                     sourceElement="tns:lending_policy_shape" targetElement="tns:loan_approval_shape">
+        <di:waypoint x="120" y="160"/>
+        <di:waypoint x="120" y="100"/>
+        <di:waypoint x="440" y="100"/>
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

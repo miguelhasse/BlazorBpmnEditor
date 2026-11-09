@@ -3,7 +3,7 @@
   <PropertyGroup>
     <!-- Source generators load into whatever Roslyn version the consuming SDK ships, so this
          targets netstandard2.0 for the broadest possible host compatibility rather than the
-         repo's usual net10.0 (a Roslyn-authoring convention, not an accident). -->
+         repo's usual net11.0 (a Roslyn-authoring convention, not an accident). -->
     <TargetFramework>netstandard2.0</TargetFramework>
     <!-- A generator executes in the build host, never in the published application. -->
     <PublishAot>false</PublishAot>
@@ -12,8 +12,6 @@
     <IsTrimmable>false</IsTrimmable>
     <SelfContained>false</SelfContained>
     <RuntimeIdentifier />
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>

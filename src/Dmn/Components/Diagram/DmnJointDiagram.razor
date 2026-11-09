@@ -1,0 +1,19 @@
+@namespace Hasseware.AspNetCore.Components.Dmn
+@using Microsoft.AspNetCore.Components.Web
+
+<div @ref="_host" class="@HostClass" role="group"
+     aria-label="@EffectiveAriaLabel" data-dmn-joint-host
+     data-dmn-theme="@Theme" data-dmn-contrast="@Contrast"
+     data-dmn-readonly="@(EffectiveReadOnly ? "true" : "false")"></div>
+<DmnLabelEditor Request="@_labelEdit?.Request"
+                AriaLabel="@Localizer["Canvas.Rename"]"
+                OnCommit="CommitLabelEditAsync"
+                OnCancel="CancelLabelEditAsync" />
+@if (_pendingDeletion is not null)
+{
+    <dialog @ref="_deleteDialog" class="dmn-canvas-confirmation" role="alertdialog" aria-modal="true" aria-label="@Localizer["Canvas.ConfirmDelete"]">
+        <p>@Localizer["Canvas.ConfirmDelete"]</p>
+        <button type="button" disabled="@EffectiveReadOnly" @onclick="ConfirmCanvasDeletionAsync">@Localizer["Canvas.Delete"]</button>
+        <button type="button" data-dmn-cancel @onclick="CancelCanvasDeletionAsync">@Localizer["Canvas.Cancel"]</button>
+    </dialog>
+}

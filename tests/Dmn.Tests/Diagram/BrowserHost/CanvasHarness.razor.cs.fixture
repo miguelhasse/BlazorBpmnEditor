@@ -1,0 +1,48 @@
+using Hasseware.AspNetCore.Components.Dmn;
+using Hasseware.AspNetCore.Components.Dmn.Editing;
+using Hasseware.AspNetCore.Components.Dmn.Serialization;
+using Microsoft.AspNetCore.Components;
+
+namespace DmnBrowserHost;
+
+public partial class CanvasHarness : ComponentBase, IDisposable
+{
+    private readonly DmnEditorSession _session = new(DmnXmlReader.Read("""
+        <definitions xmlns="https://www.omg.org/spec/DMN/20240513/MODEL/"
+          xmlns:dmndi="https://www.omg.org/spec/DMN/20230324/DMNDI/"
+          xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+          xmlns:t="urn:live" id="defs" namespace="urn:live">
+          <inputData id="input" name="Applicant"/>
+          <decision id="decision" name="Eligibility"/>
+          <dmndi:DMNDI><dmndi:DMNDiagram id="diagram">
+            <dmndi:DMNShape id="inputShape" dmnElementRef="t:input"><dc:Bounds x="20" y="20" width="140" height="70"/></dmndi:DMNShape>
+            <dmndi:DMNShape id="decisionShape" dmnElementRef="t:decision"><dc:Bounds x="300" y="160" width="160" height="80"/></dmndi:DMNShape>
+          </dmndi:DMNDiagram></dmndi:DMNDI>
+        </definitions>
+        """).Document, "live");
+    private DmnDiagramProjection _projection = default!;
+    private string? _error;
+
+    protected override void OnInitialized()
+    {
+        _projection = DmnDiagramProjector.Project(_session.Document);
+        _session.Changed += SessionChanged;
+    }
+
+    private void SessionChanged(object? sender, DmnSessionChangedEventArgs args) =>
+        _ = InvokeAsync(() =>
+        {
+            _projection = DmnDiagramProjector.Project(_session.Document, selection: _session.Selection);
+            StateHasChanged();
+        });
+
+    private void ArmTool() => _session.ArmTool(DmnDiagramShapeKind.Decision);
+    private void ToggleReadOnly() => _session.SetReadOnly(!_session.IsReadOnly);
+    private void Completed(DmnEditResult result) => _error = result.IsSuccess ? null : $"{result.ErrorCode}: {result.Message}";
+
+    public void Dispose()
+    {
+        _session.Changed -= SessionChanged;
+        _session.Dispose();
+    }
+}

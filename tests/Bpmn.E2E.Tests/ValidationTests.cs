@@ -93,8 +93,7 @@ public class ValidationTests(DemoAppFixture app) : PageTest, IClassFixture<DemoA
     private async Task SelectSampleAsync(string fileName)
     {
         await Page.OpenDemoFilesAsync();
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }).ClickAsync();
-        await Page.Locator("fluent-option", new() { HasTextString = fileName }).ClickAsync();
+        await Page.PickAsync(Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }), fileName);
         await Page.WaitForTimeoutAsync(1800);
     }
 

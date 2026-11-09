@@ -1,0 +1,84 @@
+@namespace Hasseware.FluentUI.AspNetCore.Components.Dmn
+@inherits DmnPropertyFormBase
+
+    <section class="@CssClass("dmn-properties__selection")" aria-label="@(string.IsNullOrWhiteSpace(AriaLabel) ? Heading : AriaLabel)" data-dmn-property-form @attributes="AdditionalAttributes">
+        <h2 class="dmn-properties__heading">@Heading</h2>
+        @foreach (var field in Fields)
+        {
+            if (field.Command is { } command)
+            {
+                <FluentDmnField @key="field.Key" Session="@Session" Identifier="@field.Key" Label="@field.Label" Value="@field.Value"
+                                ReadOnly="@IsReadOnly" Multiline="@field.Multiline" CanClear="@field.CanClear"
+                                Options="@field.Options"
+                                Command="@command" EditStarted="@EditStarted" Result="ReportAsync" />
+            }
+            else
+            {
+                <div class="fluent-dmn-field" data-dmn-field="@field.Key" @key="field.Key">
+                    <label>
+                        <span>@field.Label</span>
+                        <FluentTextInput Value="@field.Value" ReadOnly="true" AriaLabel="@field.Label" />
+                    </label>
+                </div>
+            }
+            @if (field.ReadOnlyReason is { } reason)
+            {
+                <p class="dmn-editor__warning">@reason</p>
+            }
+        }
+
+        @if (PreservedSource is { } preserved)
+        {
+            <details class="dmn-properties__preserved">
+                <summary>@Text("Properties.PreservedContent")</summary>
+                <pre>@preserved</pre>
+            </details>
+        }
+
+        @if (SelectedDecision is { } decision)
+        {
+            <fieldset class="dmn-properties__logic" data-dmn-logic>
+                <legend>@Text("Logic.Label")</legend>
+                @if (decision.Logic is null)
+                {
+                    <p>@Text("Logic.None")</p>
+                    @if (!IsReadOnly)
+                    {
+                        <div class="dmn-editor__actions">
+                            <FluentButton role="button" Type="ButtonType.Button" data-dmn-action="create-table"
+                                          OnClick="@(() => AddLogicAsync(DmnDecisionLogicKind.DecisionTable))">@Text("Logic.AddTable")</FluentButton>
+                            <FluentButton role="button" Type="ButtonType.Button" data-dmn-action="create-literal"
+                                          OnClick="@(() => AddLogicAsync(DmnDecisionLogicKind.LiteralExpression))">@Text("Logic.AddLiteral")</FluentButton>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <FluentButton role="button" Type="ButtonType.Button" Appearance="ButtonAppearance.Primary" data-dmn-action="open-logic"
+                                  IconStart="@(new Icons.Regular.Size20.Table())"
+                                  aria-label="@Text("Logic.OpenNamed", Heading)" OnClick="OpenLogicAsync">@Text("Logic.Open")</FluentButton>
+                    @if (!IsReadOnly && CanReplaceLogic(decision))
+                    {
+                        <details class="dmn-properties__replace">
+                            <summary>@Text("Logic.Replace")</summary>
+                            <p class="dmn-editor__warning">@Text("Logic.ReplaceWarning")</p>
+                            <div class="dmn-editor__actions">
+                                @if (decision.Logic is not DmnDecisionTable)
+                                {
+                                    <FluentButton role="button" Type="ButtonType.Button" data-dmn-action="replace-table"
+                                                  OnClick="@(() => ReplaceLogicAsync(DmnDecisionLogicKind.DecisionTable))">@Text("Logic.ReplaceTable")</FluentButton>
+                                }
+                                @if (decision.Logic is not DmnLiteralExpression)
+                                {
+                                    <FluentButton role="button" Type="ButtonType.Button" data-dmn-action="replace-literal"
+                                                  OnClick="@(() => ReplaceLogicAsync(DmnDecisionLogicKind.LiteralExpression))">@Text("Logic.ReplaceLiteral")</FluentButton>
+                                }
+                            </div>
+                        </details>
+                    }
+                }
+            </fieldset>
+        }
+
+        @ChildContent
+    </section>

@@ -18,7 +18,17 @@ public sealed partial class BpmnEditor : ComponentBase
     /// <summary>The headless session owned by this editor's scope.</summary>
     public BpmnEditorSession Session => _scope.Session;
 
-    /// <summary>Explicit configuration, overriding the DI-registered options.</summary>
+    /// <summary>Options for this editor, instead of the DI-registered options.</summary>
+    /// <remarks>
+    /// An override replaces the injected options rather than merging with them. Configure an
+    /// override before rendering and do not mutate it during the editor's lifetime. The effective
+    /// options instance cannot change after initialization; recreate the editor to use another.
+    /// Composition kit defaults still apply.
+    /// </remarks>
+    [Parameter]
+    public BpmnOptions? Options { get; set; }
+
+    /// <summary>Explicit canvas configuration, overriding the effective editor options.</summary>
     [Parameter]
     public EditorConfig? Configuration { get; set; }
 
@@ -127,7 +137,7 @@ public sealed partial class BpmnEditor : ComponentBase
     public RenderFragment? Dialogs { get; set; }
 
     [Inject]
-    private IOptions<BpmnOptions> Options { get; set; } = default!;
+    private IOptions<BpmnOptions> DefaultOptions { get; set; } = default!;
 
     [Inject]
     private Microsoft.Extensions.Localization.IStringLocalizer<Resources.BpmnStrings> L { get; set; } = default!;
@@ -136,7 +146,7 @@ public sealed partial class BpmnEditor : ComponentBase
     private string EffectiveStencilLabel => StencilLabel ?? L["Editor.StencilLabel"];
     private string EffectivePanelLabel => PanelLabel ?? L["Editor.PanelLabel"];
 
-    private BpmnEditorComponentOptions Components => Options.Value.Components;
+    private BpmnEditorComponentOptions Components => (Options ?? DefaultOptions.Value).Components;
     private static BpmnKitDefaults KitDefaults => BpmnStandardDefaults.Kit;
     private bool HasToolbar => ToolbarContent is not null || Components.Get(BpmnEditorPart.Toolbar, KitDefaults) is not null;
     private bool HasPanel => PanelContent is not null || Components.Get(BpmnEditorPart.PropertyPanel, KitDefaults) is not null;

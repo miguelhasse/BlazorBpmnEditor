@@ -47,6 +47,15 @@ For a custom layout, use `BpmnEditorScope` and one `BpmnEditorCanvas`:
 </BpmnEditorScope>
 ```
 
+For per-editor configuration, pass a `BpmnOptions` instance to `Options` on the scope or either
+editor composition. It replaces the DI-registered options for that editor, rather than merging
+with them; separately registered DI services remain available. Composition kit defaults still
+apply. Configure an override before rendering; do not mutate it during the component's lifetime.
+Keep the same effective instance for that lifetime. To use a different instance, recreate the
+editor (for example with `@key`). `Session.Extensions` exposes the effective extension options
+to child components. A host-created `BpmnDocumentBinding` retains the storage options it was
+created with; the editor does not reconfigure it.
+
 The scope adds no DOM. It resolves configuration, owns its `BpmnEditorSession` and cascades that
 session as fixed plus the current `BpmnEditorState` as non-fixed. Read `scope.Session` after
 initialization for commands such as `ApplyAsync`, `UndoAsync`, `RedoAsync`, `SetSelectionAsync`,

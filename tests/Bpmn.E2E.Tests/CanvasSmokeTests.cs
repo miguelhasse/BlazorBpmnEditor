@@ -109,17 +109,15 @@ public class CanvasSmokeTests(DemoAppFixture app) : PageTest, IClassFixture<Demo
     private ILocator Button(string name) => Page.GetByRole(AriaRole.Button, new() { Name = name });
 
     /// <summary>
-    /// Picks a sample from the Fluent UI select.
+    /// Picks a sample from either kit's select.
     /// </summary>
     /// <remarks>
-    /// Not a native select element, so SelectOptionAsync does not apply: the listbox has to be
-    /// opened and the option clicked, exactly as a user would.
+    /// The shared helper handles native selects and Fluent listboxes.
     /// </remarks>
     private async Task SelectSampleAsync(string fileName)
     {
         await Page.OpenDemoFilesAsync();
-        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }).ClickAsync();
-        await Page.Locator("fluent-option", new() { HasTextString = fileName }).ClickAsync();
+        await Page.PickAsync(Page.GetByRole(AriaRole.Combobox, new() { Name = "Sample diagram" }), fileName);
     }
 
     private async Task GoToEditorAsync()

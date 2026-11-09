@@ -1,9 +1,9 @@
 <Project>
 
   <!--
-    Repository-wide defaults. Deliberately does NOT set TargetFramework: the Roslyn
-    generator (src/Bpmn.RulesGenerator) must stay netstandard2.0 while everything else
-    targets net10.0. Also does NOT set TreatWarningsAsErrors globally — that is scoped
+    Repository-wide .NET defaults. Both Roslyn RulesGenerators override the target
+    framework with netstandard2.0 for build-host compatibility.
+    Does NOT set TreatWarningsAsErrors globally — that is scoped
     per folder (src/, tests/) so the FluentUI-based playground can be triaged separately.
   -->
 
@@ -21,12 +21,16 @@
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <TargetFramework Condition="'$(TargetFramework)' == '' and '$(TargetFrameworks)' == ''">net11.0</TargetFramework>
+  </PropertyGroup>
+
   <!--
     The JavaScript SDK (.esproj) does not understand the C# compiler/analyzer knobs and
     warns on several of them, so everything below is skipped for that project type.
   -->
   <PropertyGroup Condition="'$(MSBuildProjectExtension)' != '.esproj'">
-    <LangVersion>14.0</LangVersion>
+    <LangVersion>15.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
