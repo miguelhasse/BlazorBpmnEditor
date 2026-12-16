@@ -1,6 +1,6 @@
 using Bpmn.Demo.Shared;
-using Hasseware.AspNetCore.Components.Bpmn.Dmn;
 using Hasseware.AspNetCore.Components.Bpmn;
+using Hasseware.AspNetCore.Components.Bpmn.Dmn;
 using Hasseware.AspNetCore.Components.Bpmn.FeelSharp;
 using Hasseware.AspNetCore.Components.Bpmn.Storage;
 using Hasseware.AspNetCore.Components.Bpmn.WebMcp;

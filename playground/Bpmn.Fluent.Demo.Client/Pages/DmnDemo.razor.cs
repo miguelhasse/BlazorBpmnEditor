@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
-using Bpmn.Fluent.Demo.Client.Dmn;
 using Bpmn.Demo.Shared.Dmn;
+using Bpmn.Fluent.Demo.Client.Dmn;
 using Hasseware.AspNetCore.Components.Dmn;
 using Hasseware.AspNetCore.Components.Dmn.Editing;
 using Hasseware.AspNetCore.Components.Dmn.Hosting;
