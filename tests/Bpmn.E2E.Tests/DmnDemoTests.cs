@@ -186,7 +186,7 @@ public sealed class DmnDemoTests(DemoAppFixture app) : PageTest, IClassFixture<D
     {
         await GoToDmnAsync(plain);
         await Page.GetByRole(AriaRole.Switch, new() { Name = "Properties", Exact = true }).SetCheckedAsync(true);
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Open Decision: Risk category", Exact = true }).ClickAsync();
+        await Page.Locator(".dmn-joint-diagram [data-dmn-type='shape'][aria-label='Decision: Risk category']").ClickAsync();
         await Page.Locator("[data-dmn-action='open-logic']").ClickAsync();
 
         await Expect(Page.Locator(".dmn-editor__drill")).ToBeVisibleAsync();

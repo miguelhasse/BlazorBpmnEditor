@@ -29,8 +29,8 @@ public class DiagramNavigationTests(DemoAppFixture app) : PageTest, IClassFixtur
         await Expect(Page.SelectedDiagram()).ToHaveAttributeAsync("value", "Diagram_HandleShipment");
         await Expect(Page.Locator(".demo-breadcrumb__step")).ToHaveTextAsync(
             ["Main Process Diagram", "Handle Shipment Diagram"]);
-        await Expect(Page.Locator(".demo-breadcrumb__step").First).ToBeEnabledAsync();
-        await Expect(Page.Locator(".demo-breadcrumb__step").Last).ToBeDisabledAsync();
+        await Page.Locator(".demo-breadcrumb__step").First.ExpectDisabledAsync(false);
+        await Page.Locator(".demo-breadcrumb__step").Last.ExpectDisabledAsync();
         await Expect(Page.Locator(".joint-cell[model-id='CallActivity_HandleShipment']")).ToHaveCountAsync(0);
 
         await Page.PickAsync(Page.DiagramSelect(), "Main Process Diagram");
@@ -65,7 +65,7 @@ public class DiagramNavigationTests(DemoAppFixture app) : PageTest, IClassFixtur
 
         await Expect(Page.Locator(".demo-breadcrumb__step")).ToHaveTextAsync(
             ["Main Process Diagram", "Handle Shipment Diagram"]);
-        await Expect(Page.Locator(".demo-breadcrumb__step").Last).ToBeDisabledAsync();
+        await Page.Locator(".demo-breadcrumb__step").Last.ExpectDisabledAsync();
     }
 
     [Fact]
@@ -100,7 +100,7 @@ public class DiagramNavigationTests(DemoAppFixture app) : PageTest, IClassFixtur
             ["Main Process Diagram", "Handle Shipment Diagram"]);
 
         // The last step is where you are, so there is nowhere to go from it.
-        await Expect(Page.Locator(".demo-breadcrumb__step").Last).ToBeDisabledAsync();
+        await Page.Locator(".demo-breadcrumb__step").Last.ExpectDisabledAsync();
     }
 
     [Fact]

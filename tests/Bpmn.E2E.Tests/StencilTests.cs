@@ -657,8 +657,9 @@ public class StencilTests(DemoAppFixture app) : PageTest, IClassFixture<DemoAppF
         var before = await CellCountAsync();
         var box = await Page.Locator($".joint-cell[model-id='{pool}']").BoundingBoxAsync();
 
-        // Well inside the Pool but clear of its contents, which sit along the top band.
-        await DropToolAsync("Task", box!.X + box.Width - 120, box.Y + box.Height - 40);
+        // Right of the Pool's last element and vertically centred. The Pool is barely taller than a
+        // Task, so any point beside its contents' column touches them once the drop snaps to grid.
+        await DropToolAsync("Task", box!.X + box.Width - 70, box.Y + (box.Height / 2));
 
         await Expect(Page.Locator(".bpmn-canvas .joint-cell")).ToHaveCountAsync(before + 1);
         await Expect(Page.Locator(".demo-edit-status")).ToContainTextAsync("Edited");

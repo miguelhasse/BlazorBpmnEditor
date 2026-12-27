@@ -45,15 +45,5 @@ CI builds Model independently and packs it alongside Core. Core's tests cover
 canonical and fidelity XML, versioned JSON, unknown vendor content, validation
 and history. The Fluent test project checks the package boundary and resolves
 each moved public type by its legacy assembly-qualified name. Both kit suites
-and the browser suite exercise editor behavior on the split assemblies.
-
-Six browser tests fail identically on the unmodified pre-extraction commit
-(`8af2a65`), so they are pre-existing and unrelated to this split:
-
-- `PlainStencilTests.DroppingIntoAPoolPutsTheElementInThatPoolsProcess`
-- `DmnDemoTests.DrillsIntoDecisionLogicAndBack` (both kits)
-- `DiagramNavigationTests.TheHostGetsAPathItCanRender`
-- `DiagramNavigationTests.PickingADiagramSynthesizesTheRootToSelectedBreadcrumb`
-- `DiagramNavigationTests.PickingADiagramReplacesTheDrillDownBreadcrumb`
-
-Six snap-guide tests skip in Release builds by design.
+and the browser suite exercise editor behavior on the split assemblies. Six
+snap-guide tests skip in Release builds by design.
