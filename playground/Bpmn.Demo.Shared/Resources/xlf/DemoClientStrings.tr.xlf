@@ -632,6 +632,11 @@
         <target state="translated">Düz HTML düzenleyici</target>
         <note />
       </trans-unit>
+      <trans-unit id="Home.Simulation">
+        <source>Simulation</source>
+        <target state="new">Simulation</target>
+        <note />
+      </trans-unit>
       <trans-unit id="Home.Title">
         <source>Home</source>
         <target state="translated">Ana sayfa</target>
@@ -880,6 +885,16 @@
       <trans-unit id="SampleDiagram">
         <source>Sample diagram</source>
         <target state="translated">Örnek diyagram</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Simulation.Intro">
+        <source>Choose Simulate in the side panel to run the process step by step. The diagram is never changed.</source>
+        <target state="new">Choose Simulate in the side panel to run the process step by step. The diagram is never changed.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Simulation.Title">
+        <source>BPMN simulation</source>
+        <target state="new">BPMN simulation</target>
         <note />
       </trans-unit>
       <trans-unit id="Yes">

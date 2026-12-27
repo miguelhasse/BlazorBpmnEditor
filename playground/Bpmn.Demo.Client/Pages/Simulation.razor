@@ -1,0 +1,37 @@
+@page "/simulation"
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+
+<PageTitle>@Localizer["Simulation.Title"]</PageTitle>
+
+<div class="demo-shell">
+    <div class="demo-controls">
+        <label>
+            @Localizer["SampleDiagram"]
+            <select class="demo-simulation-sample" value="@_selectedSample" @onchange="@(args => LoadSampleAsync(args.Value?.ToString() ?? string.Empty))">
+                @foreach (var item in SampleFiles)
+                {
+                    <option value="@item">@item</option>
+                }
+            </select>
+        </label>
+        <span class="demo-status">@(string.IsNullOrEmpty(_status) ? Localizer["Simulation.Intro"] : _status)</span>
+    </div>
+
+    @*
+        The simulation panel goes in the editor's own panel slot. While modeling it shows the
+        property panel passed as ModelingContent; in Simulation mode it shows the controls,
+        timeline and inspector instead, and the editor stays read-only until it returns.
+    *@
+    <BpmnEditor class="demo-editor" Document="@_document">
+        <ToolbarContent>
+            <BpmnToolbar />
+        </ToolbarContent>
+        <PanelContent>
+            <BpmnSimulationPanel>
+                <ModelingContent>
+                    <BpmnPropertyPanel />
+                </ModelingContent>
+            </BpmnSimulationPanel>
+        </PanelContent>
+    </BpmnEditor>
+</div>

@@ -663,4 +663,10 @@ public sealed partial class FluentBpmnEditor : ComponentBase
     private ThemeOptions Theme => Theming ?? ThemeOptions.Default;
     private string? RootStyle => string.Concat(Style, Theme.Style) is { Length: > 0 } combined ? combined : null;
     private string? AnimationAttribute => Session.AnimationAttribute;
+
+    /// <summary>Whether the session is in Simulation mode, which hides the editor's own palette like read-only does.</summary>
+    private bool IsSimulating => Session.Mode == BpmnEditorMode.Simulation;
+
+    /// <summary>The value for the root's <c>data-bpmn-mode</c>, present only while simulating.</summary>
+    private string? ModeAttribute => IsSimulating ? "simulation" : null;
 }

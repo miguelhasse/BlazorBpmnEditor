@@ -150,6 +150,7 @@ jobs:
       - name: Simulation tests
         run: |
           dotnet run --project tests/Bpmn.Simulation.Tests -c Release --no-build
+          dotnet run --project tests/Bpmn.Simulation.Blazor.Tests -c Release --no-build
           dotnet run --project samples/SimulationConsole -c Release --no-build
 
       - name: DMN and BPMN decision integration tests
@@ -204,6 +205,7 @@ jobs:
         run: |
           dotnet pack src/Bpmn.Model/Hasseware.Bpmn.Model.csproj -c Release --no-build -o artifacts
           dotnet pack src/Bpmn.Simulation/Hasseware.Bpmn.Simulation.csproj -c Release --no-build -o artifacts
+          dotnet pack src/Bpmn.Simulation.Blazor/Hasseware.AspNetCore.Components.Bpmn.Simulation.csproj -c Release --no-build -o artifacts
           dotnet pack src/Bpmn/Hasseware.AspNetCore.Components.Bpmn.csproj -c Release --no-build -o artifacts
           dotnet pack src/BpmnEditor/Hasseware.AspNetCore.Components.BpmnEditor.csproj -c Release --no-build -o artifacts
           dotnet pack src/FluentUI.BpmnEditor/Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.csproj -c Release --no-build -o artifacts
@@ -244,6 +246,7 @@ jobs:
           -class '*FeelAuthoringTests' -class '*WebMcpTests'
           -class '*ExecutionOverlayTests' -class '*DmnDemoTests' -maxThreads 2 -noColor
           -class '*StandardPackageTests' -class '*DmnIntegrationDemoTests' -class '*DemoControlsTests'
+          -class '*SimulationTests'
 
       - uses: actions/upload-artifact@v4
         if: always()

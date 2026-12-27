@@ -1,7 +1,7 @@
 # Hasseware.FluentUI.AspNetCore.Components.BpmnEditor
 
-Fluent UI **5.0.0** BPMN editor chrome for .NET 11 Blazor. Depends on Core, Fluent UI and
-Fluent UI Icons only. No dependency on the standard HTML editor package; no kit-owned JavaScript modules.
+Fluent UI **5.0.0** BPMN editor chrome for .NET 11 Blazor. Depends on Core, the simulation integration
+(`Hasseware.AspNetCore.Components.Bpmn.Simulation`), Fluent UI and Fluent UI Icons only. No dependency on the standard HTML editor package; no kit-owned JavaScript modules.
 Components use namespace `Hasseware.FluentUI.AspNetCore.Components.Bpmn`.
 
 ## Host setup

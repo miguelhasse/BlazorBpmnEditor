@@ -9,6 +9,9 @@
   <data name="Home.OpenEditor" xml:space="preserve"><value>Open the editor</value></data>
   <data name="Home.PlainEditor" xml:space="preserve"><value>Plain HTML editor</value></data>
   <data name="Home.Gallery" xml:space="preserve"><value>Notation gallery</value></data>
+  <data name="Home.Simulation" xml:space="preserve"><value>Simulation</value></data>
+  <data name="Simulation.Title" xml:space="preserve"><value>BPMN simulation</value></data>
+  <data name="Simulation.Intro" xml:space="preserve"><value>Choose Simulate in the side panel to run the process step by step. The diagram is never changed.</value></data>
   <data name="Home.Icons" xml:space="preserve"><value>Icon manifest</value></data>
   <data name="Home.Interchange" xml:space="preserve"><value>XML interchange</value></data>
   <data name="Home.FeelAuthoring" xml:space="preserve"><value>FEEL authoring</value></data>

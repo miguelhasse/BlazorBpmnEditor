@@ -28,6 +28,7 @@
   <data name="Status.Failed" xml:space="preserve"><value>Failed</value></data>
   <data name="Status.Canceled" xml:space="preserve"><value>Canceled</value></data>
   <data name="Status.Waiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Status.Ready" xml:space="preserve"><value>Ready</value></data>
   <data name="Type.element" xml:space="preserve"><value>Element</value></data>
   <data name="Type.connector" xml:space="preserve"><value>Connector</value></data>
   <data name="Type.startEvent" xml:space="preserve"><value>Start Event</value></data>

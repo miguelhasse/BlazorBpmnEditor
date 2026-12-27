@@ -183,7 +183,7 @@ export interface CanvasStringsContract {
 }
 
 /** What an engine reports an element is doing. `None` draws no overlay. */
-export type ActivityStatus = 'None' | 'Active' | 'Completed' | 'Failed' | 'Canceled' | 'Waiting';
+export type ActivityStatus = 'None' | 'Active' | 'Completed' | 'Failed' | 'Canceled' | 'Waiting' | 'Ready';
 
 /** How much an incident matters. */
 export type IncidentSeverity = 'Info' | 'Warning' | 'Error';
@@ -209,6 +209,10 @@ export interface FlowExecutionContract {
   readonly flowId: string;
   readonly traversed: boolean;
   readonly traversalCount: number;
+  /** Crossed in the most recent step: a moving token when motion is allowed, a static emphasis otherwise. */
+  readonly isRecent?: boolean;
+  /** Chosen by the most recent gateway decision. */
+  readonly isDecision?: boolean;
 }
 
 /**
@@ -221,6 +225,8 @@ export interface ExecutionStateContract {
   readonly instanceId: string;
   readonly elements: readonly ElementExecutionContract[];
   readonly flows: readonly FlowExecutionContract[];
+  /** Milliseconds a moving token takes to cross a recent flow; zero or absent for the default. Presentation only. */
+  readonly tokenAnimationMilliseconds?: number;
 }
 
 /** Why a configuration snapshot or patch was refused. Never thrown across interop. */

@@ -98,7 +98,15 @@ public sealed partial class BpmnEditorSession
     /// Whether the editor forbids mutation. Selection, inspection, navigation and export stay
     /// available; only mutating surfaces are disabled.
     /// </summary>
-    internal bool IsReadOnly { get; set; }
+    /// <remarks>
+    /// Set from the host's parameter, and also true for as long as <see cref="Mode"/> is
+    /// <see cref="BpmnEditorMode.Simulation"/>.
+    /// </remarks>
+    internal bool IsReadOnly
+    {
+        get => _readOnlyParameter || Mode == BpmnEditorMode.Simulation;
+        set => _readOnlyParameter = value;
+    }
 
     /// <summary>
     /// Whether traversed Sequence Flows animate a travelling token.
@@ -283,6 +291,7 @@ public sealed partial class BpmnEditorSession
 
     internal void UpdateParameters(EditorConfig snapshot)
     {
+        snapshot = WithEffectiveReadOnly(snapshot);
         if (ParametersUnchanged(snapshot)) return;
         ConfigurationSnapshot = snapshot;
         /*

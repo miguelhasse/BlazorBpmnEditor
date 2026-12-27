@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Panel.Label" xml:space="preserve"><value>Simulation</value></data>
+  <data name="Controls.Label" xml:space="preserve"><value>Simulation controls</value></data>
+  <data name="Enter" xml:space="preserve"><value>Simulate</value></data>
+  <data name="Enter.Hint" xml:space="preserve"><value>Run the process step by step without changing the diagram.</value></data>
+  <data name="Exit" xml:space="preserve"><value>Back to modeling</value></data>
+  <data name="Mode.Hint" xml:space="preserve"><value>The diagram is read-only while simulating.</value></data>
+  <data name="Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Play" xml:space="preserve"><value>Play</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Step" xml:space="preserve"><value>Step</value></data>
+  <data name="StepBack" xml:space="preserve"><value>Step back</value></data>
+  <data name="Restart" xml:space="preserve"><value>Restart</value></data>
+  <data name="Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Replay" xml:space="preserve"><value>Replay</value></data>
+  <data name="Speed" xml:space="preserve"><value>Speed</value></data>
+  <data name="SpeedValue" xml:space="preserve"><value>{0}×</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Timeline</value></data>
+  <data name="Timeline.Initial" xml:space="preserve"><value>0. Initial state</value></data>
+  <data name="Timeline.Entry" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="Timeline.EntryAt" xml:space="preserve"><value>{0}. {1}: {2}</value></data>
+  <data name="Position" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="StatusLine" xml:space="preserve"><value>{0}. Step {1} of {2}.</value></data>
+  <data name="StatusLine.Playing" xml:space="preserve"><value>{0}, playing. Step {1} of {2}.</value></data>
+  <data name="Status.NotStarted" xml:space="preserve"><value>Not started</value></data>
+  <data name="Status.Running" xml:space="preserve"><value>Running</value></data>
+  <data name="Status.Waiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Status.Stalled" xml:space="preserve"><value>Stalled</value></data>
+  <data name="Status.Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Status.Terminated" xml:space="preserve"><value>Terminated</value></data>
+  <data name="Status.Faulted" xml:space="preserve"><value>Faulted</value></data>
+  <data name="Status.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Section.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Section.Decisions" xml:space="preserve"><value>Gateway decisions</value></data>
+  <data name="Section.Tasks" xml:space="preserve"><value>Waiting tasks</value></data>
+  <data name="Section.Events" xml:space="preserve"><value>Waiting events</value></data>
+  <data name="Section.Time" xml:space="preserve"><value>Virtual time</value></data>
+  <data name="Section.Tokens" xml:space="preserve"><value>Active tokens</value></data>
+  <data name="Section.Activities" xml:space="preserve"><value>Current activities</value></data>
+  <data name="Section.Scopes" xml:space="preserve"><value>Execution scopes</value></data>
+  <data name="Section.Variables" xml:space="preserve"><value>Variables</value></data>
+  <data name="Section.Journal" xml:space="preserve"><value>Journal</value></data>
+  <data name="Section.Diagnostics" xml:space="preserve"><value>Errors and diagnostics</value></data>
+  <data name="Decision.Exclusive" xml:space="preserve"><value>Choose one branch of {0}</value></data>
+  <data name="Decision.Inclusive" xml:space="preserve"><value>Choose one or more branches of {0}</value></data>
+  <data name="Decision.Apply" xml:space="preserve"><value>Take selected branches</value></data>
+  <data name="Decision.AlwaysTaken" xml:space="preserve"><value>{0} (always taken)</value></data>
+  <data name="Branch.To" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="Task.Complete" xml:space="preserve"><value>Complete</value></data>
+  <data name="Task.CompleteLabel" xml:space="preserve"><value>Complete {0}</value></data>
+  <data name="Event.Trigger" xml:space="preserve"><value>Trigger</value></data>
+  <data name="Event.TriggerLabel" xml:space="preserve"><value>Trigger {0}</value></data>
+  <data name="Event.Label" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Event.Named" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Event.Due" xml:space="preserve"><value>{0} due {1}</value></data>
+  <data name="Trigger.Message" xml:space="preserve"><value>Message</value></data>
+  <data name="Trigger.Signal" xml:space="preserve"><value>Signal</value></data>
+  <data name="Trigger.Timer" xml:space="preserve"><value>Timer</value></data>
+  <data name="Time.Clock" xml:space="preserve"><value>Virtual time: {0}</value></data>
+  <data name="Time.Advance" xml:space="preserve"><value>Advance time</value></data>
+  <data name="Token.Label" xml:space="preserve"><value>Token {0} at {1}, {2}</value></data>
+  <data name="TokenState.Ready" xml:space="preserve"><value>ready</value></data>
+  <data name="TokenState.InActivity" xml:space="preserve"><value>in activity</value></data>
+  <data name="TokenState.WaitingForEvent" xml:space="preserve"><value>waiting for an event</value></data>
+  <data name="TokenState.WaitingAtJoin" xml:space="preserve"><value>waiting at a join</value></data>
+  <data name="TokenState.AwaitingDecision" xml:space="preserve"><value>awaiting a decision</value></data>
+  <data name="Activity.Label" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="ActivityState.Active" xml:space="preserve"><value>running</value></data>
+  <data name="ActivityState.Waiting" xml:space="preserve"><value>waiting</value></data>
+  <data name="Scope.Root" xml:space="preserve"><value>Scope {0}: {1} ({2})</value></data>
+  <data name="Scope.Nested" xml:space="preserve"><value>Scope {0}: {1} ({2}), inside scope {3}</value></data>
+  <data name="Input.Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Input.Step" xml:space="preserve"><value>Step</value></data>
+  <data name="Input.Decide" xml:space="preserve"><value>Decision</value></data>
+  <data name="Input.CompleteActivity" xml:space="preserve"><value>Complete activity</value></data>
+  <data name="Input.FailActivity" xml:space="preserve"><value>Fail activity</value></data>
+  <data name="Input.PublishMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="Input.BroadcastSignal" xml:space="preserve"><value>Signal</value></data>
+  <data name="Input.AdvanceTime" xml:space="preserve"><value>Advance time</value></data>
+  <data name="Input.SetVariables" xml:space="preserve"><value>Set variables</value></data>
+  <data name="Input.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Inspect" xml:space="preserve"><value>Show {0} on the canvas</value></data>
+  <data name="None" xml:space="preserve"><value>None</value></data>
+  <data name="Variables.None" xml:space="preserve"><value>No variables</value></data>
+  <data name="Diagnostics.None" xml:space="preserve"><value>No problems found.</value></data>
+  <data name="Journal.Empty" xml:space="preserve"><value>Nothing recorded yet.</value></data>
+  <data name="Replay.Equivalent" xml:space="preserve"><value>Replay verified: the recording reproduces exactly.</value></data>
+  <data name="Replay.Diverged" xml:space="preserve"><value>Replay diverged at step {0}.</value></data>
+</root>

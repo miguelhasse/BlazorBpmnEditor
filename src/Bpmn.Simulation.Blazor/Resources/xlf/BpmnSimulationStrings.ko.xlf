@@ -1,0 +1,442 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+  <file datatype="xml" source-language="en" target-language="ko" original="../BpmnSimulationStrings.resx">
+    <body>
+      <trans-unit id="Activity.Label">
+        <source>{0} ({1})</source>
+        <target state="new">{0} ({1})</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ActivityState.Active">
+        <source>running</source>
+        <target state="new">running</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ActivityState.Waiting">
+        <source>waiting</source>
+        <target state="new">waiting</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Branch.To">
+        <source>{0} → {1}</source>
+        <target state="new">{0} → {1}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Controls.Label">
+        <source>Simulation controls</source>
+        <target state="new">Simulation controls</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Decision.AlwaysTaken">
+        <source>{0} (always taken)</source>
+        <target state="new">{0} (always taken)</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Decision.Apply">
+        <source>Take selected branches</source>
+        <target state="new">Take selected branches</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Decision.Exclusive">
+        <source>Choose one branch of {0}</source>
+        <target state="new">Choose one branch of {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Decision.Inclusive">
+        <source>Choose one or more branches of {0}</source>
+        <target state="new">Choose one or more branches of {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Diagnostics.None">
+        <source>No problems found.</source>
+        <target state="new">No problems found.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Enter">
+        <source>Simulate</source>
+        <target state="new">Simulate</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Enter.Hint">
+        <source>Run the process step by step without changing the diagram.</source>
+        <target state="new">Run the process step by step without changing the diagram.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Event.Due">
+        <source>{0} due {1}</source>
+        <target state="new">{0} due {1}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Event.Label">
+        <source>{0} ({1})</source>
+        <target state="new">{0} ({1})</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Event.Named">
+        <source>{0}: {1}</source>
+        <target state="new">{0}: {1}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Event.Trigger">
+        <source>Trigger</source>
+        <target state="new">Trigger</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Event.TriggerLabel">
+        <source>Trigger {0}</source>
+        <target state="new">Trigger {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Exit">
+        <source>Back to modeling</source>
+        <target state="new">Back to modeling</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Input.AdvanceTime">
+        <source>Advance time</source>
+        <target state="new">Advance time</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Input.BroadcastSignal">
+        <source>Signal</source>
+        <target state="new">Signal</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Input.Cancel">
+        <source>Cancel</source>
+        <target state="new">Cancel</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Input.CompleteActivity">
+        <source>Complete activity</source>
+        <target state="new">Complete activity</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Input.Decide">
+        <source>Decision</source>
+        <target state="new">Decision</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Input.FailActivity">
+        <source>Fail activity</source>
+        <target state="new">Fail activity</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Input.PublishMessage">
+        <source>Message</source>
+        <target state="new">Message</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Input.SetVariables">
+        <source>Set variables</source>
+        <target state="new">Set variables</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Input.Start">
+        <source>Start</source>
+        <target state="new">Start</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Input.Step">
+        <source>Step</source>
+        <target state="new">Step</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Inspect">
+        <source>Show {0} on the canvas</source>
+        <target state="new">Show {0} on the canvas</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Journal.Empty">
+        <source>Nothing recorded yet.</source>
+        <target state="new">Nothing recorded yet.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Mode.Hint">
+        <source>The diagram is read-only while simulating.</source>
+        <target state="new">The diagram is read-only while simulating.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="None">
+        <source>None</source>
+        <target state="new">None</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Panel.Label">
+        <source>Simulation</source>
+        <target state="new">Simulation</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Pause">
+        <source>Pause</source>
+        <target state="new">Pause</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Play">
+        <source>Play</source>
+        <target state="new">Play</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Position">
+        <source>Step {0} of {1}</source>
+        <target state="new">Step {0} of {1}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Replay">
+        <source>Replay</source>
+        <target state="new">Replay</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Replay.Diverged">
+        <source>Replay diverged at step {0}.</source>
+        <target state="new">Replay diverged at step {0}.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Replay.Equivalent">
+        <source>Replay verified: the recording reproduces exactly.</source>
+        <target state="new">Replay verified: the recording reproduces exactly.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Restart">
+        <source>Restart</source>
+        <target state="new">Restart</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Scope.Nested">
+        <source>Scope {0}: {1} ({2}), inside scope {3}</source>
+        <target state="new">Scope {0}: {1} ({2}), inside scope {3}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Scope.Root">
+        <source>Scope {0}: {1} ({2})</source>
+        <target state="new">Scope {0}: {1} ({2})</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Section.Activities">
+        <source>Current activities</source>
+        <target state="new">Current activities</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Section.Decisions">
+        <source>Gateway decisions</source>
+        <target state="new">Gateway decisions</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Section.Diagnostics">
+        <source>Errors and diagnostics</source>
+        <target state="new">Errors and diagnostics</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Section.Events">
+        <source>Waiting events</source>
+        <target state="new">Waiting events</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Section.Journal">
+        <source>Journal</source>
+        <target state="new">Journal</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Section.Scopes">
+        <source>Execution scopes</source>
+        <target state="new">Execution scopes</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Section.Status">
+        <source>Status</source>
+        <target state="new">Status</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Section.Tasks">
+        <source>Waiting tasks</source>
+        <target state="new">Waiting tasks</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Section.Time">
+        <source>Virtual time</source>
+        <target state="new">Virtual time</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Section.Tokens">
+        <source>Active tokens</source>
+        <target state="new">Active tokens</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Section.Variables">
+        <source>Variables</source>
+        <target state="new">Variables</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Speed">
+        <source>Speed</source>
+        <target state="new">Speed</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="SpeedValue">
+        <source>{0}×</source>
+        <target state="new">{0}×</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Start">
+        <source>Start</source>
+        <target state="new">Start</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Status.Cancelled">
+        <source>Cancelled</source>
+        <target state="new">Cancelled</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Status.Completed">
+        <source>Completed</source>
+        <target state="new">Completed</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Status.Faulted">
+        <source>Faulted</source>
+        <target state="new">Faulted</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Status.NotStarted">
+        <source>Not started</source>
+        <target state="new">Not started</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Status.Running">
+        <source>Running</source>
+        <target state="new">Running</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Status.Stalled">
+        <source>Stalled</source>
+        <target state="new">Stalled</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Status.Terminated">
+        <source>Terminated</source>
+        <target state="new">Terminated</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Status.Waiting">
+        <source>Waiting</source>
+        <target state="new">Waiting</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="StatusLine">
+        <source>{0}. Step {1} of {2}.</source>
+        <target state="new">{0}. Step {1} of {2}.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="StatusLine.Playing">
+        <source>{0}, playing. Step {1} of {2}.</source>
+        <target state="new">{0}, playing. Step {1} of {2}.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Step">
+        <source>Step</source>
+        <target state="new">Step</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="StepBack">
+        <source>Step back</source>
+        <target state="new">Step back</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Stop">
+        <source>Stop</source>
+        <target state="new">Stop</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Task.Complete">
+        <source>Complete</source>
+        <target state="new">Complete</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Task.CompleteLabel">
+        <source>Complete {0}</source>
+        <target state="new">Complete {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Time.Advance">
+        <source>Advance time</source>
+        <target state="new">Advance time</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Time.Clock">
+        <source>Virtual time: {0}</source>
+        <target state="new">Virtual time: {0}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Timeline">
+        <source>Timeline</source>
+        <target state="new">Timeline</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Timeline.Entry">
+        <source>{0}. {1}</source>
+        <target state="new">{0}. {1}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Timeline.EntryAt">
+        <source>{0}. {1}: {2}</source>
+        <target state="new">{0}. {1}: {2}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Timeline.Initial">
+        <source>0. Initial state</source>
+        <target state="new">0. Initial state</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Token.Label">
+        <source>Token {0} at {1}, {2}</source>
+        <target state="new">Token {0} at {1}, {2}</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="TokenState.AwaitingDecision">
+        <source>awaiting a decision</source>
+        <target state="new">awaiting a decision</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="TokenState.InActivity">
+        <source>in activity</source>
+        <target state="new">in activity</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="TokenState.Ready">
+        <source>ready</source>
+        <target state="new">ready</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="TokenState.WaitingAtJoin">
+        <source>waiting at a join</source>
+        <target state="new">waiting at a join</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="TokenState.WaitingForEvent">
+        <source>waiting for an event</source>
+        <target state="new">waiting for an event</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Trigger.Message">
+        <source>Message</source>
+        <target state="new">Message</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Trigger.Signal">
+        <source>Signal</source>
+        <target state="new">Signal</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Trigger.Timer">
+        <source>Timer</source>
+        <target state="new">Timer</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="Variables.None">
+        <source>No variables</source>
+        <target state="new">No variables</target>
+        <note />
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

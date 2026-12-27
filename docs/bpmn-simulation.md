@@ -13,6 +13,8 @@ flowchart LR
     Simulation["Bpmn.Simulation"] --> Model["Bpmn.Model"]
     Core["Bpmn (Blazor Core)"] --> Model
     Tests["Bpmn.Simulation.Tests, SimulationConsole"] --> Simulation
+    Ui["Bpmn.Simulation.Blazor (editor Simulation mode)"] --> Simulation
+    Ui --> Core
     Tests -->|"BPMN XML reading only"| Core
 ```
 
@@ -21,8 +23,9 @@ flowchart LR
 - Simulation never reads BPMNDI. `BpmnDocument.Diagrams` may be empty. Architecture tests check
   the compiled assembly's references and that it never touches DI types.
 - The document is never mutated. All engine state lives in immutable `SimulationSnapshot`s.
-- Core's `BpmnExecutionState` remains a UI overlay contract. Projecting snapshots onto it is
-  future work and is not part of this package.
+- Core's `BpmnExecutionState` remains a UI overlay contract. The optional
+  `Bpmn.Simulation.Blazor` package projects snapshots onto it and adds an editor Simulation mode;
+  see [Simulation in the editor](bpmn-simulation-ui.md).
 
 ## Public API
 

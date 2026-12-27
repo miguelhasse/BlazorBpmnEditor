@@ -1,0 +1,34 @@
+@page "/simulation"
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+
+<PageTitle>@Localizer["Simulation.Title"]</PageTitle>
+
+<FluentDialogProvider />
+
+<div class="demo-shell">
+    <div class="demo-controls">
+        <FluentSelect TOption="string"
+                      TValue="string"
+                      Class="demo-simulation-sample"
+                      Items="@SampleFiles"
+                      OptionText="@(item => item)"
+                      OptionValue="@(item => item)"
+                      Value="@_selectedSample"
+                      ValueChanged="@LoadSampleAsync"
+                      Label="@Localizer["SampleDiagram"]" />
+        <span class="demo-status">@(string.IsNullOrEmpty(_status) ? Localizer["Simulation.Intro"] : _status)</span>
+    </div>
+
+    <FluentBpmnEditor Class="demo-editor" Document="@_document">
+        <ToolbarContent>
+            <FluentBpmnToolbar />
+        </ToolbarContent>
+        <PanelContent>
+            <FluentBpmnSimulationPanel>
+                <ModelingContent>
+                    <FluentBpmnPropertyPanel />
+                </ModelingContent>
+            </FluentBpmnSimulationPanel>
+        </PanelContent>
+    </FluentBpmnEditor>
+</div>

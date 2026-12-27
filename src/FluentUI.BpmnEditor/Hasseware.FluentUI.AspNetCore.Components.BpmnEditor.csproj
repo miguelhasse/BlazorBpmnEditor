@@ -15,6 +15,7 @@
     <SupportedPlatform Include="browser" />
     <None Include="README.md" Pack="true" PackagePath="\" />
     <ProjectReference Include="..\Bpmn\Hasseware.AspNetCore.Components.Bpmn.csproj" />
+    <ProjectReference Include="..\Bpmn.Simulation.Blazor\Hasseware.AspNetCore.Components.Bpmn.Simulation.csproj" />
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
       <_Parameter1>Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Tests</_Parameter1>
     </AssemblyAttribute>

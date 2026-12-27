@@ -101,6 +101,7 @@ public sealed partial class BpmnEditorSession
             DrawnDocument = DrawnDocument,
             Configuration = PreserveRecord(previous.Configuration, ConfigurationSnapshot),
             IsReadOnly = IsReadOnly,
+            Mode = Mode,
             CanUndo = CanUndo,
             CanRedo = CanRedo,
             Selection = PreserveArray(previous.Selection, _selection),

@@ -1,0 +1,293 @@
+@namespace Hasseware.FluentUI.AspNetCore.Components.Bpmn
+@inherits BpmnSimulationPanelBase
+@using Hasseware.AspNetCore.Components.Bpmn.Simulation
+@using Hasseware.Bpmn.Simulation
+
+@*
+    Markup only. Every command, enabled state and string comes from BpmnSimulationPanelBase, which
+    the Standard kit renders too, so the two panels cannot disagree about what the simulation does.
+    Meant for the editor's PanelContent slot: it shows ModelingContent (the property panel, say)
+    until the user enters Simulation mode, and the controls and inspector afterwards.
+*@
+<div class="@CssClass("bpmn-simulation")" role="region" aria-label="@S("Panel.Label")"
+     data-simulation-active="@(IsActive ? "true" : "false")" @attributes="AdditionalAttributes">
+
+    @*
+        Present in both modes and never re-created, so a screen reader hears every move without
+        the region being announced from scratch.
+    *@
+    <div class="bpmn-simulation__announcement" role="status" aria-live="polite" aria-atomic="true">@Announcement</div>
+
+    @if (!IsActive)
+    {
+        @if (ShowEnterButton)
+        {
+            <div class="bpmn-simulation__enter">
+                <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Primary" Class="bpmn-simulation__button bpmn-simulation__button--primary"
+                        data-simulation-action="enter" Disabled="@(!CanEnter)" OnClick="EnterAsync">
+                    @S("Enter")
+                </FluentButton>
+                <span class="bpmn-simulation__hint">@S("Enter.Hint")</span>
+            </div>
+        }
+        @ModelingContent
+    }
+    else
+    {
+        <div class="bpmn-simulation__controls" role="toolbar" aria-label="@S("Controls.Label")">
+            @if (!View.IsStarted && View.Head == 0)
+            {
+                <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Primary" Class="bpmn-simulation__button bpmn-simulation__button--primary"
+                        data-simulation-action="start" Disabled="@(!CanStart)" OnClick="StartAsync">@S("Start")</FluentButton>
+            }
+            <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Outline" Class="bpmn-simulation__button" data-simulation-action="play"
+                    aria-pressed="@(IsPlaying ? "true" : "false")"
+                    Disabled="@(!CanPlay && !IsPlaying)" OnClick="TogglePlayAsync">@(IsPlaying ? S("Pause") : S("Play"))</FluentButton>
+            <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Outline" Class="bpmn-simulation__button" data-simulation-action="step-back"
+                    Disabled="@(!CanStepBack || IsPlaying)" OnClick="StepBackAsync">@S("StepBack")</FluentButton>
+            <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Outline" Class="bpmn-simulation__button" data-simulation-action="step"
+                    Disabled="@(!CanStep || IsPlaying)" OnClick="StepAsync">@S("Step")</FluentButton>
+            <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Outline" Class="bpmn-simulation__button" data-simulation-action="restart"
+                    Disabled="@(!CanRestart)" OnClick="RestartAsync">@S("Restart")</FluentButton>
+            <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Outline" Class="bpmn-simulation__button" data-simulation-action="replay"
+                    Disabled="@(!CanReplay || IsPlaying)" OnClick="ReplayAsync">@S("Replay")</FluentButton>
+            <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Outline" Class="bpmn-simulation__button" data-simulation-action="stop"
+                    Disabled="@(!CanStop)" OnClick="StopAsync">@S("Stop")</FluentButton>
+            <label class="bpmn-simulation__speed">
+                <span>@S("Speed")</span>
+                <FluentSelect TOption="double" TValue="string" data-simulation-action="speed" AriaLabel="@S("Speed")"
+                          Items="@Simulation.Options.Speeds" OptionValue="@SpeedValue" OptionText="@SpeedText"
+                          Value="@SpeedValue(View.Speed)" ValueChanged="SetSpeedValue" />
+            </label>
+            <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Outline" Class="bpmn-simulation__button bpmn-simulation__button--exit"
+                    data-simulation-action="exit" OnClick="ExitAsync">@S("Exit")</FluentButton>
+        </div>
+
+        <p class="bpmn-simulation__status" data-simulation-status="@View.Status">
+            <span class="bpmn-simulation__status-text">@StatusText</span>
+            <span class="bpmn-simulation__position">@PositionText</span>
+        </p>
+        <p class="bpmn-simulation__hint">@S("Mode.Hint")</p>
+
+        @if (Error is not null)
+        {
+            <p class="bpmn-simulation__error" role="alert">@Error</p>
+        }
+        @if (ReplayText is not null)
+        {
+            <p class="bpmn-simulation__replay" data-simulation-replay="@(View.LastReplay!.IsEquivalent ? "equivalent" : "diverged")">@ReplayText</p>
+        }
+
+        <div class="bpmn-simulation__timeline">
+            <label class="bpmn-simulation__scrubber">
+                <span>@S("Timeline")</span>
+                <input type="range" min="0" max="@View.Head" step="1" value="@View.Position"
+                       disabled="@(View.Head == 0 || IsPlaying)" aria-valuetext="@PositionText"
+                       data-simulation-action="seek" @onchange="SeekFromInputAsync" />
+            </label>
+            <ol class="bpmn-simulation__timeline-list" role="listbox" tabindex="0" aria-label="@S("Timeline")"
+                aria-activedescendant="@TimelineRowId(View.Position)" @onkeydown="HandleTimelineKeyDownAsync">
+                <li id="@TimelineRowId(0)" role="option" aria-selected="@(View.Position == 0 ? "true" : "false")"
+                    class="bpmn-simulation__timeline-entry @(View.Position == 0 ? "bpmn-simulation__timeline-entry--current" : null)"
+                    @onclick="@(() => SeekAsync(0))">@S("Timeline.Initial")</li>
+                @foreach (var entry in View.Timeline)
+                {
+                    <li id="@TimelineRowId(entry.Number)" role="option" @key="entry.Number"
+                        aria-selected="@(View.Position == entry.Number ? "true" : "false")"
+                        class="bpmn-simulation__timeline-entry @(entry.Number == View.Position ? "bpmn-simulation__timeline-entry--current" : entry.Number > View.Position ? "bpmn-simulation__timeline-entry--ahead" : null)"
+                        @onclick="@(() => SeekAsync(entry.Number))">@TimelineText(entry)</li>
+                }
+            </ol>
+        </div>
+
+        <div class="bpmn-simulation__inspector">
+            <section class="bpmn-simulation__section" aria-label="@S("Section.Decisions")" data-simulation-section="decisions">
+                <h3 class="bpmn-simulation__heading">@S("Section.Decisions")</h3>
+                @if (View.Decisions.IsEmpty)
+                {
+                    <p class="bpmn-simulation__empty">@S("None")</p>
+                }
+                @foreach (var decision in View.Decisions)
+                {
+                    <fieldset class="bpmn-simulation__decision" @key="decision.TokenId" data-simulation-decision="@decision.GatewayId">
+                        <legend>@S(decision.Kind == SimulationDecisionKind.Exclusive ? "Decision.Exclusive" : "Decision.Inclusive", Label(decision.GatewayName, decision.GatewayId))</legend>
+                        @foreach (var branch in decision.Branches)
+                        {
+                            @if (decision.Kind == SimulationDecisionKind.Exclusive)
+                            {
+                                <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Outline" Class="bpmn-simulation__button" data-simulation-branch="@branch.FlowId"
+                                        Disabled="@(!CanAct)" OnClick="@(() => DecideAsync(decision, branch.FlowId))">@BranchText(branch)</FluentButton>
+                            }
+                            else if (branch.IsAlwaysTaken)
+                            {
+                                <span class="bpmn-simulation__branch-fixed">@S("Decision.AlwaysTaken", BranchText(branch))</span>
+                            }
+                            else
+                            {
+                                <span class="bpmn-simulation__branch" data-simulation-branch="@branch.FlowId">
+                                    <FluentCheckbox Value="@IsChosen(decision, branch.FlowId)" Label="@BranchText(branch)" Disabled="@(!CanAct)"
+                                                    ValueChanged="@((bool _) => ToggleBranch(decision, branch.FlowId))" />
+                                </span>
+                            }
+                        }
+                        @if (decision.Kind != SimulationDecisionKind.Exclusive)
+                        {
+                            <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Primary" Class="bpmn-simulation__button bpmn-simulation__button--primary" data-simulation-action="decide"
+                                    Disabled="@(!CanAct)" OnClick="@(() => DecideAsync(decision))">@S("Decision.Apply")</FluentButton>
+                        }
+                    </fieldset>
+                }
+            </section>
+
+            <section class="bpmn-simulation__section" aria-label="@S("Section.Tasks")" data-simulation-section="tasks">
+                <h3 class="bpmn-simulation__heading">@S("Section.Tasks")</h3>
+                @if (!View.WaitingTasks.Any())
+                {
+                    <p class="bpmn-simulation__empty">@S("None")</p>
+                }
+                <ul class="bpmn-simulation__list">
+                    @foreach (var task in View.WaitingTasks)
+                    {
+                        <li class="bpmn-simulation__row" @key="task.Id">
+                            <span>@Label(task.ElementName, task.ElementId)</span>
+                            <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Outline" Class="bpmn-simulation__button" data-simulation-complete="@task.ElementId"
+                                    aria-label="@S("Task.CompleteLabel", Label(task.ElementName, task.ElementId))"
+                                    Disabled="@(!CanAct)" OnClick="@(() => CompleteAsync(task))">@S("Task.Complete")</FluentButton>
+                        </li>
+                    }
+                </ul>
+            </section>
+
+            <section class="bpmn-simulation__section" aria-label="@S("Section.Events")" data-simulation-section="events">
+                <h3 class="bpmn-simulation__heading">@S("Section.Events")</h3>
+                @if (View.Events.IsEmpty)
+                {
+                    <p class="bpmn-simulation__empty">@S("None")</p>
+                }
+                <ul class="bpmn-simulation__list">
+                    @foreach (var waiting in View.Events)
+                    {
+                        <li class="bpmn-simulation__row" @key="waiting.SubscriptionId">
+                            <span>@EventText(waiting)</span>
+                            <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Outline" Class="bpmn-simulation__button" data-simulation-trigger="@waiting.ElementId"
+                                    aria-label="@S("Event.TriggerLabel", Label(waiting.ElementName, waiting.ElementId))"
+                                    Disabled="@(!CanAct)" OnClick="@(() => TriggerAsync(waiting))">@S("Event.Trigger")</FluentButton>
+                        </li>
+                    }
+                </ul>
+            </section>
+
+            <section class="bpmn-simulation__section" aria-label="@S("Section.Time")" data-simulation-section="time">
+                <h3 class="bpmn-simulation__heading">@S("Section.Time")</h3>
+                <div class="bpmn-simulation__row">
+                    <span>@S("Time.Clock", ClockText)</span>
+                    <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Outline" Class="bpmn-simulation__button" data-simulation-action="advance-time"
+                            Disabled="@(!CanAct || !View.IsStarted)" OnClick="AdvanceTimeAsync">@S("Time.Advance")</FluentButton>
+                </div>
+            </section>
+
+            <section class="bpmn-simulation__section" aria-label="@S("Section.Tokens")" data-simulation-section="tokens">
+                <h3 class="bpmn-simulation__heading">@S("Section.Tokens")</h3>
+                @if (View.Tokens.IsEmpty)
+                {
+                    <p class="bpmn-simulation__empty">@S("None")</p>
+                }
+                <ul class="bpmn-simulation__list">
+                    @foreach (var token in View.Tokens)
+                    {
+                        <li @key="token.Id">
+                            <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Subtle" Class="bpmn-simulation__link" Title="@S("Inspect", Label(token.ElementName, token.ElementId))"
+                                    OnClick="@(() => InspectAsync(token.ElementId))">@TokenText(token)</FluentButton>
+                        </li>
+                    }
+                </ul>
+            </section>
+
+            <section class="bpmn-simulation__section" aria-label="@S("Section.Activities")" data-simulation-section="activities">
+                <h3 class="bpmn-simulation__heading">@S("Section.Activities")</h3>
+                @if (View.Activities.IsEmpty)
+                {
+                    <p class="bpmn-simulation__empty">@S("None")</p>
+                }
+                <ul class="bpmn-simulation__list">
+                    @foreach (var activity in View.Activities)
+                    {
+                        <li @key="activity.Id">
+                            <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Subtle" Class="bpmn-simulation__link" Title="@S("Inspect", Label(activity.ElementName, activity.ElementId))"
+                                    OnClick="@(() => InspectAsync(activity.ElementId))">@ActivityText(activity)</FluentButton>
+                        </li>
+                    }
+                </ul>
+            </section>
+
+            <details class="bpmn-simulation__section" data-simulation-section="scopes">
+                <summary class="bpmn-simulation__heading">@S("Section.Scopes")</summary>
+                <ul class="bpmn-simulation__list">
+                    @foreach (var scope in View.Scopes)
+                    {
+                        <li @key="scope.Id">
+                            <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Subtle" Class="bpmn-simulation__link" OnClick="@(() => InspectAsync(scope.ContainerId))">@ScopeText(scope)</FluentButton>
+                        </li>
+                    }
+                </ul>
+            </details>
+
+            <details class="bpmn-simulation__section" open data-simulation-section="variables">
+                <summary class="bpmn-simulation__heading">@S("Section.Variables")</summary>
+                @if (View.Variables.IsEmpty)
+                {
+                    <p class="bpmn-simulation__empty">@S("Variables.None")</p>
+                }
+                else
+                {
+                    <dl class="bpmn-simulation__variables">
+                        @foreach (var variable in View.Variables)
+                        {
+                            <dt>@variable.Key</dt>
+                            <dd><code>@ValueText(variable.Value)</code></dd>
+                        }
+                    </dl>
+                }
+            </details>
+
+            <details class="bpmn-simulation__section" data-simulation-section="journal">
+                <summary class="bpmn-simulation__heading">@S("Section.Journal")</summary>
+                @if (View.Journal.IsEmpty)
+                {
+                    <p class="bpmn-simulation__empty">@S("Journal.Empty")</p>
+                }
+                <ol class="bpmn-simulation__journal">
+                    @foreach (var entry in View.Journal)
+                    {
+                        <li @key="entry.Sequence" data-simulation-journal="@entry.Kind">@JournalText(entry)</li>
+                    }
+                </ol>
+            </details>
+
+            <section class="bpmn-simulation__section" aria-label="@S("Section.Diagnostics")" data-simulation-section="diagnostics">
+                <h3 class="bpmn-simulation__heading">@S("Section.Diagnostics")</h3>
+                @if (!Diagnostics.Any())
+                {
+                    <p class="bpmn-simulation__empty">@S("Diagnostics.None")</p>
+                }
+                <ul class="bpmn-simulation__list">
+                    @foreach (var diagnostic in Diagnostics)
+                    {
+                        <li class="bpmn-simulation__diagnostic bpmn-simulation__diagnostic--@diagnostic.Severity.ToString().ToLowerInvariant()">
+                            @if (diagnostic.ElementId is { } elementId)
+                            {
+                                <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Subtle" Class="bpmn-simulation__link" OnClick="@(() => InspectAsync(elementId))">
+                                    <span class="bpmn-simulation__code">@diagnostic.Code</span> @diagnostic.Message
+                                </FluentButton>
+                            }
+                            else
+                            {
+                                <span class="bpmn-simulation__code">@diagnostic.Code</span> @diagnostic.Message
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+        </div>
+    }
+</div>

@@ -44,6 +44,7 @@
              data-bpmn-theme="@Theme.ThemeAttribute"
              data-bpmn-contrast="@Theme.ContrastAttribute"
              data-bpmn-animation="@AnimationAttribute"
+             data-bpmn-mode="@ModeAttribute"
              aria-label="@EffectiveEditorLabel">
         @if (HasToolbar)
         {
@@ -56,7 +57,7 @@
             <div class="bpmn-editor__stencil" role="region" aria-label="@EffectiveStencilLabel"><BpmnPart Part="BpmnEditorPart.Stencil" ChildContent="@StencilContent" /></div>
         }
 
-        else if (ShowStencil && !IsReadOnly && Components.Get(BpmnEditorPart.Stencil, KitDefaults) is not null)
+        else if (ShowStencil && !IsReadOnly && !IsSimulating && Components.Get(BpmnEditorPart.Stencil, KitDefaults) is not null)
         {
             <div class="bpmn-editor__stencil" role="region" aria-label="@EffectiveStencilLabel">
                 <BpmnPart Part="BpmnEditorPart.Stencil" />

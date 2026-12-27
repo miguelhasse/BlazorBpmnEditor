@@ -1,6 +1,7 @@
 # Hasseware.AspNetCore.Components.BpmnEditor
 
-Standard HTML BPMN editor chrome for Blazor, depending only on the Core package.
+Standard HTML BPMN editor chrome for Blazor, depending only on the Core package and the simulation
+integration (`Hasseware.AspNetCore.Components.Bpmn.Simulation`).
 No Fluent UI services, providers, JavaScript modules or packages are required.
 
 ## Install and register

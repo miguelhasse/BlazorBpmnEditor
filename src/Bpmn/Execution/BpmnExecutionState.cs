@@ -32,6 +32,9 @@ public enum BpmnActivityStatus
 
     /// <summary>Reached, but blocked on something outside the process.</summary>
     Waiting,
+
+    /// <summary>Holds a token that has arrived and is about to be processed.</summary>
+    Ready,
 }
 
 /// <summary>How much an incident matters.</summary>
@@ -92,7 +95,17 @@ public sealed record BpmnElementExecution(
 /// <param name="FlowId">The Sequence Flow this describes.</param>
 /// <param name="Traversed">Whether a token has crossed it at least once.</param>
 /// <param name="TraversalCount">How many times, when the engine counts.</param>
-public sealed record BpmnFlowExecution(string FlowId, bool Traversed = true, int TraversalCount = 0);
+public sealed record BpmnFlowExecution(string FlowId, bool Traversed = true, int TraversalCount = 0)
+{
+    /// <summary>
+    /// Whether a token crossed this connector in the most recent step. Drawn as a moving token when
+    /// animation is on and the reader has not asked for reduced motion, and as a static emphasis otherwise.
+    /// </summary>
+    public bool IsRecent { get; init; }
+
+    /// <summary>Whether this connector was chosen by the most recent gateway decision.</summary>
+    public bool IsDecision { get; init; }
+}
 
 /// <summary>
 /// One engine's view of one running instance, as the host supplies it.
@@ -115,6 +128,12 @@ public sealed record BpmnExecutionState(
 
     /// <summary>Which connectors have carried a token; never null.</summary>
     public IReadOnlyList<BpmnFlowExecution> Flows { get; init; } = Flows ?? [];
+
+    /// <summary>
+    /// How long, in milliseconds, a moving token takes to cross a recent connector; zero for the canvas default.
+    /// </summary>
+    /// <remarks>Presentation only. A playback speed changes this, never what the engine does.</remarks>
+    public int TokenAnimationMilliseconds { get; init; }
 
     /// <summary>Whether this state would draw nothing.</summary>
     public bool IsEmpty => Elements.Count == 0 && Flows.Count == 0;

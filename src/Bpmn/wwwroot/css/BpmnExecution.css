@@ -20,7 +20,8 @@
 .bpmn-canvas .bpmn-exec--completed,
 .bpmn-canvas .bpmn-exec--failed,
 .bpmn-canvas .bpmn-exec--canceled,
-.bpmn-canvas .bpmn-exec--waiting {
+.bpmn-canvas .bpmn-exec--waiting,
+.bpmn-canvas .bpmn-exec--ready {
   stroke-linecap: round;
 }
 
@@ -52,6 +53,13 @@
   stroke: var(--bpmn-exec-waiting);
   stroke-width: 4;
   stroke-dasharray: 12 4;
+}
+
+/* Arrived, not yet running: the active hue, dotted. */
+.bpmn-canvas .bpmn-exec--ready {
+  stroke: var(--bpmn-exec-active);
+  stroke-width: 3;
+  stroke-dasharray: 1 5;
 }
 
 /* --- traversed sequence flows --------------------------------------------- */
@@ -91,6 +99,33 @@
   }
 }
 
+/* The step just taken: heavier, static, so it reads without motion. */
+.bpmn-canvas .bpmn-exec-flow--recent {
+  stroke: var(--bpmn-exec-path);
+  stroke-width: 4;
+}
+
+/* The latest gateway decision: its own dash, so it survives without colour. */
+.bpmn-canvas .bpmn-exec-flow--decision {
+  stroke: var(--bpmn-exec-completed);
+  stroke-width: 4;
+  stroke-dasharray: 10 3 2 3;
+}
+
+/* A token crossing the step just taken; visual only. */
+.bpmn-canvas .bpmn-exec-moving-token {
+  fill: var(--bpmn-exec-token-fill);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bpmn-canvas .bpmn-exec-moving-token { display: none; }
+}
+
+@media (forced-colors: active) {
+  .bpmn-canvas :is([class*='bpmn-exec--'], [class*='bpmn-exec-flow--']) { stroke: Highlight; }
+  .bpmn-canvas .bpmn-exec-moving-token { fill: Highlight; }
+}
 /* --- badges --------------------------------------------------------------- */
 
 .bpmn-canvas .bpmn-exec-badges {

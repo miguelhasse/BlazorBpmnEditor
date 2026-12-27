@@ -2,9 +2,10 @@ import type { dia } from '@joint/core';
 import { highlighters } from '@joint/core';
 
 import { findCell, findView } from '../graph/cells.js';
-import type { CanvasStringsContract, ElementExecutionContract, ExecutionStateContract } from '../interop/contracts.js';
+import type { CanvasStringsContract, ElementExecutionContract, ExecutionStateContract, FlowExecutionContract } from '../interop/contracts.js';
 import { outlineSelectorOf } from '../shapes/elements.js';
 import { buildBadges, type DrawnStatus } from './badges.js';
+import { buildMovingToken, motionAllowed, startMovingToken } from './moving-token.js';
 
 /**
  * Draws an engine's view of a running instance over the diagram (implementation plan M6.5).
@@ -40,6 +41,8 @@ export class ExecutionOverlay {
   /** One highlighter id per concern, so re-applying replaces rather than stacks. */
   static readonly #StatusId = 'bpmn-exec-status';
   static readonly #FlowId = 'bpmn-exec-flow';
+  static readonly #RecentId = 'bpmn-exec-recent';
+  static readonly #DecisionId = 'bpmn-exec-decision';
 
   readonly #paper: dia.Paper;
   readonly #strings: CanvasStringsContract;
@@ -48,6 +51,9 @@ export class ExecutionOverlay {
 
   /** The badge groups this overlay put into cell views, so it can take them out again. */
   #badges: SVGGElement[] = [];
+
+  /** The moving tokens currently in flight, removed on the next draw if their motion has not ended. */
+  #tokens: SVGCircleElement[] = [];
 
   /**
    * @param paper The paper to draw on.
@@ -62,10 +68,15 @@ export class ExecutionOverlay {
     return this.#state;
   }
 
-  /** Replaces the drawn state with a whole new one. */
+  /**
+   * Replaces the drawn state with a whole new one.
+   *
+   * Only a new state moves tokens. A redraw after the cell views were replaced shows the same step
+   * statically, so re-rendering the diagram never replays a movement the reader has already seen.
+   */
   public set(state: ExecutionStateContract): void {
     this.#state = state;
-    this.draw();
+    this.#render(true);
   }
 
   /** Removes every overlay and forgets the state. */
@@ -76,6 +87,10 @@ export class ExecutionOverlay {
 
   /** Draws the resident state again, after something replaced the cell views. */
   public draw(): void {
+    this.#render(false);
+  }
+
+  #render(animate: boolean): void {
     this.#erase();
 
     const state = this.#state;
@@ -90,9 +105,9 @@ export class ExecutionOverlay {
     this.#paper.updateViews();
 
     for (const element of state.elements) this.#drawElement(element);
-    for (const flow of state.flows) {
-      if (flow.traversed) this.#drawFlow(flow.flowId);
-    }
+
+    const moving = animate && motionAllowed(this.#paper.el);
+    for (const flow of state.flows) this.#drawFlow(flow, moving, state.tokenAnimationMilliseconds ?? 0);
   }
 
   /** Drops the overlay. */
@@ -120,24 +135,43 @@ export class ExecutionOverlay {
     }
   }
 
-  #drawFlow(flowId: string): void {
-    const cell = findCell(this.#paper.model, flowId);
+  #drawFlow(flow: FlowExecutionContract, moving: boolean, milliseconds: number): void {
+    if (!flow.traversed && flow.isRecent !== true && flow.isDecision !== true) return;
+
+    const cell = findCell(this.#paper.model, flow.flowId);
     if (cell === undefined) return;
 
     const view = findView(this.#paper, cell);
     if (view === undefined) return;
 
-    classHighlighter.add(view, outlineSelectorOf(cell), ExecutionOverlay.#FlowId, {
-      className: 'bpmn-exec-flow--traversed',
-    });
+    const selector = outlineSelectorOf(cell);
+    if (flow.traversed) classHighlighter.add(view, selector, ExecutionOverlay.#FlowId, { className: 'bpmn-exec-flow--traversed' });
+    if (flow.isDecision === true) classHighlighter.add(view, selector, ExecutionOverlay.#DecisionId, { className: 'bpmn-exec-flow--decision' });
+    if (flow.isRecent !== true) return;
+
+    classHighlighter.add(view, selector, ExecutionOverlay.#RecentId, { className: 'bpmn-exec-flow--recent' });
+    if (!moving || !cell.isLink()) return;
+
+    const path = (view as dia.LinkView).getSerializedConnection();
+    if (path === '') return;
+
+    const token = buildMovingToken(path, milliseconds);
+    view.el.append(token);
+    this.#tokens.push(token);
+    startMovingToken(token);
   }
 
   #erase(): void {
     classHighlighter.removeAll(this.#paper, ExecutionOverlay.#StatusId);
     classHighlighter.removeAll(this.#paper, ExecutionOverlay.#FlowId);
+    classHighlighter.removeAll(this.#paper, ExecutionOverlay.#RecentId);
+    classHighlighter.removeAll(this.#paper, ExecutionOverlay.#DecisionId);
 
     for (const badge of this.#badges) badge.remove();
     this.#badges = [];
+
+    for (const token of this.#tokens) token.remove();
+    this.#tokens = [];
   }
 }
 
@@ -159,5 +193,7 @@ export function statusClassOf(status: DrawnStatus): string {
       return 'bpmn-exec--canceled';
     case 'Waiting':
       return 'bpmn-exec--waiting';
+    case 'Ready':
+      return 'bpmn-exec--ready';
   }
 }

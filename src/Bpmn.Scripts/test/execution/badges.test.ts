@@ -155,6 +155,7 @@ describe('statusClassOf', () => {
     ['Failed', 'bpmn-exec--failed'],
     ['Canceled', 'bpmn-exec--canceled'],
     ['Waiting', 'bpmn-exec--waiting'],
+    ['Ready', 'bpmn-exec--ready'],
   ] as const)('maps %s to its own class', (status, expected) => {
     // Distinct classes because each status is a distinct line weight and dash pattern, not just a
     // different colour. Two statuses sharing a class would be two statuses a reader cannot separate.

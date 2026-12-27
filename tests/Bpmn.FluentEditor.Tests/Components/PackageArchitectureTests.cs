@@ -13,17 +13,26 @@ public sealed class PackageArchitectureTests
 {
     private static readonly Assembly Core = typeof(BpmnCanvas).Assembly;
     private static readonly Assembly Model = typeof(BpmnDocument).Assembly;
-    public static TheoryData<Type, string, string[]> Packages => new()
+    private static readonly string Engine = typeof(Hasseware.Bpmn.Simulation.SimulationSession).Assembly.GetName().Name!;
+    private static readonly string Simulation = typeof(Hasseware.AspNetCore.Components.Bpmn.Simulation.BpmnSimulationController).Assembly.GetName().Name!;
+
+    /// <summary>Each package's allowed Hasseware assemblies, and the project references that supply them.</summary>
+    /// <remarks>
+    /// The kits reach the simulation engine only through the optional integration layer, whose
+    /// shared panel base they render; neither kit references the other.
+    /// </remarks>
+    public static TheoryData<Type, string, string[], string[]> Packages => new()
     {
-        { typeof(BpmnDocument), "Bpmn.Model", [] },
-        { typeof(BpmnCanvas), "Bpmn", [Model.GetName().Name!] },
-        { typeof(BpmnEditor), "BpmnEditor", [Core.GetName().Name!] },
-        { typeof(FluentBpmnEditor), "FluentUI.BpmnEditor", [Core.GetName().Name!] },
-        { typeof(BpmnFeelCodeEditor), "Bpmn.CamundaFeel", [Core.GetName().Name!] },
+        { typeof(BpmnDocument), "Bpmn.Model", [], [] },
+        { typeof(BpmnCanvas), "Bpmn", [Model.GetName().Name!], [Model.GetName().Name!] },
+        { typeof(Hasseware.AspNetCore.Components.Bpmn.Simulation.BpmnSimulationController), "Bpmn.Simulation.Blazor", [Core.GetName().Name!, Engine], [Core.GetName().Name!, Engine] },
+        { typeof(BpmnEditor), "BpmnEditor", [Core.GetName().Name!, Simulation, Engine], [Core.GetName().Name!, Simulation] },
+        { typeof(FluentBpmnEditor), "FluentUI.BpmnEditor", [Core.GetName().Name!, Simulation, Engine], [Core.GetName().Name!, Simulation] },
+        { typeof(BpmnFeelCodeEditor), "Bpmn.CamundaFeel", [Core.GetName().Name!], [Core.GetName().Name!] },
     };
 
     [Theory, MemberData(nameof(Packages))]
-    public void AssemblyAndProjectDependenciesRespectPackageBoundaries(Type marker, string folder, string[] allowed)
+    public void AssemblyAndProjectDependenciesRespectPackageBoundaries(Type marker, string folder, string[] allowed, string[] allowedProjects)
     {
         var references = marker.Assembly.GetReferencedAssemblies();
         var runtime = references.Where(name => name.Name!.StartsWith("Hasseware.", StringComparison.Ordinal))
@@ -43,7 +52,7 @@ public sealed class PackageArchitectureTests
             .Select(element => (string)element.Attribute("Include")!)
             .Where(path => path.EndsWith(".csproj", StringComparison.Ordinal))
             .Select(path => Path.GetFileNameWithoutExtension(path));
-        Assert.Equal(allowed.Order(), projects.Order());
+        Assert.Equal(allowedProjects.Order(), projects.Order());
         var fluent = project.Descendants("PackageReference").Select(element => (string)element.Attribute("Include")!)
             .Where(name => name.StartsWith("Microsoft.FluentUI.", StringComparison.Ordinal)).Order();
         Assert.Equal(marker == typeof(FluentBpmnEditor)

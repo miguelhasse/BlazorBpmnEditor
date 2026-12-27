@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+             id="Definitions_SimulationWalkthrough"
+             targetNamespace="urn:hasseware:samples:simulation-walkthrough">
+  <process id="Process_Walkthrough" name="Order review" isExecutable="true">
+    <startEvent id="Start_Order" name="Order received">
+      <outgoing>Flow_ToReview</outgoing>
+    </startEvent>
+    <userTask id="Task_Review" name="Review order">
+      <incoming>Flow_ToReview</incoming>
+      <outgoing>Flow_ToDecision</outgoing>
+    </userTask>
+    <exclusiveGateway id="Gateway_Approved" name="Approved?">
+      <incoming>Flow_ToDecision</incoming>
+      <outgoing>Flow_Approved</outgoing>
+      <outgoing>Flow_Rejected</outgoing>
+    </exclusiveGateway>
+    <serviceTask id="Task_Ship" name="Ship order">
+      <incoming>Flow_Approved</incoming>
+      <outgoing>Flow_ToShipped</outgoing>
+    </serviceTask>
+    <endEvent id="End_Shipped" name="Order shipped">
+      <incoming>Flow_ToShipped</incoming>
+    </endEvent>
+    <endEvent id="End_Rejected" name="Order rejected">
+      <incoming>Flow_Rejected</incoming>
+    </endEvent>
+    <sequenceFlow id="Flow_ToReview" sourceRef="Start_Order" targetRef="Task_Review" />
+    <sequenceFlow id="Flow_ToDecision" sourceRef="Task_Review" targetRef="Gateway_Approved" />
+    <sequenceFlow id="Flow_Approved" name="Yes" sourceRef="Gateway_Approved" targetRef="Task_Ship" />
+    <sequenceFlow id="Flow_Rejected" name="No" sourceRef="Gateway_Approved" targetRef="End_Rejected" />
+    <sequenceFlow id="Flow_ToShipped" sourceRef="Task_Ship" targetRef="End_Shipped" />
+  </process>
+  <bpmndi:BPMNDiagram id="Diagram_Walkthrough">
+    <bpmndi:BPMNPlane id="Plane_Walkthrough" bpmnElement="Process_Walkthrough">
+      <bpmndi:BPMNShape id="Start_Order_di" bpmnElement="Start_Order">
+        <dc:Bounds x="152" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="131" y="225" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Review_di" bpmnElement="Task_Review">
+        <dc:Bounds x="240" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Approved_di" bpmnElement="Gateway_Approved" isMarkerVisible="true">
+        <dc:Bounds x="395" y="175" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="393" y="151" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Ship_di" bpmnElement="Task_Ship">
+        <dc:Bounds x="500" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Shipped_di" bpmnElement="End_Shipped">
+        <dc:Bounds x="662" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="645" y="225" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Rejected_di" bpmnElement="End_Rejected">
+        <dc:Bounds x="402" y="302" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="383" y="345" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_ToReview_di" bpmnElement="Flow_ToReview">
+        <di:waypoint x="188" y="200" />
+        <di:waypoint x="240" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToDecision_di" bpmnElement="Flow_ToDecision">
+        <di:waypoint x="340" y="200" />
+        <di:waypoint x="395" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Approved_di" bpmnElement="Flow_Approved">
+        <di:waypoint x="445" y="200" />
+        <di:waypoint x="500" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="463" y="182" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Rejected_di" bpmnElement="Flow_Rejected">
+        <di:waypoint x="420" y="225" />
+        <di:waypoint x="420" y="302" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="428" y="256" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToShipped_di" bpmnElement="Flow_ToShipped">
+        <di:waypoint x="600" y="200" />
+        <di:waypoint x="662" y="200" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

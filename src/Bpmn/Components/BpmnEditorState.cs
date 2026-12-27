@@ -92,6 +92,9 @@ public sealed record BpmnEditorState
     /// <summary>Whether document mutation is forbidden.</summary>
     public bool IsReadOnly { get; init; }
 
+    /// <summary>What the editor is being used for; <see cref="BpmnEditorMode.Simulation"/> implies <see cref="IsReadOnly"/>.</summary>
+    public BpmnEditorMode Mode { get; init; }
+
     /// <summary>Whether an edit can be undone.</summary>
     public bool CanUndo { get; init; }
 

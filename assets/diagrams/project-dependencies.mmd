@@ -17,6 +17,8 @@ flowchart TB
     model["Bpmn.Model<br/>.NET 10 BPMN and BPMNDI contracts<br/>No package dependencies"]:::cs
     simulation["Bpmn.Simulation<br/>Headless .NET 10 simulation engine<br/>References Bpmn.Model only"]:::cs
     simtests["Bpmn.Simulation.Tests + SimulationConsole<br/>Core used only to read BPMN XML"]:::test
+    simui["Bpmn.Simulation.Blazor<br/>Optional simulation mode<br/>Controller, projection, panel base"]:::cs
+    simuitests["Bpmn.Simulation.Blazor.Tests"]:::test
     standard["BpmnEditor<br/>Standard Blazor UI kit<br/>No Fluent UI dependency"]:::cs
     fluent["FluentUI.BpmnEditor<br/>Fluent UI composition<br/>Components + Icons packages"]:::cs
     scripts["Bpmn.Scripts<br/>src/Bpmn.Scripts<br/>JavaScript SDK .esproj"]:::js
@@ -45,6 +47,11 @@ flowchart TB
     simulation --> model
     simtests --> simulation
     simtests --> core
+    simui --> core
+    simui --> simulation
+    standard --> simui
+    fluent --> simui
+    simuitests --> simui
     core --> scripts
     feel --> fscripts
     scripts -.->|"assets"| assets

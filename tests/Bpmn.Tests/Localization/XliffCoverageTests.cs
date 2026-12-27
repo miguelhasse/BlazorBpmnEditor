@@ -16,6 +16,7 @@ public sealed class XliffCoverageTests
             foreach (var project in new[]
             {
                 Path.Combine("src", "Bpmn"),
+                Path.Combine("src", "Bpmn.Simulation.Blazor"),
                 Path.Combine("src", "BpmnEditor"),
                 Path.Combine("src", "FluentUI.BpmnEditor"),
                 Path.Combine("playground", "Bpmn.Demo.Shared"),

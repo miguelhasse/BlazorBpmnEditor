@@ -257,6 +257,11 @@
         <target state="translated">Em espera</target>
         <note />
       </trans-unit>
+      <trans-unit id="Status.Ready">
+        <source>Ready</source>
+        <target state="translated">Pronto</target>
+        <note />
+      </trans-unit>
       <trans-unit id="Summary">
         <source>{0}: {1}, {2}.</source>
         <target state="translated">{0}: {1}, {2}.</target>

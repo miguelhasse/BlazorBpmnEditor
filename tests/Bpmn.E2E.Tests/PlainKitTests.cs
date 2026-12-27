@@ -44,3 +44,5 @@ public sealed class PlainAnnotationConnectionTests(DemoAppFixture app) : Annotat
 public sealed class PlainDataReferenceConnectionTests(DemoAppFixture app) : DataReferenceConnectionTests(app);
 
 public sealed class PlainContextualSwimlaneTests(DemoAppFixture app) : ContextualSwimlaneTests(app);
+
+public sealed class PlainSimulationTests(DemoAppFixture app) : SimulationTests(app);

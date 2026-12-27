@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <EnableXlfLocalization>true</EnableXlfLocalization>
+    <PackageId>Hasseware.AspNetCore.Components.Bpmn.Simulation</PackageId>
+    <AssemblyName>Hasseware.AspNetCore.Components.Bpmn.Simulation</AssemblyName>
+    <RootNamespace>Hasseware.AspNetCore.Components.Bpmn.Simulation</RootNamespace>
+    <Description>Optional Blazor integration of the headless BPMN simulation engine: per-editor simulation controller, canvas overlay projection, Simulation mode and UI-kit-neutral component bases.</Description>
+    <PackageTags>bpmn;blazor;simulation;editor;workflow</PackageTags>
+    <DebugType>portable</DebugType>
+    <ScopedCssEnabled>false</ScopedCssEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <InternalsVisibleTo Include="Hasseware.AspNetCore.Components.Bpmn.Simulation.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bpmn\Hasseware.AspNetCore.Components.Bpmn.csproj" />
+    <ProjectReference Include="..\Bpmn.Simulation\Hasseware.Bpmn.Simulation.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -41,6 +41,7 @@ internal static class KitFixture
     }
     public static Type Composition => typeof(BpmnEditor);
     public static Type DiagramNavigator => typeof(BpmnDiagramNavigator);
+    public static Type SimulationPanel => typeof(BpmnSimulationPanel);
     public static Task PickMenuTypeAsync(IRenderedComponent<BpmnPart> menu, string value)
     {
         menu.Find(".bpmn-menu__type-select").Change(value);

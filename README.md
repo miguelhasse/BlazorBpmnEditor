@@ -28,8 +28,9 @@ Existing third-party license files and attribution remain applicable.
 | [`Hasseware.Bpmn.Model`](src/Bpmn.Model/README.md) | UI-independent BPMN 2.0 document and BPMNDI contracts for .NET 10+ | None |
 | [`Hasseware.Bpmn.Simulation`](src/Bpmn.Simulation/README.md) | Deterministic, headless BPMN 2.0 token simulation with journal, replay and scenarios for .NET 10+ | Model only |
 | [`Hasseware.AspNetCore.Components.Bpmn`](src/Bpmn/README.md) | Core interchange, validation, session/state, canvas and intrinsic overlays; no Fluent dependency | Model |
-| [`Hasseware.AspNetCore.Components.BpmnEditor`](src/BpmnEditor/README.md) | Standard HTML editor composition and chrome | Core only |
-| [`Hasseware.FluentUI.AspNetCore.Components.BpmnEditor`](src/FluentUI.BpmnEditor/README.md) | Fluent UI v5 editor composition and chrome | Core only; also Fluent UI and Icons |
+| [`Hasseware.AspNetCore.Components.Bpmn.Simulation`](src/Bpmn.Simulation.Blazor/README.md) | Simulation mode for the editor: per-editor engine session, playback, timeline, inspector logic and canvas overlays | Core and Bpmn.Simulation |
+| [`Hasseware.AspNetCore.Components.BpmnEditor`](src/BpmnEditor/README.md) | Standard HTML editor composition and chrome, including the simulation panel | Core and the simulation integration |
+| [`Hasseware.FluentUI.AspNetCore.Components.BpmnEditor`](src/FluentUI.BpmnEditor/README.md) | Fluent UI v5 editor composition and chrome, including the simulation panel | Core and the simulation integration; also Fluent UI and Icons |
 | [`Hasseware.AspNetCore.Components.Dmn`](src/Dmn/README.md) | DMN 1.6 model, XML interchange, validation and shared diagram foundation | None |
 | [`Hasseware.AspNetCore.Components.DmnEditor`](src/DmnEditor/README.md) | Standard HTML DMN editor | DMN Core only |
 | [`Hasseware.FluentUI.AspNetCore.Components.DmnEditor`](src/FluentUI.DmnEditor/README.md) | Fluent UI DMN editor | DMN Core and Fluent UI |
@@ -64,6 +65,10 @@ flowchart LR
     Fluent["FluentUI.BpmnEditor: Fluent kit"] --> Core
     Core --> Model["Bpmn.Model: BPMN and BPMNDI contracts"]
     Simulation["Bpmn.Simulation: headless simulation"] --> Model
+    SimulationUi["Bpmn.Simulation.Blazor: simulation mode"] --> Core
+    SimulationUi --> Simulation
+    Standard --> SimulationUi
+    Fluent --> SimulationUi
     Fluent --> FluentUI["Fluent UI + Icons"]
     DmnStandard["DmnEditor: standard DMN kit"] --> DmnCore["Dmn: independent DMN Core"]
     DmnFluent["FluentUI.DmnEditor: Fluent DMN kit"] --> DmnCore
@@ -102,7 +107,8 @@ its own defaults, with host overrides taking precedence.
 | [`src/Bpmn.Model`](src/Bpmn.Model/README.md) | .NET 10 semantic document, BPMNDI and vendor extension contracts; no UI dependencies |
 | [`src/Bpmn.Simulation`](src/Bpmn.Simulation/README.md) | .NET 10 deterministic, headless simulation engine over Bpmn.Model; no UI, JavaScript or workflow-engine dependencies |
 | [`src/Bpmn`](src/Bpmn/README.md) | Core interchange, validation, headless editor, canvas and intrinsic overlays; references Model |
-| [`src/BpmnEditor`](src/BpmnEditor/README.md) | `Hasseware.AspNetCore.Components.BpmnEditor`: standard HTML composition and chrome; depends only on Core |
+| [`src/Bpmn.Simulation.Blazor`](src/Bpmn.Simulation.Blazor/README.md) | `Hasseware.AspNetCore.Components.Bpmn.Simulation`: the simulation controller, view state, overlay projection and the panel base both kits render ([guide](docs/bpmn-simulation-ui.md)) |
+| [`src/BpmnEditor`](src/BpmnEditor/README.md) | `Hasseware.AspNetCore.Components.BpmnEditor`: standard HTML composition and chrome; depends on Core and the simulation integration |
 | [`src/FluentUI.BpmnEditor`](src/FluentUI.BpmnEditor/README.md) | Fluent UI v5 composition and chrome; independent of Standard |
 | [`src/Dmn`](src/Dmn/README.md) | Independent DMN 1.6 model, XML interchange, validation and shared components |
 | [`src/DmnEditor`](src/DmnEditor/README.md), [`src/FluentUI.DmnEditor`](src/FluentUI.DmnEditor/README.md) | Standalone standard HTML and Fluent UI DMN editors |
@@ -129,6 +135,7 @@ its own defaults, with host overrides taking precedence.
 | [`tests/Bpmn.Storage.Testing`](tests/Bpmn.Storage.Testing/README.md) | Preview: the store contract suite, as an xUnit base class |
 | [`tests/Bpmn.Tests`](tests/Bpmn.Tests/README.md) | Core unit, architecture, serialization and intrinsic component tests |
 | [`tests/Bpmn.Simulation.Tests`](tests/Bpmn.Simulation.Tests) | Simulation semantics, determinism, replay, scenarios, limits, concurrency and dependency-boundary tests |
+| [`tests/Bpmn.Simulation.Blazor.Tests`](tests/Bpmn.Simulation.Blazor.Tests) | Simulation controller, overlay projection, session isolation, staleness, playback, disposal and package-boundary tests |
 | [`tests/Bpmn.Tools.Tests`](tests/Bpmn.Tools.Tests) | Agent tool handler, catalog, diff and untrusted-text tests |
 | [`tests/Bpmn.WebMcp.Tests`](tests/Bpmn.WebMcp.Tests) | Session tool host, bridge, tool set and component tests against a fake browser |
 | [`tests/Bpmn.Mcp.Tests`](tests/Bpmn.Mcp.Tests) | The MCP tools, reading and writing, through a real client and server, the `bpmn-mcp` command and a stdio child process |
@@ -173,6 +180,11 @@ vendored font it derives from.
   FeelSharp editor with managed highlighting/completion and minimal DOM interop (no editor plugins).
   A separate Fluent FeelSharp extension supplies Fluent controls in the Fluent demo.
   FeelSharp server evaluation is separately opt-in; editing never evaluates expressions.
+- **Simulation mode:** run a diagram step by step in either kit — play, pause, step, step back,
+  restart, stop, replay and a keyboard timeline — with tokens, waiting states, decisions and the
+  taken path drawn as a visual-only overlay. Gateway branches, user tasks, events and virtual
+  time are resolved from an inspector. The document, its geometry and its undo history are never
+  touched. See [simulation in the editor](docs/bpmn-simulation-ui.md).
 - **Accessibility:** configurable keyboard navigation, accessible graph/names and live summaries,
   associated property errors, and forced-colors support.
 
@@ -182,7 +194,8 @@ Bpmn.Model defines the immutable document contracts; Blazor Core owns edit histo
 and property UI. See the [model extraction and migration report](docs/bpmn-model.md) for package
 boundaries and binary compatibility. Bpmn.Simulation executes those contracts headlessly with
 deterministic tokens, a replayable journal and versioned scenarios; see the
-[simulation guide](docs/bpmn-simulation.md). The TypeScript
+[simulation guide](docs/bpmn-simulation.md); the optional Bpmn.Simulation.Blazor layer puts it
+in the editor as a Simulation mode ([guide](docs/bpmn-simulation-ui.md)). The TypeScript
 canvas owns live SVG rendering and interaction, then sends edit requests back to Blazor.
 Shared rule and icon inputs keep both runtimes aligned. The optional FEEL package has its own
 interop lifecycle; it does not add a dependency to core-only hosts.
@@ -192,10 +205,14 @@ flowchart LR
     Host["Blazor host"] --> Core["Bpmn: canvas and history"]
     Core --> Model["Bpmn.Model: immutable document contracts"]
     Simulation["Bpmn.Simulation: headless token engine"] --> Model
+    SimulationUi["Bpmn.Simulation.Blazor: simulation mode"] --> Simulation
+    SimulationUi --> Core
     Host --> Standard["BpmnEditor: standard HTML chrome"]
     Standard --> Core
+    Standard --> SimulationUi
     Host --> Fluent["FluentUI.BpmnEditor: Fluent UI chrome"]
     Fluent --> Core
+    Fluent --> SimulationUi
     Core --> Boundary["BpmnCanvas and event bridge"]
     Boundary <--> Canvas["TypeScript canvas and JointJS SVG"]
     Core --> IO["XML and JSON interchange"]
@@ -264,6 +281,7 @@ cd ..\.. && dotnet build BlazorBpmnEditor.slnx -c Release
 & tests\Bpmn.Tests\bin\Release\net11.0\Hasseware.AspNetCore.Components.Bpmn.Tests.exe
 & tests\Bpmn.Editor.Tests\bin\Release\net11.0\Hasseware.AspNetCore.Components.BpmnEditor.Tests.exe
 & tests\Bpmn.FluentEditor.Tests\bin\Release\net11.0\Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.Tests.exe
+& tests\Bpmn.Simulation.Blazor.Tests\bin\Release\net11.0\Hasseware.AspNetCore.Components.Bpmn.Simulation.Tests.exe
 dotnet run --project playground/Bpmn.Demo --urls http://localhost:5400
 dotnet run --project playground/Bpmn.Fluent.Demo --urls http://localhost:5401
 ```
@@ -333,6 +351,7 @@ cascades and fragment slots cannot cross render-mode boundaries.
 - [Writing a UI kit package](docs/writing-a-ui-kit.md) — base classes, kit defaults, property editors and ownership rules
 - [Localization](docs/localization.md) — resx/XLIFF workflow, cultures, diagnostics and host localizer factories
 
+- [Simulation in the editor](docs/bpmn-simulation-ui.md) — Simulation mode, controls, overlays, inspector, replay, accessibility and host integration
 - [`docs/editing.md`](docs/editing.md) — commands, undo, what is enforced, and who owns the document
 - [`docs/validation.md`](docs/validation.md) — document rules, product lint, and schema-validation limits
 - [`docs/canvas-navigation.md`](docs/canvas-navigation.md) — pointer, keyboard, touch, alignment guides and accessibility

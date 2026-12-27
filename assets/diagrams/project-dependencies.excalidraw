@@ -3973,6 +3973,57 @@
       "points": [[0, 18], [0, 0]],
       "startBinding": null, "endBinding": null,
       "startArrowhead": null, "endArrowhead": "arrow", "elbowed": false
+    },
+    {
+      "id": "project-dependencies-96", "type": "rectangle",
+      "x": 1340, "y": 1250, "width": 320, "height": 92,
+      "angle": 0, "strokeColor": "#343a40", "backgroundColor": "#a5d8ff",
+      "fillStyle": "solid", "strokeWidth": 1.5, "strokeStyle": "solid",
+      "roughness": 0, "opacity": 100, "groupIds": [], "frameId": null,
+      "index": "a00096", "roundness": {"type": 3},
+      "seed": 96, "version": 1, "versionNonce": 96, "isDeleted": false,
+      "boundElements": [{"id": "project-dependencies-97", "type": "text"}],
+      "updated": 1798367332000, "link": null, "locked": false
+    },
+    {
+      "id": "project-dependencies-97", "type": "text",
+      "x": 1350, "y": 1263, "width": 300, "height": 66,
+      "angle": 0, "strokeColor": "#343a40", "backgroundColor": "transparent",
+      "fillStyle": "solid", "strokeWidth": 1.5, "strokeStyle": "solid",
+      "roughness": 0, "opacity": 100, "groupIds": [], "frameId": null,
+      "index": "a00097", "roundness": null,
+      "seed": 97, "version": 1, "versionNonce": 97, "isDeleted": false,
+      "boundElements": null, "updated": 1798367332000, "link": null, "locked": false,
+      "text": "Bpmn.Simulation.Blazor\nOptional editor Simulation mode\nCore + Bpmn.Simulation; used by both kits",
+      "originalText": "Bpmn.Simulation.Blazor\nOptional editor Simulation mode\nCore + Bpmn.Simulation; used by both kits",
+      "fontSize": 16, "fontFamily": 5, "textAlign": "center", "verticalAlign": "middle",
+      "containerId": "project-dependencies-96", "lineHeight": 1.375, "autoResize": false
+    },
+    {
+      "id": "project-dependencies-98", "type": "arrow",
+      "x": 1400, "y": 1122, "width": 0, "height": 128,
+      "angle": 0, "strokeColor": "#343a40", "backgroundColor": "transparent",
+      "fillStyle": "solid", "strokeWidth": 1.5, "strokeStyle": "solid",
+      "roughness": 0, "opacity": 100, "groupIds": [], "frameId": null,
+      "index": "a00098", "roundness": null,
+      "seed": 98, "version": 1, "versionNonce": 98, "isDeleted": false,
+      "boundElements": null, "updated": 1798367332000, "link": null, "locked": false,
+      "points": [[0, 128], [0, 0]],
+      "startBinding": null, "endBinding": null,
+      "startArrowhead": null, "endArrowhead": "arrow", "elbowed": false
+    },
+    {
+      "id": "project-dependencies-99", "type": "arrow",
+      "x": 1290, "y": 1000, "width": 50, "height": 296,
+      "angle": 0, "strokeColor": "#343a40", "backgroundColor": "transparent",
+      "fillStyle": "solid", "strokeWidth": 1.5, "strokeStyle": "solid",
+      "roughness": 0, "opacity": 100, "groupIds": [], "frameId": null,
+      "index": "a00099", "roundness": null,
+      "seed": 99, "version": 1, "versionNonce": 99, "isDeleted": false,
+      "boundElements": null, "updated": 1798367332000, "link": null, "locked": false,
+      "points": [[50, 296], [25, 296], [25, 0], [0, 0]],
+      "startBinding": null, "endBinding": null,
+      "startArrowhead": null, "endArrowhead": "arrow", "elbowed": false
     }
   ],
   "appState": {

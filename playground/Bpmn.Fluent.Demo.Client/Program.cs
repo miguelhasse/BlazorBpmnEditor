@@ -1,5 +1,6 @@
 using Bpmn.Demo.Shared;
 using Hasseware.AspNetCore.Components.Bpmn.FeelSharp;
+using Hasseware.AspNetCore.Components.Bpmn.Simulation;
 using Hasseware.AspNetCore.Components.Bpmn.Storage;
 using Hasseware.AspNetCore.Components.Bpmn.WebMcp;
 using Hasseware.FluentUI.AspNetCore.Components.Bpmn;
@@ -28,6 +29,9 @@ builder.Services.AddBpmnFeelSharpEvaluation();
 
 // Offers an open editor to browser agents through WebMCP, read-only, where the browser has it.
 builder.Services.AddBpmnWebMcp();
+
+// Simulation mode: each editor that renders a simulation panel gets its own headless engine session.
+builder.Services.AddBpmnSimulation();
 
 // Documents load and save through the document store, and editors hear about writes by anyone else.
 // In memory here; a real host registers its own store (blob, database, file share) the same way.

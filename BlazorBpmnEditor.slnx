@@ -19,6 +19,7 @@
     <Project Path="src/Bpmn/Hasseware.AspNetCore.Components.Bpmn.csproj" />
     <Project Path="src/Bpmn.Model/Hasseware.Bpmn.Model.csproj" />
     <Project Path="src/Bpmn.Simulation/Hasseware.Bpmn.Simulation.csproj" />
+    <Project Path="src/Bpmn.Simulation.Blazor/Hasseware.AspNetCore.Components.Bpmn.Simulation.csproj" />
     <Project Path="src/Bpmn.Dmn/Hasseware.AspNetCore.Components.Bpmn.Dmn.csproj" />
     <Project Path="src/Bpmn.Mcp/Hasseware.AspNetCore.Components.Bpmn.Mcp.csproj" />
     <Project Path="src/Bpmn.Mcp.AspNetCore/Hasseware.AspNetCore.Components.Bpmn.Mcp.AspNetCore.csproj" />
@@ -77,6 +78,7 @@
     <Project Path="tests/Bpmn.Mcp.AspNetCore.Tests/Hasseware.AspNetCore.Components.Bpmn.Mcp.AspNetCore.Tests.csproj" />
     <Project Path="tests/Bpmn.Mcp.Tests/Hasseware.AspNetCore.Components.Bpmn.Mcp.Tests.csproj" />
     <Project Path="tests/Bpmn.Samples.Tests/Bpmn.Samples.Tests.csproj" />
+    <Project Path="tests/Bpmn.Simulation.Blazor.Tests/Hasseware.AspNetCore.Components.Bpmn.Simulation.Tests.csproj" />
     <Project Path="tests/Bpmn.Simulation.Tests/Hasseware.Bpmn.Simulation.Tests.csproj" />
     <Project Path="tests/Bpmn.Storage.AzureBlob.Tests/Hasseware.AspNetCore.Components.Bpmn.Storage.AzureBlob.Tests.csproj" />
     <Project Path="tests/Bpmn.Storage.EfCore.Tests/Hasseware.AspNetCore.Components.Bpmn.Storage.EfCore.Tests.csproj" />
