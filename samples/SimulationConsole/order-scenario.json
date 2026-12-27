@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "name": "Valid order is shipped",
+  "startTime": "2025-01-01T09:00:00+00:00",
+  "variables": {
+    "orderId": "ORD-1001",
+    "amount": 250
+  },
+  "decisions": [
+    { "elementId": "Gateway_IsValid", "flowIds": [ "Flow_3" ] }
+  ],
+  "activityOutcomes": [
+    { "elementId": "Task_ValidateOrder", "kind": "Complete", "variables": { "valid": true } },
+    { "elementId": "Task_ShipOrder", "kind": "Delay", "delay": "02:00:00", "variables": { "trackingNumber": "TRK-42" } }
+  ],
+  "events": [
+    { "kind": "AdvanceTime", "duration": "02:00:00" }
+  ]
+}

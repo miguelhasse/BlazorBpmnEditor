@@ -16,4 +16,4 @@ their contents as immutable after construction.
 
 For the BPMN XML and versioned JSON readers/writers, validation, editing, or
 Blazor canvas, use `Hasseware.AspNetCore.Components.Bpmn`. Model does not execute
-workflows.
+workflows; `Hasseware.Bpmn.Simulation` simulates them headlessly.

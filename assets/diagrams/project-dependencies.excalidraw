@@ -3935,6 +3935,44 @@
       "points": [[0, 0], [50, 0]],
       "startBinding": null, "endBinding": null,
       "startArrowhead": null, "endArrowhead": "arrow", "elbowed": false
+    },
+    {
+      "id": "project-dependencies-93", "type": "rectangle",
+      "x": 1340, "y": 1030, "width": 320, "height": 92,
+      "angle": 0, "strokeColor": "#343a40", "backgroundColor": "#a5d8ff",
+      "fillStyle": "solid", "strokeWidth": 1.5, "strokeStyle": "solid",
+      "roughness": 0, "opacity": 100, "groupIds": [], "frameId": null,
+      "index": "a00093", "roundness": {"type": 3},
+      "seed": 93, "version": 1, "versionNonce": 93, "isDeleted": false,
+      "boundElements": [{"id": "project-dependencies-94", "type": "text"}],
+      "updated": 1798367332000, "link": null, "locked": false
+    },
+    {
+      "id": "project-dependencies-94", "type": "text",
+      "x": 1350, "y": 1043, "width": 300, "height": 66,
+      "angle": 0, "strokeColor": "#343a40", "backgroundColor": "transparent",
+      "fillStyle": "solid", "strokeWidth": 1.5, "strokeStyle": "solid",
+      "roughness": 0, "opacity": 100, "groupIds": [], "frameId": null,
+      "index": "a00094", "roundness": null,
+      "seed": 94, "version": 1, "versionNonce": 94, "isDeleted": false,
+      "boundElements": null, "updated": 1798367332000, "link": null, "locked": false,
+      "text": "Bpmn.Simulation\nHeadless .NET 10 simulation engine\nReferences Bpmn.Model only",
+      "originalText": "Bpmn.Simulation\nHeadless .NET 10 simulation engine\nReferences Bpmn.Model only",
+      "fontSize": 16, "fontFamily": 5, "textAlign": "center", "verticalAlign": "middle",
+      "containerId": "project-dependencies-93", "lineHeight": 1.375, "autoResize": false
+    },
+    {
+      "id": "project-dependencies-95", "type": "arrow",
+      "x": 1500, "y": 1012, "width": 0, "height": 18,
+      "angle": 0, "strokeColor": "#343a40", "backgroundColor": "transparent",
+      "fillStyle": "solid", "strokeWidth": 1.5, "strokeStyle": "solid",
+      "roughness": 0, "opacity": 100, "groupIds": [], "frameId": null,
+      "index": "a00095", "roundness": null,
+      "seed": 95, "version": 1, "versionNonce": 95, "isDeleted": false,
+      "boundElements": null, "updated": 1798367332000, "link": null, "locked": false,
+      "points": [[0, 18], [0, 0]],
+      "startBinding": null, "endBinding": null,
+      "startArrowhead": null, "endArrowhead": "arrow", "elbowed": false
     }
   ],
   "appState": {

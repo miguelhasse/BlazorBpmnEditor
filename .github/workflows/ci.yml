@@ -98,6 +98,9 @@ jobs:
       - name: Build standalone BPMN model
         run: dotnet build src/Bpmn.Model/Hasseware.Bpmn.Model.csproj -c Release --no-restore
 
+      - name: Build standalone BPMN simulation engine
+        run: dotnet build src/Bpmn.Simulation/Hasseware.Bpmn.Simulation.csproj -c Release --no-restore
+
       - name: Verify formatting
         run: dotnet format BlazorBpmnEditor.slnx --verify-no-changes --no-restore
 
@@ -143,6 +146,11 @@ jobs:
           dotnet run --project tests/Bpmn.Tests -c Release --no-build
           dotnet run --project tests/Bpmn.Editor.Tests -c Release --no-build
           dotnet run --project tests/Bpmn.FluentEditor.Tests -c Release --no-build
+
+      - name: Simulation tests
+        run: |
+          dotnet run --project tests/Bpmn.Simulation.Tests -c Release --no-build
+          dotnet run --project samples/SimulationConsole -c Release --no-build
 
       - name: DMN and BPMN decision integration tests
         run: |
@@ -195,6 +203,7 @@ jobs:
       - name: Pack
         run: |
           dotnet pack src/Bpmn.Model/Hasseware.Bpmn.Model.csproj -c Release --no-build -o artifacts
+          dotnet pack src/Bpmn.Simulation/Hasseware.Bpmn.Simulation.csproj -c Release --no-build -o artifacts
           dotnet pack src/Bpmn/Hasseware.AspNetCore.Components.Bpmn.csproj -c Release --no-build -o artifacts
           dotnet pack src/BpmnEditor/Hasseware.AspNetCore.Components.BpmnEditor.csproj -c Release --no-build -o artifacts
           dotnet pack src/FluentUI.BpmnEditor/Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.csproj -c Release --no-build -o artifacts

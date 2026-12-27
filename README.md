@@ -26,6 +26,7 @@ Existing third-party license files and attribution remain applicable.
 | NuGet package | Purpose | BPMN dependency |
 | --- | --- | --- |
 | [`Hasseware.Bpmn.Model`](src/Bpmn.Model/README.md) | UI-independent BPMN 2.0 document and BPMNDI contracts for .NET 10+ | None |
+| [`Hasseware.Bpmn.Simulation`](src/Bpmn.Simulation/README.md) | Deterministic, headless BPMN 2.0 token simulation with journal, replay and scenarios for .NET 10+ | Model only |
 | [`Hasseware.AspNetCore.Components.Bpmn`](src/Bpmn/README.md) | Core interchange, validation, session/state, canvas and intrinsic overlays; no Fluent dependency | Model |
 | [`Hasseware.AspNetCore.Components.BpmnEditor`](src/BpmnEditor/README.md) | Standard HTML editor composition and chrome | Core only |
 | [`Hasseware.FluentUI.AspNetCore.Components.BpmnEditor`](src/FluentUI.BpmnEditor/README.md) | Fluent UI v5 editor composition and chrome | Core only; also Fluent UI and Icons |
@@ -52,7 +53,7 @@ Existing third-party license files and attribution remain applicable.
 | [`Hasseware.AspNetCore.Components.Bpmn.Storage.FileSystem`](src/Bpmn.Storage.FileSystem/README.md) | Preview: a document store over a folder of files | Core only |
 | [`Hasseware.AspNetCore.Components.Bpmn.Storage.Testing`](tests/Bpmn.Storage.Testing/README.md) | Preview: the contract suite every document store must pass; test-only | Core and xUnit v3 |
 
-Editor package consumers need .NET 11, not Node.js. Model-only consumers need .NET 10 or later.
+Editor package consumers need .NET 11, not Node.js. Model-only and simulation consumers need .NET 10 or later.
 Register `AddBpmnEditor()` for the standard kit,
 `AddFluentBpmnEditor()` for the Fluent kit, or `AddBpmnComponents()` for Core alone. The Fluent host
 must also register `AddFluentUIComponents()` itself. Each kit's README lists its stylesheet setup.
@@ -62,6 +63,7 @@ flowchart LR
     Standard["BpmnEditor: standard kit"] --> Core["Bpmn: Core"]
     Fluent["FluentUI.BpmnEditor: Fluent kit"] --> Core
     Core --> Model["Bpmn.Model: BPMN and BPMNDI contracts"]
+    Simulation["Bpmn.Simulation: headless simulation"] --> Model
     Fluent --> FluentUI["Fluent UI + Icons"]
     DmnStandard["DmnEditor: standard DMN kit"] --> DmnCore["Dmn: independent DMN Core"]
     DmnFluent["FluentUI.DmnEditor: Fluent DMN kit"] --> DmnCore
@@ -98,6 +100,7 @@ its own defaults, with host overrides taking precedence.
 | Project | What it is |
 | --- | --- |
 | [`src/Bpmn.Model`](src/Bpmn.Model/README.md) | .NET 10 semantic document, BPMNDI and vendor extension contracts; no UI dependencies |
+| [`src/Bpmn.Simulation`](src/Bpmn.Simulation/README.md) | .NET 10 deterministic, headless simulation engine over Bpmn.Model; no UI, JavaScript or workflow-engine dependencies |
 | [`src/Bpmn`](src/Bpmn/README.md) | Core interchange, validation, headless editor, canvas and intrinsic overlays; references Model |
 | [`src/BpmnEditor`](src/BpmnEditor/README.md) | `Hasseware.AspNetCore.Components.BpmnEditor`: standard HTML composition and chrome; depends only on Core |
 | [`src/FluentUI.BpmnEditor`](src/FluentUI.BpmnEditor/README.md) | Fluent UI v5 composition and chrome; independent of Standard |
@@ -121,10 +124,11 @@ its own defaults, with host overrides taking precedence.
 | [`src/Bpmn.Storage.ServerSentEvents`](src/Bpmn.Storage.ServerSentEvents/README.md), [`.Client`](src/Bpmn.Storage.ServerSentEvents.Client/README.md) | Preview: the Server-Sent Events change feed, endpoint and subscriber |
 | [`src/Bpmn.Storage.SignalR`](src/Bpmn.Storage.SignalR/README.md), [`.Client`](src/Bpmn.Storage.SignalR.Client/README.md) | Preview: the SignalR change feed, hub and subscriber |
 | [`src/Bpmn.Storage.AzureBlob`](src/Bpmn.Storage.AzureBlob/README.md), [`src/Bpmn.Storage.EfCore`](src/Bpmn.Storage.EfCore/README.md) | Preview: the Azure Blob and EF Core document stores ([guide](docs/storage-backends.md)) |
-| [`samples`](samples) | Reference ingresses that forward Azure Event Grid blob events, PostgreSQL `NOTIFY` and SQL Server Service Broker or Change Tracking to the change bus; not packages |
+| [`samples`](samples) | Reference ingresses that forward Azure Event Grid blob events, PostgreSQL `NOTIFY` and SQL Server Service Broker or Change Tracking to the change bus, and the [headless simulation console](samples/SimulationConsole/README.md); not packages |
 | [`src/Bpmn.Storage.FileSystem`](src/Bpmn.Storage.FileSystem/README.md) | Preview: the folder-backed document store |
 | [`tests/Bpmn.Storage.Testing`](tests/Bpmn.Storage.Testing/README.md) | Preview: the store contract suite, as an xUnit base class |
 | [`tests/Bpmn.Tests`](tests/Bpmn.Tests/README.md) | Core unit, architecture, serialization and intrinsic component tests |
+| [`tests/Bpmn.Simulation.Tests`](tests/Bpmn.Simulation.Tests) | Simulation semantics, determinism, replay, scenarios, limits, concurrency and dependency-boundary tests |
 | [`tests/Bpmn.Tools.Tests`](tests/Bpmn.Tools.Tests) | Agent tool handler, catalog, diff and untrusted-text tests |
 | [`tests/Bpmn.WebMcp.Tests`](tests/Bpmn.WebMcp.Tests) | Session tool host, bridge, tool set and component tests against a fake browser |
 | [`tests/Bpmn.Mcp.Tests`](tests/Bpmn.Mcp.Tests) | The MCP tools, reading and writing, through a real client and server, the `bpmn-mcp` command and a stdio child process |
@@ -176,7 +180,9 @@ vendored font it derives from.
 
 Bpmn.Model defines the immutable document contracts; Blazor Core owns edit history, validation
 and property UI. See the [model extraction and migration report](docs/bpmn-model.md) for package
-boundaries and binary compatibility. The TypeScript
+boundaries and binary compatibility. Bpmn.Simulation executes those contracts headlessly with
+deterministic tokens, a replayable journal and versioned scenarios; see the
+[simulation guide](docs/bpmn-simulation.md). The TypeScript
 canvas owns live SVG rendering and interaction, then sends edit requests back to Blazor.
 Shared rule and icon inputs keep both runtimes aligned. The optional FEEL package has its own
 interop lifecycle; it does not add a dependency to core-only hosts.
@@ -185,6 +191,7 @@ interop lifecycle; it does not add a dependency to core-only hosts.
 flowchart LR
     Host["Blazor host"] --> Core["Bpmn: canvas and history"]
     Core --> Model["Bpmn.Model: immutable document contracts"]
+    Simulation["Bpmn.Simulation: headless token engine"] --> Model
     Host --> Standard["BpmnEditor: standard HTML chrome"]
     Standard --> Core
     Host --> Fluent["FluentUI.BpmnEditor: Fluent UI chrome"]

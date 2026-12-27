@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Core is used only to read BPMN XML; the simulation engine depends on Hasseware.Bpmn.Model alone. -->
+    <ProjectReference Include="..\..\src\Bpmn\Hasseware.AspNetCore.Components.Bpmn.csproj" />
+    <ProjectReference Include="..\..\src\Bpmn.Simulation\Hasseware.Bpmn.Simulation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\playground\Bpmn.Demo\wwwroot\samples\order-process.bpmn" Link="order-process.bpmn" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="order-scenario.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

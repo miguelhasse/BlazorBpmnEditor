@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <PackageId>Hasseware.Bpmn.Simulation</PackageId>
+    <Description>Deterministic, headless BPMN 2.0 simulation engine with journaling, replay and scenario execution.</Description>
+    <PackageTags>bpmn;workflow;simulation;token;net10</PackageTags>
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <InternalsVisibleTo Include="Hasseware.Bpmn.Simulation.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bpmn.Model\Hasseware.Bpmn.Model.csproj" />
+  </ItemGroup>
+
+</Project>

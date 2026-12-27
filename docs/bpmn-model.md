@@ -8,7 +8,7 @@ flowchart TD
     Standard[Standard kit] --> Core[Bpmn Core]
     Fluent[Fluent kit] --> Core
     Core --> Model[Bpmn.Model]
-    Simulation[Future Bpmn.Simulation] -.-> Model
+    Simulation[Bpmn.Simulation] --> Model
 ```
 
 ## Source audit and extraction boundary
