@@ -251,7 +251,7 @@ function setup(invoke) {
     showPopover() {},
   };
   surface.querySelector = selector => selector === '.bpmn-feelsharp-highlight' ? highlight : null;
-  globalThis.document = { activeElement: input, execCommand() { return false; } };
+  globalThis.document = { activeElement: input };
   globalThis.MutationObserver = class { observe() {} disconnect() {} };
   globalThis.ResizeObserver = class { observe() {} disconnect() {} };
   const receiver = {

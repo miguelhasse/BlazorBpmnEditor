@@ -199,12 +199,8 @@ export function attach(surface: HTMLElement, input: HTMLTextAreaElement | HTMLIn
           (placeholderStart != null && (placeholderStart < 0 || placeholderLength < 0 ||
             placeholderStart + placeholderLength > text.length))) return false;
       input.focus();
-      input.setSelectionRange(start, start + length);
-      // Native insertion retains browser undo history; setRangeText covers browsers without insertText.
-      if (!document.execCommand('insertText', false, text)) {
-        input.setRangeText(text, start, start + length, 'end');
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-      }
+      input.setRangeText(text, start, start + length, 'end');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
       completionAllowed = false;
       if (placeholderStart != null) input.setSelectionRange(start + placeholderStart, start + placeholderStart + placeholderLength);
       snapshot();
