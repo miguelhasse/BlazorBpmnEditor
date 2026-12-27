@@ -45,7 +45,7 @@ public class ManagedRenderingBenchmarks
                 },
             }],
         };
-        var type = typeof(BpmnDocument).Assembly.GetType(
+        var type = typeof(BpmnDocumentBuilder).Assembly.GetType(
             "Hasseware.AspNetCore.Components.Bpmn.Model.Geometry.ConnectorEndpoints")!;
         _normalize = type.GetMethod("Normalize", [typeof(BpmnDocument)])!
             .CreateDelegate<Func<BpmnDocument, BpmnDocument>>();

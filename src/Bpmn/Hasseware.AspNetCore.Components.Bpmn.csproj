@@ -3,7 +3,7 @@
   <PropertyGroup>
     <EnableXlfLocalization>true</EnableXlfLocalization>
     <PackageId>Hasseware.AspNetCore.Components.Bpmn</PackageId>
-    <Description>Core BPMN 2.0 model, headless editor sessions, extensible component bases and SVG canvas for Blazor. No UI kit dependency.</Description>
+    <Description>BPMN 2.0 interchange, validation, headless editor sessions, extensible component bases and SVG canvas for Blazor. No UI kit dependency.</Description>
     <PackageTags>bpmn;blazor;diagram;editor;svg;workflow</PackageTags>
 	<!-- Disable the auto-generated CSS Bundle, to use the Components.Scripts project -->
     <DisableScopedCssBundling>true</DisableScopedCssBundling>
@@ -55,6 +55,7 @@
   </ItemGroup>
   
   <ItemGroup>
+    <ProjectReference Include="..\Bpmn.Model\Hasseware.Bpmn.Model.csproj" />
     <ProjectReference Include="..\Bpmn.Scripts\Hasseware.AspNetCore.Components.Bpmn.Scripts.esproj" PrivateAssets="All" />
     <!-- The shared rule-table source generator — referenced as an analyzer
          only, never as a runtime dependency of this library's own assembly. -->

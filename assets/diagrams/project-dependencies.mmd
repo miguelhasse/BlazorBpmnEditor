@@ -13,7 +13,8 @@ flowchart TB
     webmcp["Bpmn.WebMcp<br/>src/Bpmn.WebMcp<br/>Browser agent tools (preview)"]:::cs
     wscripts["Bpmn.WebMcp.Scripts<br/>src/Bpmn.WebMcp.Scripts<br/>JavaScript SDK .esproj"]:::js
     webmcptests["Bpmn.WebMcp.Tests<br/>tests/Bpmn.WebMcp.Tests"]:::test
-    core["Bpmn<br/>src/Bpmn<br/>Canvas, model, behavior, localization<br/>No Fluent UI dependency"]:::cs
+    core["Bpmn<br/>src/Bpmn<br/>Canvas, behavior, interchange, validation<br/>No Fluent UI dependency"]:::cs
+    model["Bpmn.Model<br/>.NET 10 BPMN and BPMNDI contracts<br/>No package dependencies"]:::cs
     standard["BpmnEditor<br/>Standard Blazor UI kit<br/>No Fluent UI dependency"]:::cs
     fluent["FluentUI.BpmnEditor<br/>Fluent UI composition<br/>Components + Icons packages"]:::cs
     scripts["Bpmn.Scripts<br/>src/Bpmn.Scripts<br/>JavaScript SDK .esproj"]:::js
@@ -38,6 +39,7 @@ flowchart TB
     wscripts -.->|"assets"| assets
     standard --> core
     fluent --> core
+    core --> model
     core --> scripts
     feel --> fscripts
     scripts -.->|"assets"| assets

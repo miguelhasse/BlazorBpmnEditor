@@ -17,6 +17,7 @@
       <Deploy />
     </Project>
     <Project Path="src/Bpmn/Hasseware.AspNetCore.Components.Bpmn.csproj" />
+    <Project Path="src/Bpmn.Model/Hasseware.Bpmn.Model.csproj" />
     <Project Path="src/Bpmn.Dmn/Hasseware.AspNetCore.Components.Bpmn.Dmn.csproj" />
     <Project Path="src/Bpmn.Mcp/Hasseware.AspNetCore.Components.Bpmn.Mcp.csproj" />
     <Project Path="src/Bpmn.Mcp.AspNetCore/Hasseware.AspNetCore.Components.Bpmn.Mcp.AspNetCore.csproj" />

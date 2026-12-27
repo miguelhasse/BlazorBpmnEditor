@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <PackageId>Hasseware.Bpmn.Model</PackageId>
+    <Description>UI-independent BPMN 2.0 document contracts, semantic elements, and BPMNDI data.</Description>
+    <PackageTags>bpmn;workflow;model;net10</PackageTags>
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <InternalsVisibleTo Include="Hasseware.AspNetCore.Components.Bpmn" />
+    <InternalsVisibleTo Include="Hasseware.AspNetCore.Components.Bpmn.Tests" />
+  </ItemGroup>
+
+</Project>

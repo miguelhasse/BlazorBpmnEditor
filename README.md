@@ -25,7 +25,8 @@ Existing third-party license files and attribution remain applicable.
 
 | NuGet package | Purpose | BPMN dependency |
 | --- | --- | --- |
-| [`Hasseware.AspNetCore.Components.Bpmn`](src/Bpmn/README.md) | Core model, session/state, canvas, base contracts and intrinsic overlays; no Fluent dependency | None |
+| [`Hasseware.Bpmn.Model`](src/Bpmn.Model/README.md) | UI-independent BPMN 2.0 document and BPMNDI contracts for .NET 10+ | None |
+| [`Hasseware.AspNetCore.Components.Bpmn`](src/Bpmn/README.md) | Core interchange, validation, session/state, canvas and intrinsic overlays; no Fluent dependency | Model |
 | [`Hasseware.AspNetCore.Components.BpmnEditor`](src/BpmnEditor/README.md) | Standard HTML editor composition and chrome | Core only |
 | [`Hasseware.FluentUI.AspNetCore.Components.BpmnEditor`](src/FluentUI.BpmnEditor/README.md) | Fluent UI v5 editor composition and chrome | Core only; also Fluent UI and Icons |
 | [`Hasseware.AspNetCore.Components.Dmn`](src/Dmn/README.md) | DMN 1.6 model, XML interchange, validation and shared diagram foundation | None |
@@ -51,7 +52,8 @@ Existing third-party license files and attribution remain applicable.
 | [`Hasseware.AspNetCore.Components.Bpmn.Storage.FileSystem`](src/Bpmn.Storage.FileSystem/README.md) | Preview: a document store over a folder of files | Core only |
 | [`Hasseware.AspNetCore.Components.Bpmn.Storage.Testing`](tests/Bpmn.Storage.Testing/README.md) | Preview: the contract suite every document store must pass; test-only | Core and xUnit v3 |
 
-Package consumers need .NET 11, not Node.js. Register `AddBpmnEditor()` for the standard kit,
+Editor package consumers need .NET 11, not Node.js. Model-only consumers need .NET 10 or later.
+Register `AddBpmnEditor()` for the standard kit,
 `AddFluentBpmnEditor()` for the Fluent kit, or `AddBpmnComponents()` for Core alone. The Fluent host
 must also register `AddFluentUIComponents()` itself. Each kit's README lists its stylesheet setup.
 
@@ -59,6 +61,7 @@ must also register `AddFluentUIComponents()` itself. Each kit's README lists its
 flowchart LR
     Standard["BpmnEditor: standard kit"] --> Core["Bpmn: Core"]
     Fluent["FluentUI.BpmnEditor: Fluent kit"] --> Core
+    Core --> Model["Bpmn.Model: BPMN and BPMNDI contracts"]
     Fluent --> FluentUI["Fluent UI + Icons"]
     DmnStandard["DmnEditor: standard DMN kit"] --> DmnCore["Dmn: independent DMN Core"]
     DmnFluent["FluentUI.DmnEditor: Fluent DMN kit"] --> DmnCore
@@ -94,7 +97,8 @@ its own defaults, with host overrides taking precedence.
 
 | Project | What it is |
 | --- | --- |
-| [`src/Bpmn`](src/Bpmn/README.md) | Core model, headless editor, canvas and intrinsic overlays; no Fluent dependency |
+| [`src/Bpmn.Model`](src/Bpmn.Model/README.md) | .NET 10 semantic document, BPMNDI and vendor extension contracts; no UI dependencies |
+| [`src/Bpmn`](src/Bpmn/README.md) | Core interchange, validation, headless editor, canvas and intrinsic overlays; references Model |
 | [`src/BpmnEditor`](src/BpmnEditor/README.md) | `Hasseware.AspNetCore.Components.BpmnEditor`: standard HTML composition and chrome; depends only on Core |
 | [`src/FluentUI.BpmnEditor`](src/FluentUI.BpmnEditor/README.md) | Fluent UI v5 composition and chrome; independent of Standard |
 | [`src/Dmn`](src/Dmn/README.md) | Independent DMN 1.6 model, XML interchange, validation and shared components |
@@ -170,14 +174,17 @@ vendored font it derives from.
 
 ## Architecture
 
-Blazor owns the immutable document, edit history, validation and property UI. The TypeScript
+Bpmn.Model defines the immutable document contracts; Blazor Core owns edit history, validation
+and property UI. See the [model extraction and migration report](docs/bpmn-model.md) for package
+boundaries and binary compatibility. The TypeScript
 canvas owns live SVG rendering and interaction, then sends edit requests back to Blazor.
 Shared rule and icon inputs keep both runtimes aligned. The optional FEEL package has its own
 interop lifecycle; it does not add a dependency to core-only hosts.
 
 ```mermaid
 flowchart LR
-    Host["Blazor host"] --> Core["Bpmn: canvas, immutable model and history"]
+    Host["Blazor host"] --> Core["Bpmn: canvas and history"]
+    Core --> Model["Bpmn.Model: immutable document contracts"]
     Host --> Standard["BpmnEditor: standard HTML chrome"]
     Standard --> Core
     Host --> Fluent["FluentUI.BpmnEditor: Fluent UI chrome"]
@@ -229,7 +236,8 @@ colored arrows consistent across views; keep relationships aligned with the comp
 
 ## Build and check
 
-Source builds require .NET 11 and Node.js/npm. C# stays at version 15 even when a newer SDK
+Solution builds require .NET 11 and Node.js/npm. Model targets .NET 10 with C# 14 and builds
+independently without Node.js. Other C# projects stay at version 15 even when a newer SDK
 is installed, so analyzer fixes cannot introduce syntax unsupported by the .NET 11 SDK.
 XML documentation output is enabled for C# projects because build-time unused-import
 analysis requires it; tests and playground projects remain exempt from missing-comment warnings.

@@ -99,7 +99,7 @@ public sealed record BpmnDocument
     /// The XML this document was read from, when it was read from any.
     /// </summary>
     /// <remarks>
-    /// Opaque, and the only thing here that is not semantics: it exists so a fidelity export can
+    /// Opaque interchange metadata, separate from the semantic model and DI: it lets a fidelity export
     /// preserve the comments, document order and unknown attributes no model can hold
     /// (section 10.6). Never serialized to the canvas, and <see langword="null"/> for a document
     /// the editor built rather than imported.

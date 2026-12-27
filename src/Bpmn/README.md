@@ -1,6 +1,8 @@
 # Hasseware.AspNetCore.Components.Bpmn
 
-Core BPMN 2.0 model, headless editor and canvas components for Blazor. The canvas is SVG rendered
+Core BPMN 2.0 interchange, validation, headless editor and canvas components for Blazor.
+The document contracts ship transitively in [Hasseware.Bpmn.Model](../Bpmn.Model/README.md).
+Core forwards moved contract types under their existing namespaces. The canvas is SVG rendered
 by [JointJS](https://www.jointjs.com/) (the open-source `@joint/core` only) through a single
 TypeScript interop module.
 

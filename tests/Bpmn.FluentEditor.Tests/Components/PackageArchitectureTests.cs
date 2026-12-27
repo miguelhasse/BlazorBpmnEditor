@@ -1,7 +1,9 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.Versioning;
 using System.Xml.Linq;
 using Hasseware.AspNetCore.Components.Bpmn.CamundaFeel;
+using Hasseware.AspNetCore.Components.Bpmn.Model;
 using Hasseware.FluentUI.AspNetCore.Components.Bpmn;
 using Microsoft.JSInterop;
 
@@ -10,9 +12,11 @@ namespace Hasseware.AspNetCore.Components.Bpmn.Tests.Components;
 public sealed class PackageArchitectureTests
 {
     private static readonly Assembly Core = typeof(BpmnCanvas).Assembly;
+    private static readonly Assembly Model = typeof(BpmnDocument).Assembly;
     public static TheoryData<Type, string, string[]> Packages => new()
     {
-        { typeof(BpmnCanvas), "Bpmn", [] },
+        { typeof(BpmnDocument), "Bpmn.Model", [] },
+        { typeof(BpmnCanvas), "Bpmn", [Model.GetName().Name!] },
         { typeof(BpmnEditor), "BpmnEditor", [Core.GetName().Name!] },
         { typeof(FluentBpmnEditor), "FluentUI.BpmnEditor", [Core.GetName().Name!] },
         { typeof(BpmnFeelCodeEditor), "Bpmn.CamundaFeel", [Core.GetName().Name!] },
@@ -22,7 +26,10 @@ public sealed class PackageArchitectureTests
     public void AssemblyAndProjectDependenciesRespectPackageBoundaries(Type marker, string folder, string[] allowed)
     {
         var references = marker.Assembly.GetReferencedAssemblies();
-        Assert.Equal(allowed.Order(), references.Where(name => name.Name!.StartsWith("Hasseware.", StringComparison.Ordinal)).Select(name => name.Name!).Order());
+        var runtime = references.Where(name => name.Name!.StartsWith("Hasseware.", StringComparison.Ordinal))
+            .Select(name => name.Name!)
+            .Where(name => name != Model.GetName().Name! || marker == typeof(BpmnCanvas));
+        Assert.Equal(allowed.Order(), runtime.Order());
         if (marker != typeof(FluentBpmnEditor))
             Assert.DoesNotContain(references, name => name.Name!.StartsWith("Microsoft.FluentUI.", StringComparison.Ordinal));
         else
@@ -42,6 +49,28 @@ public sealed class PackageArchitectureTests
         Assert.Equal(marker == typeof(FluentBpmnEditor)
             ? ["Microsoft.FluentUI.AspNetCore.Components", "Microsoft.FluentUI.AspNetCore.Components.Icons"]
             : [], fluent);
+    }
+
+    [Fact]
+    public void ModelTargetsNet10AndReferencesOnlyTheBaseClassLibrary()
+    {
+        Assert.Equal(".NETCoreApp,Version=v10.0", Model.GetCustomAttribute<TargetFrameworkAttribute>()?.FrameworkName);
+        Assert.All(Model.GetReferencedAssemblies(), reference =>
+            Assert.StartsWith("System.", reference.Name, StringComparison.Ordinal));
+
+        var project = XDocument.Load(Path.Combine(RepositoryRoot(), "src", "Bpmn.Model", "Hasseware.Bpmn.Model.csproj"));
+        Assert.DoesNotContain(project.Descendants(), element =>
+            element.Name.LocalName is "ProjectReference" or "FrameworkReference" or "PackageReference");
+    }
+
+    [Fact]
+    public void LegacyCoreTypeNamesResolveToTheModelContracts()
+    {
+        var exported = Model.GetExportedTypes();
+        Assert.Contains(typeof(BpmnDocument), exported);
+        Assert.Equal(exported.OrderBy(type => type.FullName), Core.GetForwardedTypes().OrderBy(type => type.FullName));
+        Assert.All(exported, type =>
+            Assert.Same(type, Type.GetType($"{type.FullName}, {Core.FullName}", throwOnError: true)));
     }
 
     [Theory]

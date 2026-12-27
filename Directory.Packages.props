@@ -3,6 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
+  <!-- In-repo libraries such as Bpmn.Model use ProjectReference; pack derives the dependency version from the project. -->
   <ItemGroup>
     <PackageVersion Include="Acornima" Version="1.9.4" />
     <PackageVersion Include="AngleSharp" Version="1.11.1" />

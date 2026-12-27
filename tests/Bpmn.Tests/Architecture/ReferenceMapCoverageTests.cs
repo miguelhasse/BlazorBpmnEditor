@@ -2,6 +2,7 @@ using System.Collections;
 using System.Reflection;
 
 using Hasseware.AspNetCore.Components.Bpmn.Editing;
+using Hasseware.AspNetCore.Components.Bpmn.Model;
 
 namespace Hasseware.AspNetCore.Components.Bpmn.Tests.Architecture;
 
@@ -181,10 +182,9 @@ public sealed class ReferenceMapCoverageTests
     /// Properties that look like they hold an element id: a string or list of strings whose name
     /// ends the way BPMN's reference attributes end.
     /// </summary>
-    private static IEnumerable<string> ReferenceShapedProperties() => typeof(BpmnReferenceMap).Assembly
-        .GetTypes()
-        .Where(type => type.IsPublic
-            && type.Namespace is { } space
+    private static IEnumerable<string> ReferenceShapedProperties() => new[] { typeof(BpmnDocument).Assembly, typeof(BpmnReferenceMap).Assembly }
+        .SelectMany(assembly => assembly.GetExportedTypes())
+        .Where(type => type.Namespace is { } space
             && (space == "Hasseware.AspNetCore.Components.Bpmn.Model" || space == "Hasseware.AspNetCore.Components.Bpmn.Model.Di"))
         .SelectMany(type => type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(property => IsIdShaped(property) && HoldsIds(property.PropertyType))

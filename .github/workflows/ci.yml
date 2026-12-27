@@ -95,6 +95,9 @@ jobs:
       - name: Build source generator for formatting
         run: dotnet build src/Bpmn.RulesGenerator/Hasseware.AspNetCore.Components.Bpmn.RulesGenerator.csproj --no-restore
 
+      - name: Build standalone BPMN model
+        run: dotnet build src/Bpmn.Model/Hasseware.Bpmn.Model.csproj -c Release --no-restore
+
       - name: Verify formatting
         run: dotnet format BlazorBpmnEditor.slnx --verify-no-changes --no-restore
 
@@ -136,7 +139,10 @@ jobs:
         run: dotnet build BlazorBpmnEditor.slnx -c Release -t:Rebuild --no-restore
 
       - name: Unit and component tests
-        run: dotnet test tests/Bpmn.Tests/Hasseware.AspNetCore.Components.Bpmn.Tests.csproj -c Release --no-build
+        run: |
+          dotnet run --project tests/Bpmn.Tests -c Release --no-build
+          dotnet run --project tests/Bpmn.Editor.Tests -c Release --no-build
+          dotnet run --project tests/Bpmn.FluentEditor.Tests -c Release --no-build
 
       - name: DMN and BPMN decision integration tests
         run: |
@@ -188,6 +194,7 @@ jobs:
 
       - name: Pack
         run: |
+          dotnet pack src/Bpmn.Model/Hasseware.Bpmn.Model.csproj -c Release --no-build -o artifacts
           dotnet pack src/Bpmn/Hasseware.AspNetCore.Components.Bpmn.csproj -c Release --no-build -o artifacts
           dotnet pack src/BpmnEditor/Hasseware.AspNetCore.Components.BpmnEditor.csproj -c Release --no-build -o artifacts
           dotnet pack src/FluentUI.BpmnEditor/Hasseware.FluentUI.AspNetCore.Components.BpmnEditor.csproj -c Release --no-build -o artifacts

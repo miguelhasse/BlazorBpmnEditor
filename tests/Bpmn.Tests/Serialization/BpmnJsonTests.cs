@@ -73,6 +73,41 @@ public sealed class BpmnJsonTests
 
     // --- model fidelity ----------------------------------------------------------------
 
+    [Theory]
+    [InlineData(BpmnWriteMode.Canonical)]
+    [InlineData(BpmnWriteMode.Fidelity)]
+    public void UnknownVendorContentSurvivesXmlAndJsonAcrossTheModelBoundary(BpmnWriteMode mode)
+    {
+        const string xml = """
+            <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                         xmlns:vendor="urn:unregistered:bpmn" id="Definitions" targetNamespace="urn:model-test">
+              <process id="Process">
+                <serviceTask id="Task" vendor:execution="custom">
+                  <extensionElements>
+                    <vendor:config><vendor:input>first</vendor:input><vendor:input>second</vendor:input></vendor:config>
+                  </extensionElements>
+                </serviceTask>
+              </process>
+            </definitions>
+            """;
+        var imported = BpmnXmlReader.Read(xml).Document;
+        var options = mode == BpmnWriteMode.Fidelity ? BpmnWriteOptions.Fidelity : BpmnWriteOptions.Canonical;
+        var xmlRoundTrip = BpmnXmlReader.Read(BpmnXmlWriter.Write(imported, options).Xml).Document;
+        var json = BpmnJsonWriter.Write(xmlRoundTrip);
+        var jsonRoundTrip = BpmnJsonReader.Read(json).Document;
+
+        var task = Assert.Single(jsonRoundTrip.FlowNodes);
+        Assert.Same(task, jsonRoundTrip.FindFlowNode("Task"));
+        Assert.Equal("custom", task.Extras.ForeignAttributes["{urn:unregistered:bpmn}execution"]);
+        var configuration = Assert.Single(task.Extras.Extensions);
+        Assert.Equal("urn:unregistered:bpmn", configuration.Namespace);
+        Assert.Equal("config", configuration.LocalName);
+        Assert.Equal(["first", "second"], configuration.Children.Select(child => child.Text));
+        Assert.NotNull(xmlRoundTrip.Source);
+        Assert.Null(jsonRoundTrip.Source);
+        Assert.Empty(jsonRoundTrip.Diagrams);
+    }
+
     [Fact]
     public void VendorExtensionsAndForeignAttributesSurvive()
     {

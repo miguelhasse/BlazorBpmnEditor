@@ -1,0 +1,73 @@
+using System.Runtime.CompilerServices;
+
+using Hasseware.AspNetCore.Components.Bpmn.Model;
+using Hasseware.AspNetCore.Components.Bpmn.Model.Di;
+using Hasseware.AspNetCore.Components.Bpmn.Model.Extensions;
+using Hasseware.AspNetCore.Components.Bpmn.Serialization;
+
+[assembly: TypeForwardedTo(typeof(BpmnDocument))]
+[assembly: TypeForwardedTo(typeof(BpmnDefinitions))]
+[assembly: TypeForwardedTo(typeof(BpmnQName))]
+[assembly: TypeForwardedTo(typeof(BpmnProcess))]
+[assembly: TypeForwardedTo(typeof(BpmnParticipant))]
+[assembly: TypeForwardedTo(typeof(BpmnCollaboration))]
+[assembly: TypeForwardedTo(typeof(BpmnLane))]
+[assembly: TypeForwardedTo(typeof(BpmnLaneSet))]
+[assembly: TypeForwardedTo(typeof(BpmnEventDefinition))]
+[assembly: TypeForwardedTo(typeof(BpmnFormalExpression))]
+[assembly: TypeForwardedTo(typeof(BpmnStandardLoopDetails))]
+[assembly: TypeForwardedTo(typeof(BpmnLoopDataItem))]
+[assembly: TypeForwardedTo(typeof(BpmnComplexBehaviorDefinition))]
+[assembly: TypeForwardedTo(typeof(BpmnMultiInstanceLoopDetails))]
+[assembly: TypeForwardedTo(typeof(BpmnFlowNode))]
+[assembly: TypeForwardedTo(typeof(BpmnTextAnnotation))]
+[assembly: TypeForwardedTo(typeof(BpmnGroup))]
+[assembly: TypeForwardedTo(typeof(BpmnDataObjectReference))]
+[assembly: TypeForwardedTo(typeof(BpmnDataStoreReference))]
+
+[assembly: TypeForwardedTo(typeof(BpmnFlowNodeType))]
+[assembly: TypeForwardedTo(typeof(BpmnEventDefinitionType))]
+[assembly: TypeForwardedTo(typeof(BpmnLoopCharacteristics))]
+[assembly: TypeForwardedTo(typeof(BpmnAssociationDirection))]
+[assembly: TypeForwardedTo(typeof(BpmnDataAssociationKind))]
+
+[assembly: TypeForwardedTo(typeof(BpmnSequenceFlow))]
+[assembly: TypeForwardedTo(typeof(BpmnMessageFlow))]
+[assembly: TypeForwardedTo(typeof(BpmnAssociation))]
+[assembly: TypeForwardedTo(typeof(BpmnDataAssociation))]
+[assembly: TypeForwardedTo(typeof(BpmnDataAssignment))]
+
+[assembly: TypeForwardedTo(typeof(BpmnMessage))]
+[assembly: TypeForwardedTo(typeof(BpmnSignal))]
+[assembly: TypeForwardedTo(typeof(BpmnError))]
+[assembly: TypeForwardedTo(typeof(BpmnEscalation))]
+[assembly: TypeForwardedTo(typeof(BpmnItemDefinition))]
+[assembly: TypeForwardedTo(typeof(BpmnDataStore))]
+[assembly: TypeForwardedTo(typeof(BpmnCategoryValue))]
+[assembly: TypeForwardedTo(typeof(BpmnCategory))]
+[assembly: TypeForwardedTo(typeof(BpmnResource))]
+[assembly: TypeForwardedTo(typeof(BpmnOperation))]
+[assembly: TypeForwardedTo(typeof(BpmnInterface))]
+[assembly: TypeForwardedTo(typeof(BpmnGlobalTask))]
+[assembly: TypeForwardedTo(typeof(BpmnImport))]
+[assembly: TypeForwardedTo(typeof(BpmnRelationship))]
+[assembly: TypeForwardedTo(typeof(BpmnExtensionDeclaration))]
+[assembly: TypeForwardedTo(typeof(BpmnDataObject))]
+[assembly: TypeForwardedTo(typeof(BpmnRootCatalog))]
+
+[assembly: TypeForwardedTo(typeof(BpmnElementExtras))]
+[assembly: TypeForwardedTo(typeof(BpmnExtensionElement))]
+
+[assembly: TypeForwardedTo(typeof(Bounds))]
+[assembly: TypeForwardedTo(typeof(DiPoint))]
+[assembly: TypeForwardedTo(typeof(BpmnLabelStyle))]
+[assembly: TypeForwardedTo(typeof(BpmnLabel))]
+[assembly: TypeForwardedTo(typeof(BpmnShape))]
+[assembly: TypeForwardedTo(typeof(BpmnEdge))]
+[assembly: TypeForwardedTo(typeof(BpmnPlane))]
+[assembly: TypeForwardedTo(typeof(BpmnDiagram))]
+[assembly: TypeForwardedTo(typeof(BpmnDiColors))]
+
+[assembly: TypeForwardedTo(typeof(BpmnSourceDocument))]
+[assembly: TypeForwardedTo(typeof(BpmnImportDiagnostic))]
+[assembly: TypeForwardedTo(typeof(BpmnImportSeverity))]

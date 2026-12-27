@@ -16,7 +16,7 @@
   </defs>
   <rect width="1100" height="850" fill="#f8fafc"/>
   <text x="550" y="38" text-anchor="middle" class="heading">System overview</text>
-  <text x="550" y="64" text-anchor="middle" fill="#64748b">Core behavior and persisted model; independent UI presentation; JointJS SVG.</text>
+  <text x="550" y="64" text-anchor="middle" fill="#64748b">Core behavior and UI-independent Bpmn.Model; independent UI kits; JointJS SVG.</text>
   <line x1="40" y1="84" x2="1060" y2="84" stroke="#e2e8f0" stroke-width="1.5"/>
   <path class="edge" d="M440 165H550"/>
   <path class="edge" d="M790 220V300"/>
@@ -38,7 +38,7 @@
     <text x="240" y="29" text-anchor="middle"><tspan class="name">BpmnEditorScope (Core)</tspan><tspan x="240" dy="25">Headless BpmnEditorSession</tspan><tspan x="240" dy="25">Typed session + immutable state cascades</tspan></text>
   </g>
   <g transform="translate(80 480)"><rect class="data" width="360" height="110" rx="8"/>
-    <text x="180" y="29" text-anchor="middle"><tspan class="name">BpmnDocument</tspan><tspan x="180" dy="25">Semantic model + BPMNDI</tspan><tspan x="180" dy="25">Immutable persisted model</tspan></text>
+    <text x="180" y="29" text-anchor="middle"><tspan class="name">Bpmn.Model: BpmnDocument</tspan><tspan x="180" dy="25">Semantic model + BPMNDI</tspan><tspan x="180" dy="25">Immutable persisted model</tspan></text>
   </g>
   <g transform="translate(550 480)"><rect class="cs" width="480" height="110" rx="8"/>
     <text x="240" y="29" text-anchor="middle"><tspan class="name">BpmnCanvas (Core)</tspan><tspan x="240" dy="25">Interop boundary</tspan><tspan x="240" dy="25">Receives document through BpmnEditorCanvas</tspan></text>
